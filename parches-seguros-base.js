@@ -10307,6 +10307,31 @@
     return `${api.url}/storage/v1/object/public/${BUCKET}/${path}`;
   }
 
+  // 59.82 (dueño, 01-dic-2026, captura «Payload too large»): el almacén de bauches acepta hasta 5 MB y las fotos del
+  // iPhone pueden pesar más. Si la imagen pasa de 2.5 MB se achica (lado mayor 2000 px, JPEG) antes de subirla.
+  // Las fotos livianas suben tal cual, sin tocar. Si no se puede achicar, se sube la original.
+  const NX_BAUCHE_MAX = 2.5 * 1024 * 1024;
+  async function achicarBauche(file) {
+    try {
+      if (!file || !/^image\//.test(file.type || '') || file.size <= NX_BAUCHE_MAX) return file;
+      const url = URL.createObjectURL(file);
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+      let blob = null;
+      for (const [lado, q] of [[2000, 0.85], [1600, 0.8], [1280, 0.75]]) {
+        const k = Math.min(1, lado / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', q));
+        if (blob && blob.size <= NX_BAUCHE_MAX) break;
+      }
+      try { URL.revokeObjectURL(url); } catch (e) {}
+      if (!blob || blob.size >= file.size) return file;
+      return new File([blob], 'bauche.jpg', { type: 'image/jpeg' });
+    } catch (e) { return file; }
+  }
+  window.nxAchicarBauche = achicarBauche;
+
   async function procesarArchivo(file) {
     if (!file) return;
     if (!/^image\//.test(file.type) && !/pdf$/i.test(file.type || '')) { notify('err', 'Archivo no válido', 'Sube una imagen o PDF'); return; }
@@ -10316,6 +10341,7 @@
     try { prevUrl = URL.createObjectURL(file); } catch (e) {}
     pintarEstado('subiendo', prevUrl);
     try {
+      file = await achicarBauche(file);
       const url = await subirBauche(file);
       window._nxBaucheURL = url;
       pintarEstado('listo', url);
@@ -10323,7 +10349,8 @@
     } catch (e) {
       window._nxBaucheURL = null;
       pintarEstado('error', null);
-      notify('err', 'No se pudo subir el bauche', (e.message || '').slice(0, 80));
+      const pesada = /413|too large|exceeded/i.test(e.message || '');
+      notify('err', 'No se pudo subir el bauche', pesada ? 'La foto pesa demasiado. Tómele una captura de pantalla y suba esa.' : (e.message || '').slice(0, 80));
     }
     _subiendo = false;
   }
