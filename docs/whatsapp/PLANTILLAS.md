@@ -281,3 +281,20 @@ Alerta de sistema: se detectó un error nuevo en {{1}}. Detalle: {{2}}. Ambiente
 ```
 
 Ejemplo de variables: ["NEXUS PRO", "TypeError: no se pudo leer el cliente", "produccion", "https://esterlin-espinal.sentry.io/issues/123/"]
+
+## `aviso_nuevo_numero`
+
+Fuente: texto elegido por el dueño el 01-dic-2026 (opción «C · Con cuentas de banco»). Avisa a los clientes del número nuevo.
+
+```text
+Hola {{1}}, te informamos que Corredores de Seguros JM tiene un nuevo número de WhatsApp: 809-519-4877. El anterior ya no está en servicio.
+
+Nuestras cuentas para depositar siguen siendo las mismas, a nombre de Esterlin Espinal:
+• BHD — Ahorros — 24877470011
+• Popular — Ahorros — 773351036
+• Banreservas — Ahorros — 0600511654
+
+Envíanos tu comprobante por este número.
+```
+
+Ejemplo de variables: ["Juan Pérez"]
