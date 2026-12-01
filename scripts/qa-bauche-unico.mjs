@@ -101,7 +101,8 @@ async function completar(page, monto) {
       const verde = await esperarTarjeta(page, 'nuevo');
       const st = await page.evaluate(() => ({ txt: document.getElementById('nxBaucheCheck')?.innerText || '', ref: document.getElementById('aRef').value, banco: document.getElementById('aBanco').value }));
       ok(verde && /Comprobante listo/.test(st.txt) && !/no se ha usado/.test(st.txt), `${w}px A: comprobante nuevo → tarjeta verde`, st);
-      ok(st.ref === '987654321', `${w}px A: la IA llena la referencia con el número del banco`, st);
+      // 59.80 (dueño, 01-dic-2026): el campo lleva la frase del mes que se paga, no el número del banco (ese se guarda con el comprobante).
+      ok(/^Paga la cuota de /.test(st.ref) && st.txt.includes(st.ref + '.') && /987654321/.test(st.txt), `${w}px A: la referencia queda con la nota del mes («${st.ref}») y la tarjeta sigue mostrando el número del banco`, st);
       ok(!!st.banco && st.banco === bancoTxt, `${w}px A: la IA elige el banco (${bancoTxt})`, st);
       ok(log.buscar.length === 1 && /^[0-9a-f]{64}$/.test(log.buscar[0].p_sha256 || '') && /^[0-9a-f]{16}$/.test(log.buscar[0].p_dhash || '') && log.buscar[0].p_numero === '987654321', `${w}px A: busca con huella exacta, número (y guarda la visual como dato)`, log.buscar[0]);
       await completar(page); await sleep(200);
@@ -159,7 +160,7 @@ async function completar(page, monto) {
       await adjuntar(page); await esperarTarjeta(page, 'nuevo'); await sleep(400);
       // 59.58: el monto se llena con el del bauche (decisión del dueño), el método pasa a Transferencia y avisa abono parcial.
       const e1 = await page.evaluate(() => ({ mnt: document.getElementById('aMnt').value, met: document.getElementById('aMet').value, ref: document.getElementById('aRef').value, av: [...document.querySelectorAll('#nxBaucheCheck .aviso')].map(x => x.innerText).join(' | '), nota: document.getElementById('nxBaucheCheck').innerText }));
-      ok(/3,500/.test(e1.mnt) && e1.met === 'Transferencia' && e1.ref === '11223344' && /Abono parcial/.test(e1.av) && /(Paga la cuota|Abono a la cuota|Pago adelantado|Datos tomados del bauche)/.test(e1.nota) && !/no se ha usado/.test(e1.nota), `${w}px E: monto, método y referencia del bauche + aviso de abono parcial`, e1);
+      ok(/3,500/.test(e1.mnt) && e1.met === 'Transferencia' && /^Abono a la cuota de /.test(e1.ref) && e1.nota.includes(e1.ref + '.') && /Abono parcial/.test(e1.av) && /(Paga la cuota|Abono a la cuota|Pago adelantado|Datos tomados del bauche)/.test(e1.nota) && !/no se ha usado/.test(e1.nota), `${w}px E: monto, método y referencia del bauche + aviso de abono parcial`, e1);
       // Si el agente lo cambia a mano, se respeta y avisa que el comprobante dice otro monto.
       await completar(page); await sleep(200);
       const av = await page.evaluate(() => [...document.querySelectorAll('#nxBaucheCheck .aviso')].map(x => x.innerText).join(' | '));
@@ -231,7 +232,7 @@ async function completar(page, monto) {
       const j = await page.evaluate(() => ({ met: document.getElementById('aMet').value, mnt: document.getElementById('aMnt').value, ref: document.getElementById('aRef').value, cta: document.getElementById('aDirectoCuenta').value, txt: document.getElementById('nxBaucheCheck').innerText }));
       ok(antes === 'Efectivo' && j.met === 'Transferencia', `${w}px J: abre en Efectivo y pasa sola a Transferencia`, { antes, met: j.met });
       ok(log.leer === 0, `${w}px J: usa la lectura que ya hizo el servidor (no llama a la IA otra vez)`, log.leer);
-      ok(Number(String(j.mnt).replace(/[^\d.]/g, '')) === montoBauche && j.ref === '99887766', `${w}px J: monto y referencia del bauche`, j);
+      ok(Number(String(j.mnt).replace(/[^\d.]/g, '')) === montoBauche && /^Paga la cuota de .+ y adelanta /.test(j.ref) && j.txt.includes(j.ref + '.'), `${w}px J: monto del bauche y referencia con la nota del mes`, j);
       ok(sugerida && sugerida.p_cuenta === '1654' && String(j.cta) === String(ag.id), `${w}px J: cuenta de destino sugerida por el historial (${ag.nom})`, { sugerida, cta: j.cta });
       ok(/adelanto/i.test(j.txt) && /(Paga la cuota|Paga las cuotas|adelanta|Pago adelantado|Datos tomados del bauche)/.test(j.txt) && /Comprobante listo/.test(j.txt), `${w}px J: avisa adelanto y dice qué mes paga`, j.txt);
       await page.evaluate(() => document.getElementById('nxBaucheCheck')?.scrollIntoView({ block: 'center' })); await sleep(250); await page.screenshot({ path: OUT + `${w}-J-cobro-rapido.png` });
@@ -250,6 +251,49 @@ async function completar(page, monto) {
       ok(conf.length === 1 && /adelantado/.test(conf[0]), `${w}px J: antes de registrar pregunta si es un pago por adelantado`, conf);
       ok(log.cobro.length === 1 && Number(log.cobro[0].p_monto) === montoBauche && String(log.cobro[0].p_cuenta_destino_id) === String(ag.id) && log.cobro[0].p_permitir_adelanto === true, `${w}px J: registra con el monto del bauche, la cuenta sugerida y el adelanto aceptado`, log.cobro[0]);
       ok(!errs.length, `${w}px J: sin errores`, errs);
+      await ctx.close(); }
+    // K. 59.80 (dueño, 01-dic-2026): la IA NO lee número de transacción. Antes el campo quedaba vacío y el botón decía
+    //    «Indique el número de referencia». Ahora la nota del mes pasa sola al campo, el botón se habilita, el campo sigue
+    //    editable (lo que el agente escriba se respeta aunque cambie el monto) y esa frase es la que viaja al cobro.
+    { const { ctx, page, errs } = await abrir(browser, w);
+      const cid = await page.evaluate(() => ST.clientes[1].id);
+      const P = await page.evaluate(() => Math.max(1, Math.round(pendTot(ST.clientes[1]))));
+      const log = await preparar(page, { buscar: [], ia: { es_comprobante: true, banco: null, monto: P, moneda: 'DOP', fecha: '2026-11-28', numero_transaccion: null, cuenta_destino: null, titular_destino: null, confianza: 0.9 } });
+      await cobroListo(page, cid, 'admin');
+      await page.evaluate(() => { document.getElementById('aRef').value = ''; nxAboActualizarResumen(); });
+      const btnAntes = await page.evaluate(() => document.getElementById('btnAbo').innerText);
+      await adjuntar(page); await esperarTarjeta(page, 'nuevo'); await sleep(500);
+      await page.evaluate(() => { const a = document.getElementById('aAgente'); a.value = [...a.options].find(o => o.value).value; a.dispatchEvent(new Event('change'));
+        const b = document.getElementById('aBanco'); if (!b.value) { b.value = b.options[1].value; b.dispatchEvent(new Event('change')); }
+        const cu = document.getElementById('aDirectoCuenta'); cu.value = [...cu.options].find(o => o.value).value; cu.dispatchEvent(new Event('change')); nxAboActualizarResumen(); });
+      const k = await page.evaluate(() => { const r = document.getElementById('aRef'), b = r.getBoundingClientRect(); return { ref: r.value, btn: document.getElementById('btnAbo').innerText, inc: document.getElementById('btnAbo').classList.contains('pgIncompleto'), ro: r.readOnly || r.disabled, txt: document.getElementById('nxBaucheCheck').innerText, alto: Math.round(b.height), letra: getComputedStyle(r).fontSize }; });
+      ok(!/Registrar/.test(btnAntes), `${w}px K: antes de adjuntar el botón todavía pide un dato («${btnAntes.trim()}»)`, btnAntes);
+      ok(/^Paga la cuota de /.test(k.ref) && k.txt.includes(k.ref + '.'), `${w}px K: sin número del banco, el campo se llena con la nota del mes («${k.ref}»)`, k);
+      ok(!/referencia/i.test(k.btn) && /Registrar/.test(k.btn) && !k.inc, `${w}px K: el botón queda habilitado («${k.btn.trim()}»)`, k);
+      ok(!k.ro && k.alto >= 44 && parseFloat(k.letra) >= 16, `${w}px K: el campo sigue editable (${k.alto}px, letra ${k.letra})`, k);
+      await page.evaluate(() => document.getElementById('aRef')?.scrollIntoView({ block: 'center' })); await sleep(250); await page.screenshot({ path: OUT + `${w}-K-frase-referencia.png` });
+      // El agente la corrige a mano: se respeta aunque después cambie el monto.
+      await page.evaluate(() => { const r = document.getElementById('aRef'); r.value = 'Paga la cuota de octubre 2026 (corregido)'; r.dispatchEvent(new Event('input', { bubbles: true })); });
+      await page.evaluate(m => { const mn = document.getElementById('aMnt'); mn.value = String(m); mn.dispatchEvent(new Event('input', { bubbles: true })); }, Math.max(1, P - 500)); await sleep(250);
+      const k2 = await page.evaluate(() => document.getElementById('aRef').value);
+      ok(k2 === 'Paga la cuota de octubre 2026 (corregido)', `${w}px K: lo que el agente escribe a mano no se pisa al cambiar el monto`, k2);
+      await page.evaluate(m => { const mn = document.getElementById('aMnt'); mn.value = String(m); mn.dispatchEvent(new Event('input', { bubbles: true })); nxAboActualizarResumen(); }, P); await sleep(200);
+      await page.evaluate(() => { window.confirm = () => true; });
+      await page.evaluate(() => regAbono()); await sleep(1500);
+      const enviado = log.cobro[0] ? JSON.stringify(log.cobro[0]) : '';
+      ok(log.cobro.length === 1 && enviado.includes('Paga la cuota de octubre 2026 (corregido)'), `${w}px K: la referencia corregida es la que se registra`, log.cobro[0]);
+      ok(log.registrar[0] && log.registrar[0].p_ia && log.registrar[0].p_ia.numero == null, `${w}px K: el comprobante se guarda sin inventar número de transacción`, log.registrar[0] && log.registrar[0].p_ia);
+      ok(!errs.length, `${w}px K: sin errores`, errs);
+      await ctx.close(); }
+    // L. 59.80: si el agente YA había escrito algo en la referencia antes de adjuntar, no se cambia.
+    { const { ctx, page } = await abrir(browser, w);
+      const P = await page.evaluate(() => Math.max(1, Math.round(pendTot(ST.clientes[1]))));
+      await preparar(page, { buscar: [], ia: { es_comprobante: true, banco: null, monto: P, moneda: 'DOP', fecha: '2026-11-28', numero_transaccion: '44556677', cuenta_destino: null, titular_destino: null, confianza: 0.9 } });
+      await cobroListo(page, await page.evaluate(() => ST.clientes[1].id), 'admin');
+      await page.evaluate(() => { const r = document.getElementById('aRef'); r.value = 'Nota escrita a mano'; r.dispatchEvent(new Event('input', { bubbles: true })); });
+      await adjuntar(page); await esperarTarjeta(page, 'nuevo'); await sleep(500);
+      const l = await page.evaluate(() => document.getElementById('aRef').value);
+      ok(l === 'Nota escrita a mano', `${w}px L: una referencia ya escrita a mano no se reemplaza`, l);
       await ctx.close(); }
   }
   console.log(`\nResultado: ${pass} PASS · ${fail} FAIL`);
