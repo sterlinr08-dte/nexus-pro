@@ -96,6 +96,7 @@
 
 - **Chat sin ventana de 24 h (59.60, PR #408):** la caja muestra un candado («Ventana de 24 h cerrada · toque para usar una plantilla») y abre las plantillas aprobadas. Para escribir libre, el cliente tiene que escribir primero.
 - **Clientes con sistema propio (base aparte + subdominio de nexusprord.com):** Deluxe, Amatista, Geriatra y **PIZZERÍA UNIVE 2** (25-oct-2026, en su propio chat: caja + e-CF). El PSFE candidato para la e-CF de todos es **eCF MSeller**; su clave va solo en los Secrets de Supabase (`MSELLER_API_KEY`).
+- **Admin registra = validado solo (01-dic-2026, LISTO SIN PUBLICAR, migración `20261201180000_seguros_admin_registra_valida_solo.sql` no aplicada):** pedido del dueño «si yo aplico un pago no me lo mande a validar». Ya pasaba cuando el dinero entraba a su cuenta; se cierra el hueco de cuando entra a la cuenta de otro agente (regla `seguros_cobro_se_valida_solo`). Lo de Loribel y Robinson sigue pendiente para él. De paso corrige que el cliente recibía **2** «pago confirmado» en los pagos que nacen validados. Probado en un bloque que se deshace (5 casos). Bitácora `2026-12-01-1330-claude.md`.
 
 ## 5. Reglas de negocio clave
 - **Los agentes no tienen comisión.** Nada de comisión en reportes, acumulados ni plantillas.
