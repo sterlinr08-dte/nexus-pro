@@ -196,6 +196,22 @@
     } catch (e) { return ''; }
   }
 
+  /* 59.80 (dueño, 01-dic-2026): la nota del mes («Paga la cuota de noviembre 2026») pasa sola al campo «Número de
+     transferencia», para que «Registrar» se habilite sin escribirla. Convención del dueño: ese campo lleva la frase del mes
+     que se paga, no el número de confirmación del banco (ese número se sigue guardando con el comprobante y se ve en la
+     tarjeta). El campo queda editable: solo se escribe si está vacío o si su valor lo puso esta misma capa (el número leído
+     por la IA o una frase anterior). Si el agente lo cambia a mano, no se vuelve a tocar. */
+  function ponerFrase(v, paga) {
+    try {
+      const ref = document.getElementById('aRef'); if (!ref || !paga) return;
+      const actual = ref.value.trim();
+      const nuestro = !actual || actual === v.refFrase || (v.refAuto && v.ia && actual === String(v.ia.numero_transaccion || '').trim());
+      if (!nuestro || actual === paga) { if (actual === paga) v.refFrase = paga; return; }
+      ref.value = paga; v.refFrase = paga; v.refAuto = true;
+      ref.dispatchEvent(new Event('input', { bubbles: true }));
+    } catch (e) {}
+  }
+
   /* ── Tarjeta bajo el comprobante ── */
   const TIPO = { misma_foto: 'La misma foto', mismo_numero: 'El mismo número de transacción' };
   function css() {
@@ -252,6 +268,7 @@ html.tema-glass-oscuro #nxBaucheCheck .aviso{color:#FCD34D}
     const llenos = [v.montoAuto ? 'monto' : '', v.metAuto ? 'método' : '', v.bancoAuto ? 'banco' : '', v.refAuto ? 'referencia' : '', v.cuentaAuto ? 'cuenta (' + v.cuentaAuto + ')' : ''].filter(Boolean);
     // Dueño, 26-oct: en vez de listar los campos llenados, decir qué paga (mes o meses de la cuota). Revise antes de registrar.
     const paga = mf > 0 ? quePaga(mf) : '';
+    if (v.estado !== 'verificando') ponerFrase(v, paga);
     const notaRapido = paga ? `<div class="ia"><i class="ti ti-calendar-check"></i> ${esc(paga)}. Revise antes de registrar.</div>`
       : llenos.length ? `<div class="ia"><i class="ti ti-sparkles"></i> Datos tomados del bauche. Revise antes de registrar.</div>` : '';
     const dif = v.montoAuto && v.deuda != null ? Math.round((v.montoAuto - v.deuda) * 100) / 100 : 0;
@@ -304,6 +321,8 @@ html.tema-glass-oscuro #nxBaucheCheck .aviso{color:#FCD34D}
   new MutationObserver(() => revisarCambio()).observe(document.documentElement, { childList: true, subtree: true });
   // Por si el monto cambia después de leer el comprobante (aviso de monto distinto).
   document.addEventListener('input', e => { if (V && e.target && e.target.id === 'aMnt') pintar(); }, true);
+  // Si cambia a qué se aplica el pago (facturas o deuda anterior), la nota del mes y la frase del campo cambian.
+  document.addEventListener('change', e => { if (V && e.target && e.target.id === 'aDestino') pintar(); }, true);
 
   /* ── Candado al guardar: verifica, registra en el servidor y después vincula al pago ── */
   function envolver() {
