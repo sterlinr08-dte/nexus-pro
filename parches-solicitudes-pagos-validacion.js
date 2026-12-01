@@ -31,7 +31,7 @@ function css(){
 #v-solicitudes .nxSL-pay-note{font-size:10px;color:#64748b;margin:-4px 0 12px;line-height:1.45}
 #v-solicitudes .nxSL-pay-merged{margin-top:10px;padding-top:10px;border-top:1px solid #e5eaf1}
 #v-solicitudes .nxSL-pay-merged-label{font-size:8.5px;font-weight:900;letter-spacing:.45px;color:#64748b;text-transform:uppercase;margin:0 0 8px}
-#v-solicitudes .nxSL-aplico{display:inline-block;margin-top:3px;font-size:13px;line-height:1.3;white-space:nowrap}
+#v-solicitudes span.nxSL-aplico{display:inline-block;margin-top:3px;font-size:13px;line-height:1.3;white-space:nowrap}
 #v-solicitudes .nxSL-aplico b{font-weight:800}
 #v-solicitudes .nxSL-pay-amt{font-weight:900;color:#0f5fc7;white-space:nowrap}
 #v-solicitudes .nxSL-pay-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}

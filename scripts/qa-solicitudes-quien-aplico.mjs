@@ -36,11 +36,13 @@ for (const [nombre, w, h] of [['movil', 390, 844], ['pc', 1280, 800]]) {
     const els = [...s.querySelectorAll('.nxSL-aplico')].map(e => { const c = getComputedStyle(e), q = e.getBoundingClientRect(); return { t: e.innerText.trim(), fs: parseFloat(c.fontSize), vis: q.width > 0 && q.height > 0, der: q.right, color: c.color }; });
     return { t, els, vw: innerWidth, sw: document.documentElement.scrollWidth, titulo: (s.querySelector('.nxSL-section-title') || {}).innerText }; });
   ok(/PAGOS PENDIENTES POR VALIDAR/i.test(r.titulo || ''), `${nombre}: título de la cola`);
-  ok(r.els.some(e => /Lo aplicó:\s*LORIBEL/i.test(e.t)), `${nombre}: entrega 1 dice «Lo aplicó: LORIBEL»`);
-  ok(r.els.some(e => /Lo aplicó:\s*ROBINSON/i.test(e.t)), `${nombre}: entrega 2 dice «Lo aplicó: ROBINSON»`);
+  ok(r.els.some(e => /^LORIBEL$/i.test(e.t)), `${nombre}: entrega 1, columna APLICÓ = LORIBEL`);
+  ok(r.els.some(e => /^ROBINSON$/i.test(e.t)), `${nombre}: entrega 2, columna APLICÓ = ROBINSON`);
   ok(r.els.length === 3, `${nombre}: 3 etiquetas (2 entregas + 1 validación bancaria) — hay ${r.els.length}`);
-  ok(r.els.every(e => e.vis && e.fs >= 13), `${nombre}: visibles y letra ≥ 13 px (${r.els.map(e => e.fs).join(', ')})`);
+  ok(r.els.every(e => e.vis && e.fs >= 11), `${nombre}: visibles, misma letra que el resto de la tabla (${r.els.map(e => e.fs).join(', ')})`);
   ok(r.sw <= r.vw + 1, `${nombre}: sin desborde horizontal de la página (${r.sw} ≤ ${r.vw})`);
+  ok(/APLICÓ/.test(r.t) && !/\bAGENTE\b/.test(r.t.split('VALIDACIONES BANCARIAS')[0]), `${nombre}: la columna dice APLICÓ y ya no AGENTE`);
+  ok(/Cuenta de Esterlin/i.test(r.t), `${nombre}: sigue viéndose a qué cuenta entró`);
   ok(errs.length === 0, `${nombre}: sin errores de JS ${errs.slice(0, 2).join(' | ')}`);
   await page.locator('#v-solicitudes .nxSL-section-pend').screenshot({ path: path.join(OUT, `quien-aplico-${nombre}.png`) }).catch(() => {});
   await ctx.close();
