@@ -5206,7 +5206,7 @@
         <tr>
           <td class="nxSL-tx-fecha">${fmtFecha(e.fecha)}</td>
           <td><strong>${esc(nomAg)}</strong></td>
-          <td>${esc(nomCliP)}</td>
+          <td>${esc(nomCliP)}${e.created_by ? `<br><span class="nxSL-muted nxSL-aplico"><i class="ti ti-user-check"></i> Lo aplicó: <b>${esc(e.created_by)}</b></span>` : ''}</td>
           <td class="nxSL-num">${F(e.monto)}</td>
           <td>${esc(e.metodo || '')}${e.banco ? `<br><span class="nxSL-muted">${esc(e.banco)}</span>` : ''}</td>
           <td class="nxSL-tx-ref">${esc(e.referencia || '—')}</td>

@@ -31,6 +31,8 @@ function css(){
 #v-solicitudes .nxSL-pay-note{font-size:10px;color:#64748b;margin:-4px 0 12px;line-height:1.45}
 #v-solicitudes .nxSL-pay-merged{margin-top:10px;padding-top:10px;border-top:1px solid #e5eaf1}
 #v-solicitudes .nxSL-pay-merged-label{font-size:8.5px;font-weight:900;letter-spacing:.45px;color:#64748b;text-transform:uppercase;margin:0 0 8px}
+#v-solicitudes .nxSL-aplico{display:inline-block;margin-top:3px;font-size:13px;line-height:1.3;white-space:nowrap}
+#v-solicitudes .nxSL-aplico b{font-weight:800}
 #v-solicitudes .nxSL-pay-amt{font-weight:900;color:#0f5fc7;white-space:nowrap}
 #v-solicitudes .nxSL-pay-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 #v-solicitudes .nxSL-pay-btn{height:44px;min-width:44px;border:0;border-radius:999px;padding:0 10px;font:800 9px/1 'Plus Jakarta Sans','Segoe UI',system-ui;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
@@ -78,6 +80,19 @@ async function cargar(force=false){
         if(ids.size)lista=lista.filter(p=>!ids.has(String(p.abono_id)));
       }
     }catch(e){}
+    /* 59.81 (dueño, 01-dic-2026: «quiero saber quién fue que aplicó»): el nombre de quien registró el pago sale de su
+       entrega directa (entregas_admin.created_by). Si la consulta falla, la fila sale sin ese dato. */
+    try{
+      const A=APIx();
+      if(A&&A.get&&lista.length){
+        const ids=lista.map(p=>String(p.abono_id)).filter(x=>/^[0-9a-f-]{36}$/i.test(x)).slice(0,150);
+        if(ids.length){
+          const quien=await A.get('entregas_admin','select=abono_id,created_by,created_at&abono_id=in.('+ids.join(',')+')&order=created_at.asc');
+          const m={};(quien||[]).forEach(e=>{if(e.created_by&&!m[String(e.abono_id)])m[String(e.abono_id)]=e.created_by});
+          lista.forEach(p=>{p.aplicado_por=m[String(p.abono_id)]||''});
+        }
+      }
+    }catch(e){}
     items=lista;lastLoad=Date.now();
     return items;
   }finally{busy=false}
@@ -89,7 +104,7 @@ function fila(p){
     <td data-label="FECHA">${esc(fmtDate(p.fecha))}</td>
     <td data-label="CUENTA"><strong>${esc(p.agente||'—')}</strong></td>
     <td data-label="COBRÓ">${esc(p.cobrado_por||'—')}</td>
-    <td data-label="CLIENTE">${esc(p.cliente||'Cliente')}</td>
+    <td data-label="CLIENTE">${esc(p.cliente||'Cliente')}${p.aplicado_por?`<br><span class="nxSL-muted nxSL-aplico"><i class="ti ti-user-check"></i> Lo aplicó: <b>${esc(p.aplicado_por)}</b></span>`:''}</td>
     <td data-label="MONTO" class="nxSL-pay-amt">RD$ ${money(p.monto)}</td>
     <td data-label="MÉTODO / BANCO"><strong>${esc(p.metodo||'Pago')}</strong><br><span style="font-size:8px;color:#64748b">${esc(p.banco||'—')}</span></td>
     <td data-label="REFERENCIA">${esc(p.referencia||'—')}</td>
@@ -155,7 +170,7 @@ function abrirConfirmacion(id){
   const p=items.find(x=>String(x.abono_id)===String(id));if(!p)return;
   $('.nxSolPayOv')?.remove();
   const ov=document.createElement('div');ov.className='nxSolPayOv';
-  ov.innerHTML=`<div class="nxSolPayCard" role="dialog" aria-modal="true" aria-label="Validar pago"><div class="nxSolPayHead"><span class="nxSolPayIco"><i class="ti ti-shield-check"></i></span><b>Validar pago bancario</b><button type="button" class="nxSolPayX" aria-label="Cerrar"><i class="ti ti-x"></i></button></div><div class="nxSolPayBody"><div class="nxSolPayResume"><strong>${esc(p.cliente||'Cliente')} · RD$ ${money(p.monto)}</strong><span>${esc(p.metodo||'Pago')} · ${esc(p.banco||'—')} · Entró a la cuenta de ${esc(p.agente||'—')}${p.cobrado_por?` · Lo cobró ${esc(p.cobrado_por)}`:''}</span></div><div class="nxSolPayWarn"><i class="ti ti-alert-triangle"></i> Confirma únicamente después de verificar que el dinero entró realmente a esa cuenta.</div><label for="nxSolPayNota">Nota de validación (opcional)</label><input id="nxSolPayNota" maxlength="240" autocomplete="off" placeholder="Ej.: depósito verificado en Banreservas"></div><div class="nxSolPayFoot"><button type="button" class="nxSolPayCancel">Cancelar</button><button type="button" class="nxSolPayConfirm"><i class="ti ti-check"></i> Validar pago</button></div></div>`;
+  ov.innerHTML=`<div class="nxSolPayCard" role="dialog" aria-modal="true" aria-label="Validar pago"><div class="nxSolPayHead"><span class="nxSolPayIco"><i class="ti ti-shield-check"></i></span><b>Validar pago bancario</b><button type="button" class="nxSolPayX" aria-label="Cerrar"><i class="ti ti-x"></i></button></div><div class="nxSolPayBody"><div class="nxSolPayResume"><strong>${esc(p.cliente||'Cliente')} · RD$ ${money(p.monto)}</strong><span>${esc(p.metodo||'Pago')} · ${esc(p.banco||'—')} · Entró a la cuenta de ${esc(p.agente||'—')}${p.cobrado_por?` · Lo cobró ${esc(p.cobrado_por)}`:''}${p.aplicado_por?` · Lo aplicó ${esc(p.aplicado_por)}`:''}</span></div><div class="nxSolPayWarn"><i class="ti ti-alert-triangle"></i> Confirma únicamente después de verificar que el dinero entró realmente a esa cuenta.</div><label for="nxSolPayNota">Nota de validación (opcional)</label><input id="nxSolPayNota" maxlength="240" autocomplete="off" placeholder="Ej.: depósito verificado en Banreservas"></div><div class="nxSolPayFoot"><button type="button" class="nxSolPayCancel">Cancelar</button><button type="button" class="nxSolPayConfirm"><i class="ti ti-check"></i> Validar pago</button></div></div>`;
   document.body.appendChild(ov);
   const close=()=>ov.remove();$('.nxSolPayX',ov).onclick=close;$('.nxSolPayCancel',ov).onclick=close;ov.onclick=e=>{if(e.target===ov)close()};$('.nxSolPayConfirm',ov).onclick=()=>validar(id,ov);
 }
