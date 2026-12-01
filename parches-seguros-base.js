@@ -5205,10 +5205,10 @@
       return `
         <tr>
           <td class="nxSL-tx-fecha">${fmtFecha(e.fecha)}</td>
-          <td><strong>${esc(nomAg)}</strong></td>
+          <td class="nxSL-aplico"><strong>${esc(e.created_by || '—')}</strong></td>
           <td>${esc(nomCliP)}</td>
           <td class="nxSL-num">${F(e.monto)}</td>
-          <td>${esc(e.metodo || '')}${e.banco ? `<br><span class="nxSL-muted">${esc(e.banco)}</span>` : ''}</td>
+          <td>${esc(e.metodo || '')}${e.banco ? `<br><span class="nxSL-muted">${esc(e.banco)}</span>` : ''}<br><span class="nxSL-muted">Cuenta de ${esc(nomAg)}</span></td>
           <td class="nxSL-tx-ref">${esc(e.referencia || '—')}</td>
           <td>${directoBadge}</td>
           <td class="nxSL-actions">${baucheBtnP}${accionesPend}</td>
@@ -5256,7 +5256,7 @@
               <thead>
                 <tr>
                   <th>FECHA</th>
-                  <th>AGENTE</th>
+                  <th>APLICÓ</th>
                   <th>CLIENTE</th>
                   <th class="nxSL-num">MONTO</th>
                   <th>MÉTODO / BANCO</th>
