@@ -1,6 +1,6 @@
 // QA del conector personal para Claude (supabase/functions/nexus-mcp) — protocolo, llave y herramientas, con datos falsos.
 // Uso: deno test scripts/qa-nexus-mcp.test.ts
-import { manejarHttp, manejarMensaje, cicloActual, hoyRD, HERRAMIENTAS } from '../supabase/functions/nexus-mcp/mcp.ts';
+import { manejarHttp, manejarMensaje, cicloActual, hoyRD, HERRAMIENTAS, HERRAMIENTAS_PAGOS } from '../supabase/functions/nexus-mcp/mcp.ts';
 
 const LLAVE = 'x'.repeat(40);
 const registros: string[] = [];
@@ -66,4 +66,55 @@ Deno.test('JSON roto y método GET', async () => {
   const bad = new Request('https://x/functions/v1/nexus-mcp/' + LLAVE, { method: 'POST', body: '{' });
   eq((await manejarHttp(bad, LLAVE, q)).status, 400, 'JSON roto');
   eq((await manejarHttp(new Request('https://x/functions/v1/nexus-mcp/' + LLAVE), LLAVE, q)).status, 405, 'GET');
+});
+
+// ── Etapa 2: pagos como solicitud (agente Muse), solo con la llave de pagos ──
+const LLAVE_P = 'p'.repeat(40);
+const CID = '11111111-1111-4111-8111-111111111111';
+const pagos: any[] = [];
+const qp = { ...q,
+  async prepararComprobante(c: string, t: string) { return { subir_a: 'https://x/subir?token=1', comprobante: `https://x/storage/v1/object/public/comprobantes/abonos/${c}/muse-1.${t}`, vence_min: 120 }; },
+  async registrarPago(p: any) { if (p.numero_transaccion === 'REPETIDO1') throw new Error('Ese bauche ya está registrado en otro pago'); pagos.push(p); return { ok: true, reintento: pagos.filter(x => x.numero_transaccion === p.numero_transaccion).length > 1, cliente: 'Juan Minaya', monto: p.monto, cuenta: 'ESTERLIN', validacion_estado: 'pendiente', registrados_hoy: pagos.length }; },
+  async registrar(a: string, d: string, modo?: string) { registros.push(a + ' [' + (modo || '') + '] ' + d); },
+};
+const PAGO = { cliente_id: CID, monto: 4500, metodo: 'Transferencia', banco: 'Banreservas', referencia: 'Paga la cuota de noviembre 2026', cuenta_destino: 'ESTERLIN', comprobante: 'https://x/storage/v1/object/public/comprobantes/abonos/' + CID + '/muse-1.jpg', numero_transaccion: '4081234567' };
+const rpc = async (body: unknown, dada: string, pagosLlave = LLAVE_P) => (await manejarHttp(post(body, dada), LLAVE, qp, new Date('2026-12-01T15:00:00Z'), pagosLlave)).json();
+const call = (name: string, args: unknown) => ({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name, arguments: args } });
+
+Deno.test('pagos: con la llave de consulta NO aparecen ni se pueden llamar', async () => {
+  const l = await rpc({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, LLAVE);
+  ok(!l.result.tools.some((t: any) => /registrar_pago|preparar_comprobante/.test(t.name)), 'no listadas');
+  const r = await rpc(call('registrar_pago', PAGO), LLAVE);
+  eq(r.error.code, -32602, 'registrar_pago inexistente con llave de consulta'); eq(pagos.length, 0, 'no registró');
+  const i = await rpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }, LLAVE);
+  ok(/solo consulta/i.test(i.result.instructions), 'instrucciones de consulta');
+});
+Deno.test('pagos: la llave de pagos se apaga si falta, es corta o es igual a la de consulta', async () => {
+  for (const mala of ['', 'corta', LLAVE]) {
+    const l = await rpc({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, LLAVE, mala);
+    eq(l.result.tools.length, HERRAMIENTAS.length, 'solo consulta con llave de pagos «' + mala.slice(0, 5) + '»');
+  }
+  eq((await manejarHttp(post({}, LLAVE_P), LLAVE, qp, new Date(), '')).status, 401, 'llave de pagos sin Secret → 401');
+});
+Deno.test('pagos: con la llave de pagos se listan, registran como solicitud y quedan en auditoría', async () => {
+  const l = await rpc({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, LLAVE_P);
+  eq(l.result.tools.length, HERRAMIENTAS.length + HERRAMIENTAS_PAGOS.length, 'consulta + pagos');
+  const i = await rpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }, LLAVE_P);
+  ok(/SOLICITUD/.test(i.result.instructions) && !/solo consulta/i.test(i.result.instructions), 'instrucciones de pagos');
+  let r = await rpc(call('preparar_comprobante', { cliente_id: CID }), LLAVE_P);
+  ok(/HTTP PUT/.test(r.result.content[0].text) && /muse-1\.jpg/.test(r.result.content[0].text), 'enlace de subida');
+  r = await rpc(call('registrar_pago', PAGO), LLAVE_P);
+  ok(!r.result.isError && /SOLICITUD/.test(r.result.content[0].text) && /RD\$ 4,500/.test(r.result.content[0].text) && /pendiente/.test(r.result.content[0].text), 'registrado como solicitud');
+  eq(pagos[0].monto, 4500, 'monto'); eq(pagos[0].cuenta_destino, 'ESTERLIN', 'cuenta');
+  r = await rpc(call('registrar_pago', PAGO), LLAVE_P);
+  ok(/ya estaba registrado/.test(r.result.content[0].text), 'reintento no duplica el mensaje');
+  ok(registros.some(x => x.startsWith('MCP_PAGO_AGENTE [pagos] registrar_pago')), 'auditoría del pago');
+});
+Deno.test('pagos: entradas malas se rechazan y el rechazo queda anotado', async () => {
+  const n = pagos.length;
+  const malos: [string, unknown][] = [['efectivo', { ...PAGO, metodo: 'Efectivo' }], ['monto 0', { ...PAGO, monto: 0 }], ['sin número', { ...PAGO, numero_transaccion: '12' }], ['sin comprobante', { ...PAGO, comprobante: '' }], ['sin cliente', { ...PAGO, cliente_id: 'Juan' }], ['sin cuenta', { ...PAGO, cuenta_destino: '' }], ['sin referencia', { ...PAGO, referencia: ' ' }], ['bauche repetido', { ...PAGO, numero_transaccion: 'REPETIDO1' }]];
+  for (const [nom, a] of malos) { const r = await rpc(call('registrar_pago', a), LLAVE_P); eq(r.result.isError, true, nom); }
+  eq(pagos.length, n, 'ninguno se registró');
+  ok(registros.filter(x => x.startsWith('MCP_PAGO_AGENTE_RECHAZADO [pagos]')).length === malos.length, 'cada rechazo anotado');
+  ok(!HERRAMIENTAS_PAGOS.some(h => /validar|anular|reversar|confirmar/.test(h.name)), 'Muse no tiene herramienta para validar ni anular');
 });

@@ -25,6 +25,9 @@ async function todas(hacer: (desde: number, hasta: number) => any, tope = 20000)
   return out;
 }
 
+const ALMACEN = 'comprobantes';
+const PUBLICA = (Deno.env.get('SUPABASE_URL') || '').replace(/\/$/, '') + '/storage/v1/object/public/' + ALMACEN + '/';
+
 export function crearConsultas(db: any): Consultas {
   let agentesCache: Map<string, string> | null = null;
   const agentes = async () => {
@@ -172,11 +175,58 @@ export function crearConsultas(db: any): Consultas {
       });
     },
 
-    async registrar(accion, detalle) {
+    async registrar(accion, detalle, modo) {
+      const pagos = modo === 'pagos';
       await db.from('auditoria').insert({
-        ts: new Date().toISOString(), usuario: 'Dueño (vía Claude)', rol: 'admin', accion, detalle: detalle.slice(0, 500),
-        modulo: 'Conector Claude', origen: 'claude-mcp', result: 'ok',
+        ts: new Date().toISOString(), usuario: pagos ? 'MUSE (agente)' : 'Dueño (vía Claude)', rol: pagos ? 'cajero' : 'admin', accion, detalle: detalle.slice(0, 500),
+        modulo: 'Conector Claude', origen: pagos ? 'agente-muse' : 'claude-mcp', result: /RECHAZADO/.test(accion) ? 'error' : 'ok',
       });
+    },
+
+    // ── Etapa 2: pagos como solicitud (solo con la llave de pagos) ──
+    async prepararComprobante(clienteId, tipo) {
+      const { data: c } = await db.from('clientes').select('id').eq('id', clienteId).maybeSingle();
+      if (!c) throw new Error('No existe un cliente con ese id.');
+      const ruta = `abonos/${clienteId}/muse-${crypto.randomUUID()}.${tipo}`;
+      const { data, error } = await db.storage.from(ALMACEN).createSignedUploadUrl(ruta);
+      if (error || !data?.signedUrl) throw new Error('No se pudo preparar la subida del bauche.');
+      return { subir_a: data.signedUrl, comprobante: PUBLICA + ruta, vence_min: 120 };
+    },
+
+    async registrarPago(p) {
+      const ag = await agentes();
+      const quiere = sinTilde(p.cuenta_destino);
+      const hallados = [...ag.entries()].filter(([, nom]) => sinTilde(nom) === quiere);
+      if (hallados.length !== 1) throw new Error('No encontré esa cuenta de destino. Opciones: ' + [...ag.values()].join(', ') + '.');
+      const cuentaId = hallados[0][0];
+      let sha: string | null = null;
+      if (p.comprobante.startsWith(PUBLICA)) {
+        // La foto tiene que estar ya subida: se baja para comprobarla y sacar su huella (detecta la misma foto repetida).
+        const ruta = p.comprobante.slice(PUBLICA.length);
+        if (!/^abonos\/[0-9a-f-]{36}\/muse-[0-9a-f-]{36}\.(jpg|png|webp)$/i.test(ruta) || !ruta.startsWith(`abonos/${p.cliente_id}/`)) throw new Error('Ese comprobante no es de este cliente: use preparar_comprobante.');
+        const { data: blob, error } = await db.storage.from(ALMACEN).download(ruta);
+        if (error || !blob) throw new Error('La foto del bauche todavía no está subida: súbala al enlace de preparar_comprobante.');
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        if (bytes.length < 2000) throw new Error('La foto del bauche está vacía o dañada.');
+        sha = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join('');
+      } else if (!/^wa-media:[\w\-./]+$/.test(p.comprobante)) {
+        throw new Error('El comprobante debe salir de preparar_comprobante o ser una referencia wa-media: del Inbox.');
+      }
+      const ia: Record<string, unknown> = { numero: p.numero_transaccion, banco: p.banco, monto: p.monto, origen: 'agente-muse' };
+      if (p.fecha_bauche) ia.fecha = p.fecha_bauche;
+      if (p.hora_bauche) ia.hora = p.hora_bauche;
+      if (p.ordenante) ia.ordenante = p.ordenante;
+      const llave = `${sinTilde(p.banco).replace(/[^a-z0-9]/g, '')}:${p.numero_transaccion.replace(/[^A-Za-z0-9]/g, '').toUpperCase()}`;
+      const { data, error } = await db.rpc('seguros_registrar_pago_agente', {
+        p_cliente_id: p.cliente_id, p_monto: p.monto, p_metodo: p.metodo, p_banco: p.banco, p_referencia: p.referencia,
+        p_cuenta_destino_id: cuentaId, p_comprobante_url: p.comprobante, p_idempotency_key: llave, p_ia: ia, p_sha256: sha,
+      });
+      if (error) {
+        const m = String(error.message || '');
+        if (/COMPROBANTE_DUPLICADO/.test(m)) throw new Error('Ese bauche ya está registrado en otro pago (misma foto o mismo número de transacción). No se registró.');
+        throw new Error(m.slice(0, 200) || 'No se pudo registrar el pago.');
+      }
+      return data;
     },
   };
 }
