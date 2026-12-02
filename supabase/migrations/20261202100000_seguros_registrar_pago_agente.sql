@@ -7,7 +7,7 @@
 --   · nace PENDIENTE (un cajero nunca se valida solo) y sale en Solicitudes con «APLICÓ: MUSE»;
 --   · baja la deuda del cliente y hace su asiento al registrarse, igual que cuando lo registra la cajera;
 --   · pasa por el detector de bauches repetidos (misma foto o mismo número de transacción).
--- Además aquí se exige: solo Transferencia/Depósito, comprobante guardado en el almacén del sistema, llave
+-- Además aquí se exige: solo Transferencia/Depósito, foto del bauche guardada en el almacén «comprobantes», llave
 -- anti-duplicado, nunca más de lo que el cliente debe (sin adelantos, sin «deuda anterior») y un tope por día.
 -- «Siempre pendiente» se COMPRUEBA dos veces (antes y después); si no se cumple, no se guarda nada.
 -- Apagado mientras no exista el usuario MUSE: sin él la función responde con error y no escribe.
@@ -50,7 +50,7 @@ begin
     raise exception 'Falta la llave anti-duplicado (mínimo 6 caracteres)';
   end if;
   if v_comp is null then raise exception 'Falta el comprobante'; end if;
-  if not (left(v_comp, length(c_almacen)) = c_almacen or v_comp like 'wa-media:%') then
+  if left(v_comp, length(c_almacen)) <> c_almacen then
     raise exception 'El comprobante debe estar guardado en el almacén de NEXUS PRO';
   end if;
   if v_sha is not null and v_sha !~ '^[0-9a-f]{64}$' then raise exception 'La huella de la foto no es válida'; end if;
@@ -86,6 +86,9 @@ begin
   v_key := 'muse:' || btrim(p_idempotency_key);
   select * into v_ab from public.abonos where idempotency_key = v_key;
   if found then
+    if coalesce(v_ab.estado, '') = 'Reversado' or v_ab.reversado_at is not null then
+      raise exception 'Ese bauche ya se registró antes y el dueño lo rechazó. El agente no lo vuelve a registrar: lo revisa una persona';
+    end if;
     if v_ab.cliente_id is distinct from p_cliente_id or v_ab.monto is distinct from p_monto then
       raise exception 'Esa llave ya se usó para otro pago (cliente o monto distinto)';
     end if;

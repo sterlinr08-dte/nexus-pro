@@ -73,7 +73,7 @@ const LLAVE_P = 'p'.repeat(40);
 const CID = '11111111-1111-4111-8111-111111111111';
 const pagos: any[] = [];
 const qp = { ...q,
-  async prepararComprobante(c: string, t: string) { return { subir_a: 'https://x/subir?token=1', comprobante: `https://x/storage/v1/object/public/comprobantes/abonos/${c}/muse-1.${t}`, vence_min: 120 }; },
+  async prepararComprobante(c: string, t: string) { return { subir_a: 'https://x/subir?token=1', comprobante: `https://x/storage/v1/object/public/comprobantes/abonos/${c}/muse-1.${t}` }; },
   async registrarPago(p: any) { if (p.numero_transaccion === 'REPETIDO1') throw new Error('Ese bauche ya está registrado en otro pago'); pagos.push(p); return { ok: true, reintento: pagos.filter(x => x.numero_transaccion === p.numero_transaccion).length > 1, cliente: 'Juan Minaya', monto: p.monto, cuenta: 'ESTERLIN', validacion_estado: 'pendiente', registrados_hoy: pagos.length }; },
   async registrar(a: string, d: string, modo?: string) { registros.push(a + ' [' + (modo || '') + '] ' + d); },
 };

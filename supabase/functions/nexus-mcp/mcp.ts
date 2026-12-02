@@ -13,11 +13,11 @@ export type Consultas = {
   polizasPorVencer(dias: number, limite: number): Promise<any[]>;
   registrar(accion: string, detalle: string, modo?: Modo): Promise<void>;
   // Etapa 2 (solo con la llave de pagos): el agente Muse deja pagos como SOLICITUD.
-  prepararComprobante?(clienteId: string, tipo: string): Promise<{ subir_a: string; comprobante: string; vence_min: number }>;
+  prepararComprobante?(clienteId: string, tipo: string): Promise<{ subir_a: string; comprobante: string }>;
   registrarPago?(p: PagoAgente): Promise<any>;
 };
 export type Modo = 'consulta' | 'pagos';
-export type PagoAgente = { cliente_id: string; monto: number; metodo: string; banco: string; referencia: string; cuenta_destino: string; comprobante: string; numero_transaccion: string; fecha_bauche?: string | null; hora_bauche?: string | null; ordenante?: string | null };
+export type PagoAgente = { cliente_id: string; monto: number; metodo: string; banco: string; referencia: string; cuenta_destino: string; comprobante: string; numero_transaccion: string; fecha_bauche?: string | null; hora_bauche?: string | null; ordenante?: string | null; cuenta_ultimos4?: string | null };
 
 export const PROTOCOLOS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -89,7 +89,7 @@ export const HERRAMIENTAS_PAGOS = [
   {
     name: 'preparar_comprobante',
     title: 'Preparar la subida del bauche',
-    description: 'Paso 1 para registrar un pago: devuelve un enlace de un solo uso para subir la foto del bauche (HTTP PUT con la imagen como cuerpo, máximo 5 MB, JPG/PNG/WebP) y el valor «comprobante» que después se le pasa a registrar_pago. Si el bauche ya está en el Inbox de WhatsApp de NEXUS, no hace falta: use su referencia wa-media:.',
+    description: 'Paso 1 para registrar un pago: devuelve un enlace de un solo uso para subir la foto del bauche (HTTP PUT con la imagen como cuerpo, máximo 5 MB, JPG/PNG/WebP) y el valor «comprobante» que después se le pasa a registrar_pago. Suba la foto enseguida: el enlace vence.',
     inputSchema: { type: 'object', properties: { cliente_id: { type: 'string', description: 'id (uuid) del cliente, sacado de buscar_cliente.' }, tipo: { type: 'string', enum: ['jpg', 'png', 'webp'], description: 'Tipo de imagen (por defecto jpg).' } }, required: ['cliente_id'] },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
   },
@@ -104,11 +104,12 @@ export const HERRAMIENTAS_PAGOS = [
       banco: { type: 'string', description: 'Banco del bauche: Banreservas, BHD, Popular u otro.' },
       referencia: { type: 'string', description: 'Frase del mes que paga: «Paga la cuota de noviembre 2026».' },
       cuenta_destino: { type: 'string', description: 'Nombre del dueño de la cuenta donde entró el dinero (ej.: ESTERLIN o ROBINSON).' },
-      comprobante: { type: 'string', description: 'El valor «comprobante» que dio preparar_comprobante (ya con la foto subida) o una referencia wa-media: del Inbox.' },
+      comprobante: { type: 'string', description: 'El valor «comprobante» que dio preparar_comprobante, ya con la foto subida.' },
       numero_transaccion: { type: 'string', description: 'Número de confirmación o referencia que trae el bauche. Sirve para no registrar el mismo bauche dos veces.' },
       fecha_bauche: { type: 'string', description: 'AAAA-MM-DD que dice el bauche (opcional).' },
       hora_bauche: { type: 'string', description: 'HH:MM que dice el bauche (opcional).' },
       ordenante: { type: 'string', description: 'Nombre de quien envió el dinero según el bauche (opcional).' },
+      cuenta_ultimos4: { type: 'string', description: 'Últimos 4 dígitos de la cuenta que RECIBIÓ el dinero según el bauche (opcional, recomendado: el sistema avisa si no coincide con la cuenta de destino elegida).' },
     }, required: ['cliente_id', 'monto', 'metodo', 'banco', 'referencia', 'cuenta_destino', 'comprobante', 'numero_transaccion'] },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
   },
@@ -140,7 +141,7 @@ export async function ejecutarHerramienta(nombre: string, args: any, q: Consulta
     if (nombre === 'preparar_comprobante') {
       const tipo = ['jpg', 'png', 'webp'].includes(String(args.tipo || 'jpg')) ? String(args.tipo || 'jpg') : 'jpg';
       const r = await q.prepararComprobante(cid, tipo);
-      return { texto: `Suba la foto del bauche con HTTP PUT (la imagen como cuerpo, cabecera Content-Type: image/jpeg, image/png o image/webp, máximo 5 MB) a:\n${r.subir_a}\n\nEl enlace vence en ${r.vence_min} minutos y sirve una sola vez. Después llame a registrar_pago con:\ncomprobante = ${r.comprobante}`, datos: r };
+      return { texto: `Suba la foto del bauche con HTTP PUT (la imagen como cuerpo, cabecera Content-Type: image/jpeg, image/png o image/webp, máximo 5 MB) a:\n${r.subir_a}\n\nEl enlace sirve una sola vez y vence: suba la foto enseguida. Después llame a registrar_pago con:\ncomprobante = ${r.comprobante}`, datos: r };
     }
     const monto = Math.round(Number(args.monto) * 100) / 100;
     if (!Number.isFinite(monto) || monto <= 0) throw new Error('El monto debe ser mayor que 0.');
@@ -155,10 +156,10 @@ export async function ejecutarHerramienta(nombre: string, args: any, q: Consulta
     if (numero.replace(/[^A-Za-z0-9]/g, '').length < 5) throw new Error('Falta el número de transacción del bauche (mínimo 5 caracteres).');
     const fecha = /^\d{4}-\d{2}-\d{2}$/.test(String(args.fecha_bauche || '')) ? String(args.fecha_bauche) : null;
     const hora = /^\d{1,2}:\d{2}/.test(String(args.hora_bauche || '')) ? String(args.hora_bauche).slice(0, 5) : null;
-    const r = await q.registrarPago({ cliente_id: cid, monto, metodo, banco, referencia, cuenta_destino: cuenta, comprobante, numero_transaccion: numero, fecha_bauche: fecha, hora_bauche: hora, ordenante: txt(args.ordenante, 80) || null });
+    const r = await q.registrarPago({ cliente_id: cid, monto, metodo, banco, referencia, cuenta_destino: cuenta, comprobante, numero_transaccion: numero, fecha_bauche: fecha, hora_bauche: hora, ordenante: txt(args.ordenante, 80) || null, cuenta_ultimos4: /^\d{4}$/.test(String(args.cuenta_ultimos4 || '').trim()) ? String(args.cuenta_ultimos4).trim() : null });
     return {
       texto: r.reintento
-        ? `Ese pago ya estaba registrado (no se duplicó): ${fmt(r.monto)} · estado ${r.validacion_estado}.`
+        ? `Ese pago ya estaba registrado (no se duplicó): ${fmt(r.monto)} · ${r.validacion_estado === 'validado' ? 'ya validado por el dueño' : 'sigue pendiente de validar'}.`
         : `Pago registrado como SOLICITUD: **${r.cliente || 'cliente'}** · **${fmt(r.monto)}** · ${metodo} ${banco} · cuenta de ${r.cuenta || cuenta}.\nQueda pendiente: el dueño lo valida o lo rechaza en Solicitudes. Van ${r.registrados_hoy} de 30 hoy.`,
       datos: r,
     };

@@ -190,7 +190,7 @@ export function crearConsultas(db: any): Consultas {
       const ruta = `abonos/${clienteId}/muse-${crypto.randomUUID()}.${tipo}`;
       const { data, error } = await db.storage.from(ALMACEN).createSignedUploadUrl(ruta);
       if (error || !data?.signedUrl) throw new Error('No se pudo preparar la subida del bauche.');
-      return { subir_a: data.signedUrl, comprobante: PUBLICA + ruta, vence_min: 120 };
+      return { subir_a: data.signedUrl, comprobante: PUBLICA + ruta };
     },
 
     async registrarPago(p) {
@@ -200,7 +200,8 @@ export function crearConsultas(db: any): Consultas {
       if (hallados.length !== 1) throw new Error('No encontré esa cuenta de destino. Opciones: ' + [...ag.values()].join(', ') + '.');
       const cuentaId = hallados[0][0];
       let sha: string | null = null;
-      if (p.comprobante.startsWith(PUBLICA)) {
+      if (!p.comprobante.startsWith(PUBLICA)) throw new Error('El comprobante debe salir de preparar_comprobante.');
+      {
         // La foto tiene que estar ya subida: se baja para comprobarla y sacar su huella (detecta la misma foto repetida).
         const ruta = p.comprobante.slice(PUBLICA.length);
         if (!/^abonos\/[0-9a-f-]{36}\/muse-[0-9a-f-]{36}\.(jpg|png|webp)$/i.test(ruta) || !ruta.startsWith(`abonos/${p.cliente_id}/`)) throw new Error('Ese comprobante no es de este cliente: use preparar_comprobante.');
@@ -209,13 +210,12 @@ export function crearConsultas(db: any): Consultas {
         const bytes = new Uint8Array(await blob.arrayBuffer());
         if (bytes.length < 2000) throw new Error('La foto del bauche está vacía o dañada.');
         sha = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join('');
-      } else if (!/^wa-media:[\w\-./]+$/.test(p.comprobante)) {
-        throw new Error('El comprobante debe salir de preparar_comprobante o ser una referencia wa-media: del Inbox.');
       }
       const ia: Record<string, unknown> = { numero: p.numero_transaccion, banco: p.banco, monto: p.monto, origen: 'agente-muse' };
       if (p.fecha_bauche) ia.fecha = p.fecha_bauche;
       if (p.hora_bauche) ia.hora = p.hora_bauche;
       if (p.ordenante) ia.ordenante = p.ordenante;
+      if (p.cuenta_ultimos4) ia.cuenta_destino = p.cuenta_ultimos4;
       const llave = `${sinTilde(p.banco).replace(/[^a-z0-9]/g, '')}:${p.numero_transaccion.replace(/[^A-Za-z0-9]/g, '').toUpperCase()}`;
       const { data, error } = await db.rpc('seguros_registrar_pago_agente', {
         p_cliente_id: p.cliente_id, p_monto: p.monto, p_metodo: p.metodo, p_banco: p.banco, p_referencia: p.referencia,
@@ -223,6 +223,7 @@ export function crearConsultas(db: any): Consultas {
       });
       if (error) {
         const m = String(error.message || '');
+        if (/El comprobante dice que el dinero entró/.test(m)) throw new Error(m.slice(0, 200));
         if (/COMPROBANTE_DUPLICADO/.test(m)) throw new Error('Ese bauche ya está registrado en otro pago (misma foto o mismo número de transacción). No se registró.');
         throw new Error(m.slice(0, 200) || 'No se pudo registrar el pago.');
       }
