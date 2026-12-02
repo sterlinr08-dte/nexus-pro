@@ -2,7 +2,7 @@
 
 Este archivo es el **contexto de arranque obligatorio** para Claude y para cualquier sesión que trabaje en `sterlinr08-dte/nexus-pro`.
 
-**MEMORIA (dueño, 21-oct-2026):** `docs/MEMORIA.md` resume qué tenemos, las reglas del dueño, lo pendiente y los errores que no se repiten. Se recarga sola al iniciar y al compactar el chat (hook `.claude/hooks/memoria.sh` en `.claude/settings.json`). **Actualizarla en cada entrega**; si el dueño dice «anótalo en la memoria», va ahí.
+**MEMORIA (dueño, 21-oct-2026):** `docs/MEMORIA.md` resume qué tenemos, las reglas del dueño, lo pendiente y los errores que no se repiten. **Actualizarla en cada entrega**; si el dueño dice «anótalo en la memoria», va ahí. (corregido 02-dic-2026: MEMORIA.md pasa de 50 KB y el sistema corta la salida del hook a ~10 mil caracteres, así que al iniciar y al compactar el chat se recarga **completa** `docs/MEMORIA-ESENCIAL.md` —reglas del dueño, reglas de dinero y errores que no se repiten, máx. 8,500 bytes— más la lista de secciones de MEMORIA.md, que es la versión completa. Hook `.claude/hooks/memoria.sh` en `.claude/settings.json`. **Si una regla del dueño cambia o se agrega, actualizar también MEMORIA-ESENCIAL.md** en la misma entrega.)
 
 **Punto de entrada fijo para toda IA:** `AGENTS.md` en la raíz de `main`
 (`https://github.com/sterlinr08-dte/nexus-pro/blob/main/AGENTS.md`). Ahí está el orden de lectura, dónde escribir y el estado vivo.
@@ -147,7 +147,7 @@ La cola reutiliza la sección operativa existente y conserva las acciones reales
 
 - PR: `#312`.
 - Commit en `main`: `062cff2d9db00eb893257b0d926e5ad8c3cc6548`.
-- Loader publicado como build `5850`.
+- Loader publicado como build `5850` (dato histórico de sep-2026; corregido 02-dic-2026: hoy las publicaciones se numeran por build, la última es la 6084 del PR #594, 01-dic-2026, y los archivos se cargan con `window.NX_DEPLOY`/`qv()`. El estado vivo está en `AGENTS.md` §4 y `docs/MEMORIA.md` §3).
 
 ## WhatsApp — plantillas conocidas
 
@@ -162,7 +162,18 @@ Plantillas que ya estaban enviando correctamente en los últimos registros verif
 
 Las dos plantillas de agente anteriores ya fueron aprobadas por Meta. La vigilancia automática que esperaba su aprobación ya no es necesaria.
 
+(corregido 02-dic-2026: esta lista es de sep-2026. El 01-dic-2026 se cambió al número nuevo 809-519-4877 y se recrearon 18 plantillas, todas APPROVED; la factura usa `factura_generada_v2`. **La lista y el texto exacto vigentes están en `docs/whatsapp/PLANTILLAS.md`.**)
+
 ## Próxima iniciativa acordada — acumulados, transferencias y cierre por ciclo
+
+> **ESTADO (corregido 02-dic-2026): YA ESTÁ CONSTRUIDA Y EN PRODUCCIÓN.** La Fase 0 se hizo el 09-nov-2026 (fases A, B y C en producción, reconciliación en cero; ver `docs/MEMORIA.md` §7). Lo que existe en el código:
+> - **Transferencias:** tabla `transferencias_agentes` (pendiente → aceptada por el receptor), trigger `trg_whatsapp_transferencia_aceptada`, pantalla `parches-transferir-arrastrar.js`.
+> - **Custodia y acumulado:** RPC `seguros_custodia_desglose_agente`, `seguros_acumulado_validado_agente`, `seguros_ciclo_limites`, `seguros_dia_ciclo_facturacion`.
+> - **Cierre por ciclo (día 20):** tablas `seguros_cierres_ciclo` y `seguros_cierres_ciclo_agentes`; RPC `seguros_cerrar_ciclo`, `seguros_cerrar_ciclo_automatico`, `seguros_cerrar_ciclo_core`, `seguros_cierre_ciclo_admin`; resúmenes `seguros_resumen_ciclo_agente`, `seguros_resumen_ciclo_admin`; reporte `parches-reporte-ciclo-agentes.js`. Migraciones `20260910002000_seguros_cierre_ciclo_20.sql` y siguientes.
+> - **Salidas de la custodia del administrador:** tabla `seguros_salidas_custodia` y RPC `seguros_registrar_salida_custodia`, `seguros_anular_salida_custodia`, `seguros_salidas_ciclo` (migración `20261109230000`, pantalla `parches-salidas-custodia.js`).
+> - **WhatsApp:** Edge Function `whatsapp-resumen-ciclo-agentes` y `whatsapp_enviar_resumen_ciclo`; plantillas reales `transferencia_confirmada_emisor`, `transferencia_recibida`, `transferencia_admin_resumen`, `resumen_ciclo_agente`, `pago_validado_agente_ciclo`, `pago_validado_admin_ciclo`, `cierre_ciclo_fallido`, `acumulado_agentes_diario` (texto en `docs/whatsapp/PLANTILLAS.md`).
+>
+> **Trabajo nuevo en este tema debe extender lo que ya existe; nunca construir una contabilidad paralela ni plantillas duplicadas.** Pendientes conocidos (MEMORIA §7): el cierre guardado de 2026-08 difiere RD$ 8,000 del cálculo vivo; el «Consolidado» es por ciclo, no por mes calendario; mostrar las salidas en el resumen de WhatsApp del ciclo. Las reglas de negocio de abajo **siguen vigentes** (son decisiones del dueño); el plan de fases queda como historia.
 
 El dueño quiere integrar correctamente:
 
@@ -225,14 +236,16 @@ También se requiere:
 - cierre por ciclo;
 - consolidado mensual.
 
-Posibles plantillas nuevas, sujetas a auditoría y a convención existente:
+Plantillas que **ya existen** para este flujo (corregido 02-dic-2026; antes aquí se proponían nombres `transferencia_agente_*` y `resumen_ciclo_admin` que nunca se crearon):
 
-- `transferencia_agente_confirmada_emisor`
-- `transferencia_agente_recibida`
-- `resumen_ciclo_agente`
-- `resumen_ciclo_admin`
+- `transferencia_confirmada_emisor` (emisor)
+- `transferencia_recibida` (receptor)
+- `transferencia_admin_resumen` (administrador)
+- `resumen_ciclo_agente` (cierre del ciclo, por agente)
+- `pago_validado_agente_ciclo` y `pago_validado_admin_ciclo` (pago validado con acumulado del ciclo)
+- `acumulado_agentes_diario` y `cierre_ciclo_fallido`
 
-No crear plantillas nuevas sin revisar primero si alguna existente cubre el mismo caso.
+No crear plantillas nuevas sin revisar primero si alguna existente cubre el mismo caso (lista completa en `docs/whatsapp/PLANTILLAS.md`).
 
 ### Regla de ciclos y atribución de pagos — decisión del dueño (11-sep-2026)
 
@@ -328,6 +341,8 @@ Si alguna respuesta depende de sumar manualmente datos de distintas pantallas, l
 ---
 
 ## Encargo visual vigente — WhatsApp móvil (10-sep-2026, 20:09 RD)
+
+> **ESTADO (corregido 02-dic-2026): HECHO Y PUBLICADO** en 59.82 (PR #449, unido el 06-nov-2026): buzón compacto en el celular (cabecera de 1 línea, 5 datos + Contactos en 2 columnas, filas de 2 líneas, campana y lupa de 44 px; de 6 a 8 chats a la vista). Capa `parches-whatsapp-movil.js`, se apaga con `localStorage.nx_whatsapp_movil_off='1'`. Después llegaron el teclado del iPhone (`parches-whatsapp-teclado.js`, build 6081, PR #558) y el chat «Parloteo» (59.59). Un cambio nuevo en el buzón móvil parte de esa capa; no agregar otra encima. Lo de abajo queda como historia del encargo. PR #326 y #327 siguen abiertos como borrador (sep-2026) y están muy atrasados respecto a las capas actuales.
 
 El dueño compartió una captura real de **NEXUS PRO en iPhone/Safari** y pidió que **Claude + ChatGPT optimicen visualmente el Inbox de WhatsApp**. Esta solicitud es de **diseño/densidad visual**, no de lógica de negocio.
 
