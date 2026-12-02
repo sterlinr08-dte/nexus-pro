@@ -46,9 +46,9 @@
 | Herramienta | Para qué | Estado |
 |---|---|---|
 | **`ver-video-redes`** (skill) | Pasar un enlace de Instagram, TikTok, Facebook o YouTube: baja el video, saca los cuadros y el audio, y compara canciones. | Instalada (nexus-pro). Funciona con publicaciones públicas. |
-| **`analizar-instagram`** (skill, BAYOL) | Leer el perfil completo, ver qué publicación funcionó mejor, sacar los precios de los flyers y guardar la guía de marca. | Creada en bayolcell-taller. Para el perfil completo hace falta Supermetrics autorizado. |
+| **`analizar-instagram`** (skill, BAYOL) | Leer el perfil completo, ver qué publicación funcionó mejor, sacar los precios de los flyers y guardar la guía de marca. | Creada en bayolcell-taller; **solo existe en ese repo, no en nexus-pro** (02-dic-2026). Para el perfil completo hace falta Supermetrics autorizado. |
 | **Supermetrics** (MCP) | Datos de Instagram y Facebook: publicaciones, likes, vistas, alcance, mejores Reels, seguidores y **perfiles públicos de la competencia** (`IGPD2`, vía oficial de Meta). | **Conectado (09-oct-2026)** con la cuenta bayolcellsrl@gmail.com, «Team bayolcellsrl», Facebook «Bayol Cell RD». Prueba gratis hasta ~21-oct. |
-| **`precios-competencia`** (skill, BAYOL) | «Mira el perfil de X y mándame los precios»: lee Instagram por Supermetrics (respaldo: TikTok público) y compara con el catálogo y los flyers de BAYOL. | Creada en bayolcell-taller. |
+| **`precios-competencia`** (skill, BAYOL) | «Mira el perfil de X y mándame los precios»: lee Instagram por Supermetrics (respaldo: TikTok público) y compara con el catálogo y los flyers de BAYOL. | Creada en bayolcell-taller; **solo existe en ese repo, no en nexus-pro** (02-dic-2026). |
 | **Windsor.ai** (MCP) | Datos de redes y anuncios. También puede publicar imágenes en Instagram o responder comentarios, solo con aprobación. | Conectado. Requiere conectar cada cuenta. |
 | **Meta Ads** (MCP) | Biblioteca de anuncios (ver qué anuncios corre la competencia en RD), campañas, públicos y promocionar publicaciones. | Conectado. Crear o pausar anuncios solo con orden del dueño. |
 | **Zernio** | Bandeja de mensajes de WhatsApp, Instagram y Messenger de los CRM (BAYOL, STUDIO). | En uso por los CRM. |
@@ -141,10 +141,21 @@ La lista completa (con la regla y cómo se usan) está en **`docs/REFERENCIAS-DI
 | Buscar la causa real de un error | `systematic-debugging` |
 | Pedir y recibir revisión de código | `requesting-code-review`, `receiving-code-review` |
 | Buscar skills nuevas | `find-skills` (**solo busca**: instalar exige revisión, OK del dueño y bitácora) |
-| Crear skills propias | `skill-creator` (ya estaba, de Anthropic) |
+| Crear skills propias | `skill-creator` (de Anthropic; **no está en `.claude/skills/`** de nexus-pro: se usa como skill del sistema `anthropic-skills:skill-creator` cuando la sesión la anuncia; 02-dic-2026) |
 | Diseño de textos, botones y espacios | `frontend-design` (ya estaba) |
 
 Las cinco primeras vienen de `obra/superpowers` (MIT) y `find-skills` de `vercel-labs/skills` (MIT). Solo se copiaron las instrucciones, **sin** el gancho que se activa al iniciar cada sesión y sin programas. **No se instaló `claude-mem`**: guarda todo lo que hace la IA (incluidos datos de clientes y claves que salgan en pantalla), envía estadísticas a PostHog, tiene sincronización con su nube (`sync.cmem.ai`) y en estas sesiones en la nube su memoria se borra al cerrar. Para la memoria ya usamos `docs/MEMORIA.md` con su gancho.
+
+### Instaladas en `.claude/skills/` que no estaban anotadas (revisado el 02-dic-2026)
+- **`design-taste-frontend`** (Taste Skill) y **`the-architect`**: ya citadas en `CLAUDE.md` (solo páginas públicas nuevas; plano completo antes de un proyecto grande).
+- **`ad-creative`**: textos y variaciones de anuncios a escala (instalada con el paquete de marketing del 10-oct). Complementa `ads-create` y `ads-creative`.
+- **`figma`**: pasar contenido de Figma a una composición de HyperFrames (videos). Pide Figma conectado.
+- **`pr-to-video`**: convertir un PR de GitHub en un video que explica el cambio (HyperFrames).
+- **`gstack-unfreeze`**: quita el límite que puso `gstack-freeze`.
+- Familias completas `hyperframes-*`, `remotion-*` y `ponytail-*`: ya cubiertas arriba con el comodín.
+- **`i-have-adhd`**: da forma a las respuestas (lo siguiente primero, pasos numerados, sin desvíos). No hay bitácora de su instalación: revisarla antes de usarla.
+- **`seo/`** y **`seo-geo/`**: solo carpetas `references/` de consulta (no son skills que se activen).
+- `LICENCIAS-TERCEROS.md`: licencias de las skills copiadas de terceros.
 
 ## Atajos: «quiero…» → herramienta
 
@@ -153,7 +164,7 @@ Las cinco primeras vienen de `obra/superpowers` (MIT) y `find-skills` de `vercel
 | «Hazme un video o reel» | `hyperframes` + Buzzy para escenas + revisión cuadro por cuadro |
 | «Mira este video de Instagram/TikTok» | `ver-video-redes` |
 | «Ponle sonidos al video» / «suena barato» | `openverse-sonidos` (buscar) → `real-sfx` (colocar) → `earshot` (comprobar) |
-| «Qué está funcionando en mi Instagram» | `analizar-instagram` + Supermetrics |
+| «Qué está funcionando en mi Instagram» | `analizar-instagram` (solo en bayolcell-taller) + Supermetrics; desde nexus-pro, Supermetrics directo |
 | «Qué hace la competencia» | Biblioteca de anuncios de Meta + Firecrawl + Supermetrics (perfiles públicos) |
 | «Mejora esta pantalla» | `apple-design` / `impeccable` / `ui-ux-pro-max` |
 | «Quiero un efecto, una animación o algo más bonito» | Primero las **Referencias de diseño** (Kitchen, Originkit, GetLayers) + `apple-design` |
