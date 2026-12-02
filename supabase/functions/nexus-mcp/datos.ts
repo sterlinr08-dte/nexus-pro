@@ -8,7 +8,7 @@ import type { Consultas } from './mcp.ts';
 import { hoyRD } from './mcp.ts';
 
 const ANULADOS = new Set(['ANULADO', 'ELIMINADO', 'INACTIVO', 'REVERSADO']);
-const sinTilde = (s: string) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const sinTilde = (s: string) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const digitos = (s: string) => String(s || '').replace(/\D/g, '');
 const pendFact = (c: any) => Math.max(0, (Number(c.deuda_total) || 0) - (Number(c.pagado) || 0));
 const deudaAnt = (c: any) => Math.max(0, Number(c.deuda_anterior) || 0);
