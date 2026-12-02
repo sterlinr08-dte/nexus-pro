@@ -42,3 +42,8 @@
 ## Siguiente paso
 - Que el dueño revise la rama y diga «Publícalo» si está de acuerdo.
 - En otra sesión, revisar en la base los 4 puntos sin verificar (con el modelo más capaz si toca dinero).
+
+## Verificado en la base (02-dic-2026, solo lectura, proyecto tnwsgcxurfyuszxsewsn)
+- `seguros_generar_factura_manual`: **existe** en la base, pero no tiene archivo de migración en el repositorio.
+- Fiado POS: la migración `20261007120000` no figura en el historial. Sin embargo, las funciones `pos_fiado_registrar_abono` y `pos_fiado_eliminar_abono` **existen**, así que se aplicó por otra vía.
+- `pos_productos.precio_volumen`: **no existe**. `parches-pos-volumen.js` está cargado, pero si falta la columna solo muestra un aviso y no envía nada: la función de precio por cantidad está apagada, no rota. Para activarla hay que aplicar la migración `…_PROPUESTA` con el OK del dueño.
