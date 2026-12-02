@@ -11,8 +11,13 @@ export type Consultas = {
   cobrosDelDia(fecha: string): Promise<any>;
   resumenCiclo(periodo: string): Promise<any>;
   polizasPorVencer(dias: number, limite: number): Promise<any[]>;
-  registrar(accion: string, detalle: string): Promise<void>;
+  registrar(accion: string, detalle: string, modo?: Modo): Promise<void>;
+  // Etapa 2 (solo con la llave de pagos): el agente Muse deja pagos como SOLICITUD.
+  prepararComprobante?(clienteId: string, tipo: string): Promise<{ subir_a: string; comprobante: string }>;
+  registrarPago?(p: PagoAgente): Promise<any>;
 };
+export type Modo = 'consulta' | 'pagos';
+export type PagoAgente = { cliente_id: string; monto: number; metodo: string; banco: string; referencia: string; cuenta_destino: string; comprobante: string; numero_transaccion: string; fecha_bauche?: string | null; hora_bauche?: string | null; ordenante?: string | null; cuenta_ultimos4?: string | null };
 
 export const PROTOCOLOS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -79,6 +84,42 @@ export const HERRAMIENTAS = [
   },
 ];
 
+// Etapa 2 (dueño, 01-dic-2026): solo aparecen cuando se entra con la llave de pagos (NEXUS_MCP_LLAVE_PAGOS).
+export const HERRAMIENTAS_PAGOS = [
+  {
+    name: 'preparar_comprobante',
+    title: 'Preparar la subida del bauche',
+    description: 'Paso 1 para registrar un pago: devuelve un enlace de un solo uso para subir la foto del bauche (HTTP PUT con la imagen como cuerpo, máximo 5 MB, JPG/PNG/WebP) y el valor «comprobante» que después se le pasa a registrar_pago. Suba la foto enseguida: el enlace vence.',
+    inputSchema: { type: 'object', properties: { cliente_id: { type: 'string', description: 'id (uuid) del cliente, sacado de buscar_cliente.' }, tipo: { type: 'string', enum: ['jpg', 'png', 'webp'], description: 'Tipo de imagen (por defecto jpg).' } }, required: ['cliente_id'] },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+  },
+  {
+    name: 'registrar_pago',
+    title: 'Registrar pago como solicitud',
+    description: 'Registra un pago por Transferencia o Depósito de un cliente de seguros y lo deja PENDIENTE: el dueño lo valida o lo rechaza en Solicitudes. Al registrarse ya le baja la deuda al cliente, así que úselo solo cuando el cliente, el monto y el bauche estén verificados. No acepta más de lo que el cliente debe, ni efectivo, ni pagos a «deuda anterior». Un bauche ya registrado (misma foto o mismo número de transacción) se rechaza. «Gestionado por» queda el dueño de la cuenta de destino. Máximo 30 por día.',
+    inputSchema: { type: 'object', properties: {
+      cliente_id: { type: 'string', description: 'id (uuid) del cliente, sacado de buscar_cliente.' },
+      monto: { type: 'number', description: 'Monto en RD$, igual al del bauche.' },
+      metodo: { type: 'string', enum: ['Transferencia', 'Depósito'] },
+      banco: { type: 'string', description: 'Banco del bauche: Banreservas, BHD, Popular u otro.' },
+      referencia: { type: 'string', description: 'Frase del mes que paga: «Paga la cuota de noviembre 2026».' },
+      cuenta_destino: { type: 'string', description: 'Nombre del dueño de la cuenta donde entró el dinero (ej.: ESTERLIN o ROBINSON).' },
+      comprobante: { type: 'string', description: 'El valor «comprobante» que dio preparar_comprobante, ya con la foto subida.' },
+      numero_transaccion: { type: 'string', description: 'Número de confirmación o referencia que trae el bauche. Sirve para no registrar el mismo bauche dos veces.' },
+      fecha_bauche: { type: 'string', description: 'AAAA-MM-DD que dice el bauche (opcional).' },
+      hora_bauche: { type: 'string', description: 'HH:MM que dice el bauche (opcional).' },
+      ordenante: { type: 'string', description: 'Nombre de quien envió el dinero según el bauche (opcional).' },
+      cuenta_ultimos4: { type: 'string', description: 'Últimos 4 dígitos de la cuenta que RECIBIÓ el dinero según el bauche (opcional, recomendado: el sistema avisa si no coincide con la cuenta de destino elegida).' },
+    }, required: ['cliente_id', 'monto', 'metodo', 'banco', 'referencia', 'cuenta_destino', 'comprobante', 'numero_transaccion'] },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+  },
+];
+export const herramientasDe = (modo: Modo) => modo === 'pagos' ? [...HERRAMIENTAS, ...HERRAMIENTAS_PAGOS] : HERRAMIENTAS;
+
+const INSTRUCCIONES_PAGOS = 'Conector del agente Muse para NEXUS PRO Seguros (República Dominicana, montos en RD$). Puede consultar y, además, registrar pagos por Transferencia o Depósito como SOLICITUD con registrar_pago: quedan pendientes y solo el dueño los valida o rechaza en la pantalla Solicitudes. ' +
+  'Antes de registrar: identifique al cliente con buscar_cliente y estado_cuenta, confirme que el monto del bauche no pasa de lo que debe, y suba la foto con preparar_comprobante. Si hay duda sobre el cliente o el bauche, no registre: pregunte al dueño. No puede validar, anular, facturar ni enviar WhatsApp. ' +
+  'Reglas: los agentes no tienen comisión; el ciclo de agentes va del día 20 al 20; una transferencia entre agentes no es un cobro.';
+
 const INSTRUCCIONES = 'Conector personal del dueño de NEXUS PRO Seguros (República Dominicana, montos en RD$). Responde en español sencillo, de usted, corto y con tablas cuando ayude. ' +
   'ETAPA 1: solo consulta; no puede cobrar, facturar, cambiar datos ni enviar WhatsApp. Si el dueño pide aplicar un pago o generar una factura, dígale que eso todavía se hace en NEXUS (pantalla «Registrar pago» o «Generar factura»). ' +
   'Reglas: los agentes no tienen comisión; el ciclo de agentes va del día 20 al 20; una transferencia entre agentes no es un cobro.';
@@ -91,8 +132,38 @@ function tabla(cab: string[], filas: (string | number)[][]) {
   return ['| ' + cab.join(' | ') + ' |', '|' + cab.map(() => '---').join('|') + '|', ...filas.map(f => '| ' + f.map(x => String(x ?? '').replace(/\|/g, '/')).join(' | ') + ' |')].join('\n');
 }
 
-export async function ejecutarHerramienta(nombre: string, args: any, q: Consultas, ahora = new Date()): Promise<{ texto: string; datos: any }> {
+export async function ejecutarHerramienta(nombre: string, args: any, q: Consultas, ahora = new Date(), modo: Modo = 'consulta'): Promise<{ texto: string; datos: any }> {
   args = args && typeof args === 'object' ? args : {};
+  if (nombre === 'preparar_comprobante' || nombre === 'registrar_pago') {
+    if (modo !== 'pagos' || !q.prepararComprobante || !q.registrarPago) throw new Error('Registrar pagos no está habilitado en este conector.');
+    const cid = String(args.cliente_id || '').trim();
+    if (!uuid.test(cid)) throw new Error('Falta el id del cliente: use primero buscar_cliente.');
+    if (nombre === 'preparar_comprobante') {
+      const tipo = ['jpg', 'png', 'webp'].includes(String(args.tipo || 'jpg')) ? String(args.tipo || 'jpg') : 'jpg';
+      const r = await q.prepararComprobante(cid, tipo);
+      return { texto: `Suba la foto del bauche con HTTP PUT (la imagen como cuerpo, cabecera Content-Type: image/jpeg, image/png o image/webp, máximo 5 MB) a:\n${r.subir_a}\n\nEl enlace sirve una sola vez y vence: suba la foto enseguida. Después llame a registrar_pago con:\ncomprobante = ${r.comprobante}`, datos: r };
+    }
+    const monto = Math.round(Number(args.monto) * 100) / 100;
+    if (!Number.isFinite(monto) || monto <= 0) throw new Error('El monto debe ser mayor que 0.');
+    const metodo = String(args.metodo || '').trim();
+    if (metodo !== 'Transferencia' && metodo !== 'Depósito') throw new Error('Solo Transferencia o Depósito.');
+    const txt = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
+    const banco = txt(args.banco, 60), referencia = txt(args.referencia, 120), cuenta = txt(args.cuenta_destino, 60), comprobante = txt(args.comprobante, 400), numero = txt(args.numero_transaccion, 60);
+    if (!banco) throw new Error('Falta el banco.');
+    if (!referencia) throw new Error('Falta la referencia (ej.: Paga la cuota de noviembre 2026).');
+    if (!cuenta) throw new Error('Falta la cuenta de destino (ESTERLIN o ROBINSON).');
+    if (!comprobante) throw new Error('Falta el comprobante: use primero preparar_comprobante.');
+    if (numero.replace(/[^A-Za-z0-9]/g, '').length < 5) throw new Error('Falta el número de transacción del bauche (mínimo 5 caracteres).');
+    const fecha = /^\d{4}-\d{2}-\d{2}$/.test(String(args.fecha_bauche || '')) ? String(args.fecha_bauche) : null;
+    const hora = /^\d{1,2}:\d{2}/.test(String(args.hora_bauche || '')) ? String(args.hora_bauche).slice(0, 5) : null;
+    const r = await q.registrarPago({ cliente_id: cid, monto, metodo, banco, referencia, cuenta_destino: cuenta, comprobante, numero_transaccion: numero, fecha_bauche: fecha, hora_bauche: hora, ordenante: txt(args.ordenante, 80) || null, cuenta_ultimos4: /^\d{4}$/.test(String(args.cuenta_ultimos4 || '').trim()) ? String(args.cuenta_ultimos4).trim() : null });
+    return {
+      texto: r.reintento
+        ? `Ese pago ya estaba registrado (no se duplicó): ${fmt(r.monto)} · ${r.validacion_estado === 'validado' ? 'ya validado por el dueño' : 'sigue pendiente de validar'}.`
+        : `Pago registrado como SOLICITUD: **${r.cliente || 'cliente'}** · **${fmt(r.monto)}** · ${metodo} ${banco} · cuenta de ${r.cuenta || cuenta}.\nQueda pendiente: el dueño lo valida o lo rechaza en Solicitudes. Van ${r.registrados_hoy} de 30 hoy.`,
+      datos: r,
+    };
+  }
   if (nombre === 'buscar_cliente') {
     const texto = String(args.texto || '').trim().slice(0, 80);
     if (texto.length < 2) throw new Error('Escriba al menos 2 letras o números.');
@@ -169,7 +240,7 @@ export async function ejecutarHerramienta(nombre: string, args: any, q: Consulta
 }
 
 // JSON-RPC 2.0. Devuelve el objeto de respuesta, o null para notificaciones (sin id).
-export async function manejarMensaje(msg: any, q: Consultas, ahora = new Date()): Promise<any | null> {
+export async function manejarMensaje(msg: any, q: Consultas, ahora = new Date(), modo: Modo = 'consulta'): Promise<any | null> {
   const id = msg && Object.prototype.hasOwnProperty.call(msg, 'id') ? msg.id : undefined;
   const ok = (result: any) => ({ jsonrpc: '2.0', id, result });
   const err = (code: number, message: string) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
@@ -181,20 +252,24 @@ export async function manejarMensaje(msg: any, q: Consultas, ahora = new Date())
     return ok({
       protocolVersion: PROTOCOLOS.includes(pedida) ? pedida : PROTOCOLOS[0],
       capabilities: { tools: { listChanged: false } },
-      serverInfo: { name: 'nexus-pro', title: 'NEXUS PRO Seguros', version: '1.0.0' },
-      instructions: INSTRUCCIONES,
+      serverInfo: { name: 'nexus-pro', title: 'NEXUS PRO Seguros', version: modo === 'pagos' ? '2.0.0' : '1.0.0' },
+      instructions: modo === 'pagos' ? INSTRUCCIONES_PAGOS : INSTRUCCIONES,
     });
   }
   if (m === 'ping') return ok({});
-  if (m === 'tools/list') return ok({ tools: HERRAMIENTAS });
+  if (m === 'tools/list') return ok({ tools: herramientasDe(modo) });
   if (m === 'tools/call') {
     const nombre = String(p.name || '');
-    if (!HERRAMIENTAS.some(h => h.name === nombre)) return err(-32602, 'Herramienta desconocida: ' + nombre);
+    if (!herramientasDe(modo).some(h => h.name === nombre)) return err(-32602, 'Herramienta desconocida: ' + nombre);
+    const escribe = HERRAMIENTAS_PAGOS.some(h => h.name === nombre);
+    const resumen = `${nombre} ${JSON.stringify(p.arguments || {}).slice(0, 300)}`;
     try {
-      const r = await ejecutarHerramienta(nombre, p.arguments, q, ahora);
-      try { await q.registrar('MCP_CONSULTA', `${nombre} ${JSON.stringify(p.arguments || {}).slice(0, 200)}`); } catch (_) { /* la consulta no falla por la auditoría */ }
+      const r = await ejecutarHerramienta(nombre, p.arguments, q, ahora, modo);
+      try { await q.registrar(escribe ? 'MCP_PAGO_AGENTE' : 'MCP_CONSULTA', resumen, modo); } catch (_) { /* la consulta no falla por la auditoría */ }
       return ok({ content: [{ type: 'text', text: r.texto }], structuredContent: { resultado: r.datos }, isError: false });
     } catch (e) {
+      // Un intento de escribir que se rechaza también queda anotado.
+      if (escribe) { try { await q.registrar('MCP_PAGO_AGENTE_RECHAZADO', `${resumen} → ${String((e as Error)?.message || e).slice(0, 160)}`, modo); } catch (_) { /* idem */ } }
       return ok({ content: [{ type: 'text', text: 'No se pudo: ' + String((e as Error)?.message || e) }], isError: true });
     }
   }
@@ -214,11 +289,17 @@ export function igualSeguro(a: string, b: string) {
 export const LLAVE_MINIMA = 32;
 
 // Petición HTTP completa. La llave va como último tramo del enlace: …/functions/v1/nexus-mcp/<llave>.
-export async function manejarHttp(req: Request, llave: string, q: Consultas, ahora = new Date()): Promise<Response> {
+// llavePagos (opcional): una SEGUNDA llave, distinta, que además habilita registrar pagos como solicitud.
+// Si falta, es corta o es igual a la de consulta, escribir queda apagado.
+export async function manejarHttp(req: Request, llave: string, q: Consultas, ahora = new Date(), llavePagos = ''): Promise<Response> {
   const H = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
   const partes = new URL(req.url).pathname.split('/').filter(Boolean);
   const dada = decodeURIComponent(partes[partes.length - 1] || '');
-  if (!llave || llave.length < LLAVE_MINIMA || !igualSeguro(dada, llave)) {
+  const okConsulta = !!llave && llave.length >= LLAVE_MINIMA && igualSeguro(dada, llave);
+  const pagosActivo = !!llavePagos && llavePagos.length >= LLAVE_MINIMA && !igualSeguro(llavePagos, llave || '');
+  const okPagos = pagosActivo && igualSeguro(dada, llavePagos);
+  const modo: Modo = okPagos && !okConsulta ? 'pagos' : 'consulta';
+  if (!okConsulta && !okPagos) {
     await new Promise(r => setTimeout(r, 400)); // frena a quien prueba llaves
     return new Response(JSON.stringify({ error: 'no autorizado' }), { status: 401, headers: H });
   }
@@ -230,9 +311,9 @@ export async function manejarHttp(req: Request, llave: string, q: Consultas, aho
   let cuerpo: any;
   try { cuerpo = JSON.parse(crudo); } catch (_) { return new Response(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'JSON inválido' } }), { status: 400, headers: H }); }
   if (Array.isArray(cuerpo)) {
-    const rs = (await Promise.all(cuerpo.slice(0, 20).map(x => manejarMensaje(x, q, ahora)))).filter(Boolean);
+    const rs = (await Promise.all(cuerpo.slice(0, 20).map(x => manejarMensaje(x, q, ahora, modo)))).filter(Boolean);
     return rs.length ? new Response(JSON.stringify(rs), { status: 200, headers: H }) : new Response(null, { status: 202 });
   }
-  const r = await manejarMensaje(cuerpo, q, ahora);
+  const r = await manejarMensaje(cuerpo, q, ahora, modo);
   return r ? new Response(JSON.stringify(r), { status: 200, headers: H }) : new Response(null, { status: 202 });
 }
