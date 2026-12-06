@@ -16,6 +16,7 @@
 - **Puntos de control:** en cambios no triviales, 2–3 opciones sencillas con ventajas y desventajas; él decide; al final, informe de qué cambió y qué pruebas pasaron.
 - Botones ≥44×44 px; campos 48 px con letra 16 px; botón principal 54 px; medir a 390 y 1280 px.
 - Quiere **ver** el resultado (capturas a 390–430 px y en PC). Al empezar un pedido, decir en una línea si conviene el modelo normal o el más capaz.
+- **Asesor automático (dueño, 06-dic-2026):** con el asesor encendido (`/advisor`, hoy Fable 5.2), consultarlo SOLO, sin que el dueño lo pida: antes de empezar un cambio delicado (dinero, base de datos, publicar, borrar o algo difícil de deshacer) y al terminar, antes de decir «listo». Decir en una línea qué recomendó si cambia el plan.
 - **Dejar TODO en la memoria:** al terminar cada pedido (aunque sea de chat) anotar una línea en `docs/MEMORIA.md` + bitácora. Las decisiones del dueño van a `CLAUDE.md`, `REGLAMENTOS.md` o la bitácora: lo que solo se dijo en el chat se pierde.
 - STUDIO vive en `studio-rd`: aquí solo código genérico, nunca sus datos ni su marca.
 

@@ -8,6 +8,7 @@
 - Se actualiza en cada entrega. Nunca se borra una regla del dueño sin su OK.
 
 ## 2. Dueño y forma de trabajar
+- **Asesor automático (06-dic-2026):** «Quedamos con una regla para que entre automáticamente». Con `/advisor` encendido (Fable 5.2), la IA lo consulta sola antes de cambios delicados (dinero, base, publicar, borrar, difícil de deshacer) y al terminar, antes de entregar. También en MEMORIA-ESENCIAL §1 y en la memoria del taller.
 - Dueño: Sterling (sterlinr08). No es técnico. Hablarle en español sencillo, de usted, con respuestas cortas: una idea por renglón y tablas cuando haya que decidir.
 - **Siempre en español (dueño, 07-nov-2026):** todo lo que se le escribe va en español, incluidos los avisos cortos (PR publicado, notificaciones de GitHub, errores). Nunca responderle en inglés.
 - **Botón «Publícalo» (dueño, 08-nov-2026):** cuando una entrega está lista, preguntar con botones (herramienta de preguntas del chat): «Publícalo» / «Todavía no». Tocar «Publícalo» autoriza solo esa entrega. Escribirlo sigue valiendo.
