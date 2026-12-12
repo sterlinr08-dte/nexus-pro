@@ -574,7 +574,7 @@
         '</div></div>';
     }).join('');
     view.innerHTML = '<div style="max-width:760px;margin:0 auto">' +
-      '<div class="nc"><div class="ch"><div><div class="ct"><i class="ti ti-server-2"></i> Clientes SaaS</div><div class="ct-s">Mensualidades de tus sistemas vendidos · ' + esc(mesNombre(m)) + '</div></div>' +
+      '<div class="nc"><div class="ch"><div><div class="ct"><i class="ti ti-server-2"></i> Clientes SaaS</div><div class="ct-s">Mensualidades de sus sistemas vendidos · ' + esc(mesNombre(m)) + '</div></div>' +
       '<div style="display:flex;gap:6px"><button class="btn bsm" type="button" onclick="window.nav&&window.nav(\'dashboard\',null)"><i class="ti ti-arrow-left"></i> Volver</button>' +
       '<button class="btn bsm bc1" type="button" onclick="window.nxSaasForm()"><i class="ti ti-plus"></i> Cliente</button></div></div>' +
       '<div class="nxMdKpis">' +
@@ -649,7 +649,7 @@
       '<div class="nxMdBtns"><button class="nxMdBtn g" type="button" onclick="document.getElementById(\'nxSaH\').remove()">Cerrar</button></div>');
   };
 
-  function registrar() { try { if (window.nxMERegistrar) window.nxMERegistrar({ orden: 8, nombre: 'Clientes SaaS', desc: 'Mensualidades de tus sistemas vendidos', icon: 'ti-server-2', color: '#047857', bg: '#ecfdf5', onclick: 'window.nxAbrirSaas()' }); } catch (e) {} }
+  function registrar() { try { if (window.nxMERegistrar) window.nxMERegistrar({ orden: 8, nombre: 'Clientes SaaS', desc: 'Mensualidades de sus sistemas vendidos', icon: 'ti-server-2', color: '#047857', bg: '#ecfdf5', onclick: 'window.nxAbrirSaas()' }); } catch (e) {} }
   function init() { inyectarCSS(); var n = 0; var t = function () { n++; if (window.nxMERegistrar) { registrar(); return; } if (n < 80) setTimeout(t, 150); }; t(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();

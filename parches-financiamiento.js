@@ -1215,7 +1215,7 @@
             <button class="btn bsm" type="button" onclick="window.nav&&window.nav('dashboard',null)"><i class="ti ti-arrow-left"></i> Volver</button>
           </div>
         </div>
-        <div style="font-size:12px;color:#475569;margin-bottom:12px">Elige una empresa o módulo.</div>
+        <div style="font-size:13px;color:#475569;margin-bottom:12px">Elija una empresa o módulo.</div>
         <div class="nxMeGrid">${cards}</div>
       </div>`;
   }
