@@ -1813,6 +1813,14 @@ body:not(.tema-premium) .nxSf .sf-kpi{
   /* Si la tabla no cabe, se desliza dentro de su caja en vez de salirse y cortar el último botón. */
   #tbFact{overflow-x:auto;-webkit-overflow-scrolling:touch}
 }
+/* Historial de pagos en computadora (12-dic-2026): los botones de cada fila van juntos en una línea. Si la tabla no cabe, se desliza dentro de su caja. */
+@media(min-width:721px){
+  #tbPagos table.sf-tbl td[data-lb="Acciones"]{white-space:nowrap}
+  #tbPagos table.sf-tbl td[data-lb="Acciones"]>div{flex-wrap:nowrap!important}
+}
+@media(min-width:721px) and (max-width:1439px){
+  #tbPagos{overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
 /* Pólizas en teléfono: la celda de botones se comporta igual que antes (la fila interna no cuenta como caja). */
 @media(max-width:720px){
   #tbPol td[data-lb="PDF"]{display:flex;gap:2px;white-space:nowrap}
@@ -3068,6 +3076,13 @@ html.nx-ig #nxIG .nxIG-chip:empty:before{content:"\00a0"}
 html.nx-ig #nxIG .nxIG-chip.up{background:#DCFCE7;color:#15803D}html.nx-ig #nxIG .nxIG-chip.dn{background:#FEE2E2;color:#B91C1C}html.nx-ig #nxIG .nxIG-chip.bl{background:var(--ig-blue-l);color:var(--ig-blue)}
 html.nx-ig #nxIG .nxIG-kv{font-family:var(--nx-sf-display,-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif);font-weight:700;font-size:24px;line-height:30px;height:30px;margin-top:8px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.nx-ig #nxIG .nxIG-kv.largo{font-size:19px}
+html.nx-ig #nxIG .nxIG-kv.muy{font-size:16px}
+/* Inicio (12-dic-2026): con 4 tarjetas por fila la cifra se ajusta al ancho de la tarjeta en vez de cortarse con puntos. */
+@container (min-width:640px) and (max-width:819px){
+  html.nx-ig #nxIG .nxIG-kv{font-size:clamp(18px,3cqi,24px)}
+  html.nx-ig #nxIG .nxIG-kv.largo{font-size:clamp(14px,2.3cqi,19px)}
+  html.nx-ig #nxIG .nxIG-kv.muy{font-size:clamp(13px,1.9cqi,16px)}
+}
 html.nx-ig #nxIG .nxIG-viz{height:34px;margin-top:10px;display:flex;align-items:flex-end;gap:5px}
 html.nx-ig #nxIG .nxIG-viz i{flex:1;border-radius:4px;background:var(--ig-blue-b);min-height:3px}
 html.nx-ig #nxIG .nxIG-viz i.h{background:var(--ig-blue)}
@@ -3154,7 +3169,7 @@ html.nx-ig #nxIG .nxIG-prof{display:flex;gap:12px;align-items:center;min-height:
 html.nx-ig #nxIG .nxIG-prof .nxIG-av{width:46px;height:46px;font-size:14px}
 html.nx-ig #nxIG .nxIG-prof>div:last-child{min-width:0}
 html.nx-ig #nxIG .nxIG-prof b{display:block;font-size:15px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html.nx-ig #nxIG .nxIG-prof small{display:block;color:var(--ig-mute);font-size:12px;line-height:16px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.nx-ig #nxIG .nxIG-prof small{color:var(--ig-mute);font-size:12px;line-height:16px;margin-top:2px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2} /* 12-dic-2026: rol y empresa en hasta dos líneas, sin puntos */
 html.nx-ig #nxIG .nxIG-stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--ig-glass2);border:1px solid var(--ig-line);border-radius:16px;padding:4px;text-align:center}
 html.nx-ig #nxIG .nxIG-stats>button{min-height:56px;padding:6px 2px;border-radius:12px!important;display:flex;flex-direction:column;align-items:center;justify-content:center}
 html.nx-ig #nxIG .nxIG-stats>button+button{border-left:1px solid var(--ig-line)!important;border-radius:0!important}
@@ -3424,6 +3439,18 @@ html:is(.tema-glass-oscuro,.tema-claro) body .tnav .pttl{color:#F8FAFC!important
   html:is(.tema-glass-oscuro,.tema-claro) body .tnav .notif-badge{box-shadow:0 0 0 2px #1A1D24}
   html:is(.tema-glass-oscuro,.tema-claro) body .content{padding-top:8px!important}
 }
+/* Barra superior en computadora (12-dic-2026): el título de la pantalla ya no se corta; la píldora de búsqueda es la que cede el espacio. */
+@media (min-width:1200px){
+  html:is(.tema-glass-oscuro,.tema-claro) body .tnav #pttl{flex:0 0 auto!important}
+  html:is(.tema-glass-oscuro,.tema-claro) body .tnav .tn-r{flex:1 1 0!important;min-width:0!important;justify-content:flex-end!important}
+  html:is(.tema-glass-oscuro,.tema-claro) body .tnav .tn-r>*{flex-shrink:0!important}
+  html:is(.tema-glass-oscuro,.tema-claro) body .tnav .tn-r>.tn-b.tn-b-primary{width:auto!important;flex:0 1 clamp(200px,24vw,320px)!important;min-width:42px!important;overflow:hidden!important}
+}
+@media (min-width:1200px) and (max-width:1365px){
+  html:is(.tema-glass-oscuro,.tema-claro) body .tnav .tn-b.tn-b-primary::after{content:'Buscar…'}
+}
+/* Buzón de WhatsApp en pantallas anchas (12-dic-2026): la lista de conversaciones gana ancho para que los nombres no se corten. */
+@media (min-width:1366px){html body #v-waInbox .nxWaShell{grid-template-columns:minmax(360px,400px) minmax(0,1fr)!important}}
 /* MÓVIL: cabecera mínima de cristal (menú + título + campana + actualizar), fija arriba; sin barra inferior */
 @media (max-width:768px){
   /* 59.21: el mismo grafito sólido que pinta después parches-sidebar-curva.css (barra de vidrio del 02-oct, «sin neblina
@@ -5977,6 +6004,10 @@ html.nx-ig.nx-pane #nxIG .nxIG-btn.pri{background:var(--pn-grad)!important;color
 html.nx-ig.nx-pane #nxIG .nxIG-btn.wa{background:#15803D!important;color:#fff!important;box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 8px 20px -10px rgb(22 163 74/.7)!important}
 html.nx-ig.nx-pane #nxIG .nxIG-btn.chk{width:44px;padding:0!important;margin-left:auto;display:grid;place-items:center;color:var(--pn-ink2)!important}
 html.nx-ig.nx-pane #nxIG .nxIG-btn.chk svg{width:18px;height:18px;stroke-width:2.4}
+/* «Lo próximo» (12-dic-2026): los botones caben en la tarjeta sin recortarse; el alto de 44 px no cambia. */
+html.nx-ig.nx-pane #nxIG .nxIG-proxb{gap:6px}
+html.nx-ig.nx-pane #nxIG .nxIG-proxb .nxIG-btn{padding:0 10px!important;font-size:13px!important;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.nx-ig.nx-pane #nxIG .nxIG-proxb .nxIG-btn.chk{flex:none;width:44px;padding:0!important}
 html.nx-ig.nx-pane #nxIG .nxIG-pt{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:6px;height:56px;padding:0 12px 0 4px;border-radius:16px;
   background:var(--pn-glass)!important;border:1px solid var(--pn-line);box-shadow:var(--pn-depth);transition:opacity .3s var(--pn-ease),transform .3s var(--pn-ease)}
 html.nx-ig.nx-pane #nxIG .nxIG-ck{width:44px;height:44px;display:grid;place-items:center;border-radius:50%!important}
@@ -14677,7 +14708,7 @@ function nxIGIni(nom){return String(nom||'').trim().split(/\s+/).filter(Boolean)
 const nxIGMes3=m=>MESES[m-1].slice(0,3).toLowerCase();
 function nxIGFechaCorta(iso){const p=String(iso).split('-');return (+p[2])+' '+nxIGMes3(+p[1]);}
 function nxIGSumaDias(iso,d){return new Date(Date.parse(iso+'T12:00:00Z')+d*86400000).toISOString().slice(0,10);}
-function nxIGLargo(id,txt){const e=document.getElementById(id);if(e)e.classList.toggle('largo',String(txt).length>10);}
+function nxIGLargo(id,txt){const e=document.getElementById(id);if(!e)return;const n=String(txt).length;e.classList.toggle('largo',n>10);e.classList.toggle('muy',n>13);}
 function nxIGBarras(vals,hoyIdx){
   const max=Math.max(...vals,0);
   return vals.map((v,i)=>`<i class="${i===hoyIdx&&v>0?'h':''}" style="height:${max>0?Math.max(8,Math.round(v/max*100)):8}%"></i>`).join('');

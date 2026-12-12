@@ -939,13 +939,13 @@ html.tema-glass-oscuro #v-waInbox .nxWaBaucheIa{color:#6ee7b7}
         ${kpi('no_leidos', 'Sin responder', vk(noLeidos), 'mensajes nuevos')}
         ${kpi('cobro', 'Cobranza', vk(conCobro), 'clientes con balance')}
         ${kpi('continuidad', 'Póliza', vk(continuidad), 'por vencer')}
-        ${kpi('sin_cliente', 'Sin vincular', vk(sinCliente), 'telefono suelto')}
+        ${kpi('sin_cliente', 'Sin vincular', vk(sinCliente), 'teléfono suelto')}
       </div>
       <div class="nxWaProActs">
         <button class="primary" onclick="nxWaAbrirCobranza()"><i class="ti ti-cash"></i> Cobranza</button>
         <button onclick="nxWaAbrirPolizasPorVencer()"><i class="ti ti-calendar-event"></i> Pólizas por vencer</button>
         <button onclick="nxWaAbrirMasivoSegmento('deuda')"><i class="ti ti-send"></i> WA deuda</button>
-        <button onclick="nxWaFiltro('bauche')"><i class="ti ti-receipt"></i> Bauches ${conBauche}</button>
+        <button onclick="nxWaFiltro('bauche')"><i class="ti ti-receipt"></i> Con bauche ${conBauche}</button>
       </div>
       ${waContactosHTML()}
     </section>`;

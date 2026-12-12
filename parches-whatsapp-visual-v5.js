@@ -114,7 +114,7 @@ body.tema-premium .nxWaCtxClose{background:rgba(15,23,42,.55);border-color:rgba(
     if(!b){b=document.createElement('button');b.type='button';b.className='nxWaBauchesBtn';acts.appendChild(b);}
     const n=bauchesCount();
     b.classList.toggle('has-items',n>0);b.style.display=n?'inline-flex':'none';
-    b.innerHTML='<i class="ti ti-receipt"></i> Bauches <span class="nxWaCtxCount">'+n+'</span>';
+    b.innerHTML='<i class="ti ti-receipt"></i> Revisar bauches <span class="nxWaCtxCount">'+n+'</span>';
     b.onclick=()=>openBauches();
     r.classList.remove('nxWaContactsOpen');
   }
