@@ -1,0 +1,8 @@
+# 2026-12-12 12:50 — Balance general: verificación extra (Claude)
+
+Completa `2026-12-12-1235-claude-balance-revision.md` (PR #613, sin publicar, nada cambiado en vivo).
+
+- **Quién escribe en `asientos`** (catálogo, `prosrc ~* 'insert into (public.)?asientos'`): solo `crear_factura_auto_tx`, `seguros_generar_factura_manual`, `seguros_anular_factura`, `seguros_registrar_cobro`, `seguros_reversar_cobro`, `seguros_registrar_asiento_manual`, `seguros_corregir_asiento_manual`, `seguros_registrar_egreso`, `seguros_corregir_egreso`, `seguros_anular_egreso`. Las `pos_*` escriben en `pos_asientos`/`pos_asiento_lineas`: sus 1104, 2105, 2199 y 4103 no afectan este Balance. En el frontend ya no quedan `API.post('asientos')` (solo comentarios del corte del Bloque 3B).
+- **Edición de asiento:** los de cobro (`AST-COB…`), factura y anulación se bloquean antes de abrir el formulario, así que una fila en 1102/1103 nunca llega al selector filtrado.
+- **«Lo que deben los clientes»:** fórmula usada = primas de facturas no anuladas − abonos sin reversar = **143,600**. Por cliente: neto 138,600 (positivos 192,600, saldos a favor −54,000); la diferencia de 5,000 son abonos de 13,200 sin cliente existente y facturas de clientes que ya no existen. Ninguna variante da 147,600 (la cifra de la revisión que lleva a 226,010): hay que pedirle a la revisión su fórmula.
+- Los montos de cada causa son exactos; las causas (facturas de junio en 1,790 re-preciadas después; cobros de may–jun borrados o corregidos sin reversa) son **probables, no verificadas fila por fila**. El cruce por número de póliza no sirve para atribuir por cliente.
