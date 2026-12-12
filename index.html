@@ -1794,6 +1794,15 @@ body:not(.tema-premium) .nxSf .sf-kpi{
 .nxSf table.sf-tbl th,.nxSf table.sf-tbl td{padding:10px 12px;font-size:11px;text-align:left;border-bottom:1px solid var(--sf-line)}
 .nxSf table.sf-tbl th{white-space:nowrap}
 .nxSf table.sf-tbl td.r,.nxSf table.sf-tbl th.r{text-align:right}
+/* Tablas (12-dic-2026): fechas y montos de Facturación en una sola línea en computadora. */
+@media(min-width:721px){
+  .nxSf table.sf-fact td[data-lb="Fecha"],.nxSf table.sf-fact td[data-lb="Vencimiento"],.nxSf table.sf-fact td[data-lb="Total"],.nxSf table.sf-fact td[data-lb="Balance"]{white-space:nowrap}
+}
+/* Pólizas en teléfono: la celda de botones se comporta igual que antes (la fila interna no cuenta como caja). */
+@media(max-width:720px){
+  #tbPol td[data-lb="PDF"]{display:flex;gap:2px;white-space:nowrap}
+  #tbPol td[data-lb="PDF"]>.nxAccFila{display:contents}
+}
 .nxSf table.sf-tbl .cli-cell b{display:block;font-size:12px;font-weight:800;color:var(--sf-tx)}
 .nxSf table.sf-tbl .cli-cell span{display:block;font-size:10px;color:var(--sf-tx3);margin-top:1px}
 .nxSf table.sf-fact .deuda-prev{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--sf-err);background:rgba(239,68,68,.12);padding:4px 10px;border-radius:9px;cursor:pointer;line-height:1.2}
@@ -11780,7 +11789,7 @@ function renderAgentesCfg(){
     const vence=a.lic_vence?new Date(a.lic_vence):null;
     const hoyD=new Date();
     const licEst=!a.licencia?{badge:'bCg',lbl:'Sin licencia'}:!vence?{badge:'bC1',lbl:'Vigente'}:vence<hoyD?{badge:'bC3',lbl:'Vencida'}:Math.ceil((vence-hoyD)/86400000)<=30?{badge:'bC4',lbl:'Por vencer'}:{badge:'bC1',lbl:'Vigente'};
-    return`<tr><td style="font-weight:700">${a.nom}</td><td style="color:var(--tx2)">${a.cargo||'—'}</td><td style="font-family:var(--mono);font-size:9px;color:var(--c4)">${a.licencia||'—'}</td><td style="font-family:var(--mono);font-size:9px">${a.lic_vence||'—'}</td><td><span class="badge ${licEst.badge}">${licEst.lbl.toUpperCase()}</span></td><td style="white-space:nowrap;display:flex;gap:2px"><button aria-label="Editar este agente" class="btn bsm bghost" onclick="editarAgt('${a.id}')"><i class="ti ti-edit"></i></button><button aria-label="Eliminar este agente" class="btn bsm bc3" onclick="eliminarAgt('${a.id}',this)"><i class="ti ti-minus"></i></button></td></tr>`;
+    return`<tr><td style="font-weight:700">${a.nom}</td><td style="color:var(--tx2)">${a.cargo||'—'}</td><td style="font-family:var(--mono);font-size:9px;color:var(--c4)">${a.licencia||'—'}</td><td style="font-family:var(--mono);font-size:9px">${a.lic_vence||'—'}</td><td><span class="badge ${licEst.badge}">${licEst.lbl.toUpperCase()}</span></td><td><div class="nxAccFila" style="display:flex;gap:2px;white-space:nowrap"><button aria-label="Editar este agente" class="btn bsm bghost" onclick="editarAgt('${a.id}')"><i class="ti ti-edit"></i></button><button aria-label="Eliminar este agente" class="btn bsm bc3" onclick="eliminarAgt('${a.id}',this)"><i class="ti ti-minus"></i></button></div></td></tr>`;
   }).join('');
 }
 
@@ -11816,12 +11825,12 @@ function renderUsuariosCfg(){
       <option value="true" ${u.activo?'selected':''}>Activo</option>
       <option value="false" ${!u.activo?'selected':''}>Inactivo</option>
     </select></td>
-    <td style="white-space:nowrap;display:flex;gap:4px">
+    <td><div class="nxAccFila" style="display:flex;gap:4px;white-space:nowrap">
       ${sinAcceso?`<button class="btn bsm bc4" onclick="nxUsuPedirClave('${id}','${lg}','crear_acceso',this)" title="Ponerle contraseña para que pueda entrar"><i class="ti ti-key"></i> Crear acceso</button>`:''}
       <button class="btn bsm bc1" onclick="abrirCambiarLogin('${id}','${lg}',this)" title="Cambiar usuario" aria-label="Cambiar usuario"><i class="ti ti-user-edit"></i></button>
       ${sinAcceso?'':`<button class="btn bsm bc2" onclick="abrirCambiarPwd('${id}','${lg}',this)" title="Cambiar contraseña" aria-label="Cambiar contraseña"><i class="ti ti-key"></i></button>`}
       <button aria-label="Eliminar este usuario" class="btn bsm bc3" onclick="eliminarUsu('${id}',this)"><i class="ti ti-minus"></i></button>
-    </td>
+    </div></td>
   </tr>`;}).join('');
   if(!window._nxUsuAccesoPidiendo&&(!acc||Date.now()-(window._nxUsuAccesoT||0)>30000))nxCargarAccesoUsuarios();
 }
@@ -13508,10 +13517,10 @@ function renderTenantsCfg(){
       <td style="font-family:var(--mono);font-size:9px;color:#475569">${t.url.replace('https://','').slice(0,30)}...</td>
       <td style="font-size:10px;color:#475569">${t.nota||'—'}</td>
       <td>${t.url===actUrl?'<span class="badge bC5">ACTIVA</span>':'<span class="badge bCg">Inactiva</span>'}</td>
-      <td style="white-space:nowrap;display:flex;gap:4px">
+      <td><div class="nxAccFila" style="display:flex;gap:4px;white-space:nowrap">
         ${t.url!==actUrl?`<button aria-label="Cambiar de empresa" class="btn bsm bc1" onclick="cambiarEmpresa(${i})"><i class="ti ti-switch-2"></i></button>`:'<span style="font-size:10px;color:#059669">✅</span>'}
         <button aria-label="Eliminar esta configuración" class="btn bsm bc3" onclick="eliminarTenantCfg(${i})"><i class="ti ti-minus"></i></button>
-      </td>
+      </div></td>
     </tr>`).join('')}</tbody>
   </table></div>`;
 }
@@ -15838,10 +15847,10 @@ function rPolizas(){
       <td data-lb="Días" style="font-family:var(--mono);font-size:9px;color:${dias!==null&&dias<0?'var(--c3)':dias!==null&&dias<=7?'var(--c4)':'var(--c1)'}">${dias!==null?dias+'d':'—'}</td>
       <td data-lb="Estado"><span class="badge ${ep.badge}">${ep.lbl.toUpperCase()}</span></td>
       <td data-lb="NCF">${ultimaFac?`<span class="ncf-badge">${ultimaFac.ncf||'Sin NCF'}</span>`:'<span style="color:var(--tx3);font-size:9px">—</span>'}</td>
-      <td data-lb="PDF" style="white-space:nowrap;display:flex;gap:2px">
+      <td data-lb="PDF"><div class="nxAccFila" style="display:flex;gap:2px;white-space:nowrap">
         <button class="btn bsm bc1" onclick="verCertificadoPDF('${c.id}')" title="Certificado de seguro"><i class="ti ti-file-certificate"></i> Cert.</button>
         <button class="btn bsm bwa" onclick="enviarWAPoliza('${c.id}')" title="WhatsApp vencimiento" aria-label="WhatsApp vencimiento"><i class="ti ti-brand-whatsapp"></i></button>
-      </td>
+      </div></td>
     </tr>`;
   }).join('');
 }
@@ -16303,7 +16312,7 @@ function rFact(){
       <td data-lb="Balance" class="r"${anul?'':` role="button" tabindex="0" title="Registrar pago" aria-label="Registrar pago de ${escHtml(f.cliente_nom)}" onclick="event.stopPropagation();cobrarDesdeFact('${f.cliente_id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();cobrarDesdeFact('${f.cliente_id}')}"`} style="font-weight:800;${anul?'':'cursor:pointer;'}color:${sal>0.009?'var(--sf-err)':'var(--sf-tx)'}">${fmt(sal)}</td>
       <td data-lb="Estado"><span class="badge ${ec}">${est.pillTxt.toUpperCase()}</span></td>
       <td data-lb="Cobro" class="r">${anul?'':btn(`cobrarDesdeFact('${f.cliente_id}')`,'bc1','ti-cash','Cobrar')}</td>
-      <td data-lb="Acciones"><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">
+      <td data-lb="Acciones"><div style="display:flex;gap:4px;justify-content:flex-end">
         ${anul?'':btn(`event.stopPropagation();enviarWA('${f.id}')`,'bwa','ti-brand-whatsapp','','WhatsApp')}
         ${btn(`event.stopPropagation();nxFactMenu('${f.id}',this)`,'bghost','ti-dots-vertical','','Más acciones')}
       </div></td>
@@ -17844,10 +17853,10 @@ async function verHistorialAbonos(clienteId){
       <td style="font-weight:700;${a.estado==='Reversado'?'color:#94a3b8;text-decoration:line-through':'color:#059669'}">${fmt(a.monto)}</td>
       <td style="font-size:10px">${a.metodo||'—'}</td>
       <td style="font-size:10px">${a.referencia||'—'}</td>
-      <td style="white-space:nowrap;display:flex;gap:4px">
+      <td><div class="nxAccFila" style="display:flex;gap:4px;white-space:nowrap">
         <button class="btn bsm" style="background:#1e3a6e;color:#fff" onclick="window.nxReciboDeAbono&&window.nxReciboDeAbono('${a.id}','${clienteId}')" title="Recibo de pago" aria-label="Recibo de pago"><i class="ti ti-receipt"></i></button>
         ${a.estado==='Reversado'?`<span class="btn bsm" style="background:#f1f5f9;color:#64748b;cursor:default" title="Ya reversado">Reversado</span>`:(puedeDel?`<button aria-label="Reversar este cobro" class="btn bsm bc4" onclick="reversarAbono('${a.id}','${clienteId}',this)"><i class="ti ti-arrow-back-up"></i></button>`:'')}
-      </td>
+      </div></td>
     </tr>`).join(''):'<tr><td colspan="5" style="text-align:center;padding:20px;color:#475569">Sin abonos registrados</td></tr>';
   const cont=document.getElementById('csBody');
   if(cont){
@@ -18096,7 +18105,7 @@ function rAgentes(){
     const vence=a.lic_vence?new Date(a.lic_vence):null;
     const hoyD=new Date();
     const licEst=!a.licencia?{badge:'bCg',lbl:'Sin licencia'}:!vence?{badge:'bC1',lbl:'Vigente'}:vence<hoyD?{badge:'bC3',lbl:'Vencida'}:Math.ceil((vence-hoyD)/86400000)<=30?{badge:'bC4',lbl:'Por vencer'}:{badge:'bC1',lbl:'Vigente'};
-    return`<tr><td style="font-weight:700">${a.nom}</td><td style="color:var(--tx2)">${a.cargo||'—'}</td><td style="font-family:var(--mono);font-size:9px;color:var(--c4)">${a.licencia||'—'}</td><td style="font-family:var(--mono);font-size:9px">${a.lic_vence||'—'}</td><td><span class="badge ${licEst.badge}">${licEst.lbl.toUpperCase()}</span></td><td style="white-space:nowrap;display:flex;gap:2px"><button aria-label="Editar este agente" class="btn bsm bghost" onclick="editarAgt('${a.id}')"><i class="ti ti-edit"></i></button><button aria-label="Eliminar este agente" class="btn bsm bc3" onclick="eliminarAgt('${a.id}',this)"><i class="ti ti-minus"></i></button></td></tr>`;
+    return`<tr><td style="font-weight:700">${a.nom}</td><td style="color:var(--tx2)">${a.cargo||'—'}</td><td style="font-family:var(--mono);font-size:9px;color:var(--c4)">${a.licencia||'—'}</td><td style="font-family:var(--mono);font-size:9px">${a.lic_vence||'—'}</td><td><span class="badge ${licEst.badge}">${licEst.lbl.toUpperCase()}</span></td><td><div class="nxAccFila" style="display:flex;gap:2px;white-space:nowrap"><button aria-label="Editar este agente" class="btn bsm bghost" onclick="editarAgt('${a.id}')"><i class="ti ti-edit"></i></button><button aria-label="Eliminar este agente" class="btn bsm bc3" onclick="eliminarAgt('${a.id}',this)"><i class="ti ti-minus"></i></button></div></td></tr>`;
   }).join('');
 }
 function editarAgt(id){const a=ST.agentes.find(x=>x.id===id);if(!a)return;editAgtId=id;document.getElementById('mAgtT').textContent='EDITAR AGENTE';document.getElementById('agtNom').value=a.nom;document.getElementById('agtCargo').value=a.cargo||'';document.getElementById('agtTel').value=a.tel||'';document.getElementById('agtEmail').value=a.email||'';document.getElementById('agtLic').value=a.licencia||'';document.getElementById('agtLicVence').value=a.lic_vence||'';openM('mAgente');}

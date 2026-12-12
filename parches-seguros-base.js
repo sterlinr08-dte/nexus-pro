@@ -5211,7 +5211,7 @@
           <td>${esc(e.metodo || '')}${e.banco ? `<br><span class="nxSL-muted">${esc(e.banco)}</span>` : ''}<br><span class="nxSL-muted">Cuenta de ${esc(nomAg)}</span></td>
           <td class="nxSL-tx-ref">${esc(e.referencia || '—')}</td>
           <td>${directoBadge}</td>
-          <td class="nxSL-actions">${baucheBtnP}${accionesPend}</td>
+          <td><div class="nxSL-actions">${baucheBtnP}${accionesPend}</div></td>
         </tr>
       `;
     }).join('');
@@ -5238,7 +5238,7 @@
           <td class="nxSL-num">${F(e.monto)}</td>
           <td>${esc(e.metodo || '')}</td>
           <td class="nxSL-tx-ref">${esc(e.referencia || '—')}</td>
-          <td class="nxSL-actions">${baucheBtnD}${accionesDep}</td>
+          <td><div class="nxSL-actions">${baucheBtnD}${accionesDep}</div></td>
         </tr>
       `;
     }).join('');
