@@ -10103,7 +10103,10 @@ const CUENTAS=[
   {cod:'1101',nom:'Efectivo y equivalentes',tipo:'Activo',saldo:0},
   // 12-dic-2026: los cobros por depósito/transferencia (RPC seguros_registrar_cobro) se asientan en 1103. Faltaba aquí,
   // y el Balance general no lo sumaba: los activos salían RD$ 2.65 M por debajo de pasivos + patrimonio.
-  {cod:'1103',nom:'Depósitos bancarios',tipo:'Activo',saldo:0},
+  // 12-dic-2026 (revisión): los cobros con cheque van a 1102 (misma RPC). Ambas son solo del sistema: el asiento
+  // manual (RPC seguros_registrar_asiento_manual) no las acepta, por eso llevan soloSistema y no se ofrecen allí.
+  {cod:'1102',nom:'Cheques en tránsito',tipo:'Activo',saldo:0,soloSistema:true},
+  {cod:'1103',nom:'Depósitos bancarios',tipo:'Activo',saldo:0,soloSistema:true},
   {cod:'1201',nom:'Cuentas por cobrar — Clientes',tipo:'Activo',saldo:0},
   {cod:'1301',nom:'Primas por cobrar',tipo:'Activo',saldo:0},
   {cod:'2101',nom:'Cuentas por pagar',tipo:'Pasivo',saldo:0},
@@ -18784,7 +18787,7 @@ function rMayor(){
 }
 function abrirAsiento(){
   editAsiId=null;_asiIdemKey=nxNuevaIdemKey();
-  const opts=CUENTAS.map(c=>`<option value="${c.cod}">${c.cod} · ${c.nom}</option>`).join('');
+  const opts=CUENTAS.filter(c=>!c.soloSistema).map(c=>`<option value="${c.cod}">${c.cod} · ${c.nom}</option>`).join('');
   document.getElementById('asiCtaDr').innerHTML=opts;document.getElementById('asiCtaCr').innerHTML=opts;
   document.getElementById('asiFecha').value=hoy();
   ['asiRef','asiDesc','asiMntDr','asiMntCr','asiMotivo'].forEach(id=>document.getElementById(id).value='');
@@ -18808,7 +18811,7 @@ function editarAsiento(id){
     return;
   }
   editAsiId=id;_asiIdemKey=nxNuevaIdemKey();
-  const opts=CUENTAS.map(c=>`<option value="${c.cod}">${c.cod} · ${c.nom}</option>`).join('');
+  const opts=CUENTAS.filter(c=>!c.soloSistema).map(c=>`<option value="${c.cod}">${c.cod} · ${c.nom}</option>`).join('');
   document.getElementById('asiCtaDr').innerHTML=opts;
   document.getElementById('asiCtaCr').innerHTML=opts;
   document.getElementById('asiFecha').value=a.fecha||hoy();
