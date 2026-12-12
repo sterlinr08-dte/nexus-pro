@@ -1810,6 +1810,8 @@ body:not(.tema-premium) .nxSf .sf-kpi{
   /* Las fechas se parten como mucho en dos líneas; el espacio sale de la columna Cliente. */
   .nxSf table.sf-tbl.sf-fact th.col-cli,.nxSf table.sf-tbl.sf-fact td.col-cli{min-width:170px}
   .nxSf table.sf-fact td[data-lb="Fecha"],.nxSf table.sf-fact td[data-lb="Vencimiento"]{min-width:66px}
+  /* Si la tabla no cabe, se desliza dentro de su caja en vez de salirse y cortar el último botón. */
+  #tbFact{overflow-x:auto;-webkit-overflow-scrolling:touch}
 }
 /* Pólizas en teléfono: la celda de botones se comporta igual que antes (la fila interna no cuenta como caja). */
 @media(max-width:720px){
