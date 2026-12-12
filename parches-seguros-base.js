@@ -5534,6 +5534,7 @@
         .nxSL-actions { flex-wrap: wrap; white-space: normal; }
         /* La columna de botones pide ancho para dos botones por fila; si no hay sitio, se apilan. */
         .nxSL-table tbody td:has(> .nxSL-actions) { width: 216px; }
+        .nxSL-table thead th, .nxSL-table tbody td { padding-left: 6px; padding-right: 6px; }
       }
       .nxSL-btn {
         display: inline-flex; align-items: center; gap: 4px;
