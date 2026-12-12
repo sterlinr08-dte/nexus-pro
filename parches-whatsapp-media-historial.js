@@ -158,7 +158,7 @@ html.tema-glass-oscuro .nxWaMhTab,html.tema-glass-oscuro .nxWaMhRow,html.tema-gl
       const meta=$('.meta',a)?.outerHTML||'';
       if(row.tipo_contenido==='imagen')a.innerHTML=`<img src="${esc(url)}" alt="Imagen compartida" loading="lazy">${meta}`;
       else if(row.tipo_contenido==='video')a.innerHTML=`<video src="${esc(url)}" preload="metadata" muted playsinline></video>${meta}`;
-      else a.innerHTML=`<div class="ph"><i class="ti ti-player-play-filled"></i>Reproducir audio</div>${meta}`;
+      else a.innerHTML=`<div class="ph"><i class="ti ti-player-play"></i>Reproducir audio</div>${meta}`;
     }));
   }
   async function hidratarDocs(){

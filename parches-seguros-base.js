@@ -5388,7 +5388,7 @@
         </div>
         <div class="nxSL-recibir-note">
           <i class="ti ti-info-circle"></i>
-          ${nota}
+          <span>${nota}</span>
         </div>
       </div>
     `;

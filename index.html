@@ -57,7 +57,12 @@ window.nxTgoBg=function(){var c='';try{c=getComputedStyle(d).getPropertyValue('-
   function ajustar(){var t=document.getElementById('pttl');if(!t)return;t.style.removeProperty('font-size');
     if(!movil()||!t.offsetWidth)return;var fs=parseFloat(getComputedStyle(t).fontSize)||15;
     while(fs>11&&(t.scrollWidth>t.clientWidth+1||t.scrollHeight>t.clientHeight+1)){fs-=1;t.style.setProperty('font-size',fs+'px','important');}}
-  function vistaActiva(){try{var v=document.querySelector('.view.on');if(!v||!v.id)return;var k=v.id.slice(2);
+  /* 11-dic-2026 (auditoría visual): al cambiar de pantalla se vuelve arriba. Antes la pantalla nueva abría a la
+     altura donde quedó la anterior. Solo actúa cuando cambia la pantalla, no al repintar la misma. */
+  var ultVista='';
+  window.nxVistaArriba=function(id){if(!id||id===ultVista)return;ultVista=id;
+    try{var c=document.getElementById('cnt');if(c&&c.scrollTop)c.scrollTop=0;}catch(e){}};
+  function vistaActiva(){try{var v=document.querySelector('.view.on');if(!v||!v.id)return;window.nxVistaArriba(v.id);var k=v.id.slice(2);
     if(typeof TITLES==='object'&&TITLES[k]){var t=document.getElementById('pttl');if(t&&t.textContent!==TITLES[k])t.textContent=TITLES[k];}}catch(e){}}
   function iniciar(){var t=document.getElementById('pttl');if(!t)return;
     try{if(typeof TITLES==='object'&&!TITLES.waInbox)TITLES.waInbox='WHATSAPP';}catch(e){}
@@ -7554,7 +7559,7 @@ html:not(.nx-pb-off) body.tema-premium :is(#tbPol,#tbAgt) tr,html:not(.nx-pb-off
 html:not(.nx-pb-off) body.tema-premium :is(.btn.bc1,.btn.bsm.bc1){background:linear-gradient(135deg,#5483B3,#052659)!important;color:#fff!important}
 html:not(.nx-pb-off) body.tema-premium thead{background:#021024!important}
 html:not(.nx-pb-off) body.tema-premium .cfg-panel{background:#052659!important}
-html:not(.nx-pb-off) body.tema-premium nav.sb .ni:is(:has(.ti-file-invoice),:has(.ti-briefcase),:has(.ti-layers),:has(.ti-inbox),:has(.ti-building-bank)) .ni-i{background:linear-gradient(145deg,#052659,#7DA0CA)!important}
+html:not(.nx-pb-off) body.tema-premium nav.sb .ni:is(:has(.ti-file-invoice),:has(.ti-briefcase),:has(.ti-stack-2),:has(.ti-inbox),:has(.ti-building-bank)) .ni-i{background:linear-gradient(145deg,#052659,#7DA0CA)!important}
 html:not(.nx-pb-off) body.tema-premium nav.sb .ni:is(:has(.ti-building-store),:has(.ti-history),:has(.ti-list-check)) .ni-i{background:linear-gradient(145deg,#7DA0CA,#C1E8FF)!important}
 html.nx-ig.nx-pane:not(.nx-pb-off) body.tema-premium #nxIG .nxIG-leg i[style*="2563EB"]{background:#7DA0CA!important}
 html.nx-ig.nx-pane:not(.nx-pb-off) body.tema-premium #nxIG .nxIG-leg i[style*="93C5FD"]{box-shadow:inset 0 0 0 1.5px rgba(193,232,255,.7)!important}
@@ -8212,7 +8217,7 @@ else if(t==='glass-oscuro'||document.documentElement.classList.contains('tema-cl
           <div class="ni" onclick="nav('pyg',this)" style="padding:4px 9px" tabindex="0" onkeydown="if(event.keyCode==13||event.keyCode==32){event.preventDefault();this.click()}" role="button"><i class="ti ti-chart-line ni-i" style="font-size:13px"></i><span class="ni-l" style="font-size:10px">P&amp;G</span></div>
           <div class="ni" onclick="nav('rep-agente',this)" style="padding:4px 9px" tabindex="0" onkeydown="if(event.keyCode==13||event.keyCode==32){event.preventDefault();this.click()}" role="button"><i class="ti ti-user-check ni-i" style="font-size:13px"></i><span class="ni-l" style="font-size:10px">Reporte agente</span></div>
           <div class="ni" id="niCustodia" onclick="nav('custodia',this)" style="padding:4px 9px" tabindex="0" onkeydown="if(event.keyCode==13||event.keyCode==32){event.preventDefault();this.click()}" role="button"><i class="ti ti-wallet ni-i" style="font-size:13px"></i><span class="ni-l" style="font-size:10px">Custodia de fondos</span></div>
-          <div class="ni" onclick="nav('rep-plan',this)" style="padding:4px 9px" tabindex="0" onkeydown="if(event.keyCode==13||event.keyCode==32){event.preventDefault();this.click()}" role="button"><i class="ti ti-layers ni-i" style="font-size:13px"></i><span class="ni-l" style="font-size:10px">Reporte plan</span></div>
+          <div class="ni" onclick="nav('rep-plan',this)" style="padding:4px 9px" tabindex="0" onkeydown="if(event.keyCode==13||event.keyCode==32){event.preventDefault();this.click()}" role="button"><i class="ti ti-stack-2 ni-i" style="font-size:13px"></i><span class="ni-l" style="font-size:10px">Reporte plan</span></div>
           <div class="ni" onclick="nav('rep-empresa',this)" style="padding:4px 9px" tabindex="0" onkeydown="if(event.keyCode==13||event.keyCode==32){event.preventDefault();this.click()}" role="button"><i class="ti ti-building-store ni-i" style="font-size:13px"></i><span class="ni-l" style="font-size:10px">Reporte empresa</span></div>
           <div class="ni" onclick="nav('rep-aging',this)" style="padding:4px 9px" tabindex="0" onkeydown="if(event.keyCode==13||event.keyCode==32){event.preventDefault();this.click()}" role="button"><i class="ti ti-clock-dollar ni-i" style="font-size:13px"></i><span class="ni-l" style="font-size:10px">Aging cartera</span></div>
           <div class="ni" onclick="nav('dgii',this)" style="padding:4px 9px" tabindex="0" onkeydown="if(event.keyCode==13||event.keyCode==32){event.preventDefault();this.click()}" role="button"><i class="ti ti-receipt-tax ni-i" style="font-size:13px"></i><span class="ni-l" style="font-size:10px">DGII / ARS</span></div>
@@ -14261,6 +14266,8 @@ function nav(view,el){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
   try{document.querySelectorAll('.nxFacBar').forEach(function(b){b.remove();});var _fabnav=document.querySelector('.nx-fab');if(_fabnav)_fabnav.classList.remove('nxFabLift');}catch(e){}
   const vEl=document.getElementById('v-'+view);if(vEl)vEl.classList.add('on');
+  // 11-dic-2026 (auditoría visual): se vuelve arriba ANTES de pintar la pantalla, así una pantalla que se desplaza sola a una fila no pierde ese desplazamiento.
+  try{if(vEl&&typeof window.nxVistaArriba==='function')window.nxVistaArriba('v-'+view);}catch(e){}
   document.getElementById('pttl').textContent=TITLES[view]||''+view.toUpperCase();
   const fn={dashboard:rDash,clientes:rCli,'cliente360':rCliente360,polizas:rPolizas,auditoria:()=>{rAuditoria();setTimeout(()=>{if(typeof renderLog==='function')renderLog('logViewerAudit');},100);},
       email:()=>{rEmail();},facturas:()=>{initMesSel();rFact();switchTab('fact');},cobros:rCob,empresas:rEmpGrd,agentes:rAgentes,comisiones:()=>initComSel(),mayor:rMayor,asientos:rAsientos,balance:rBalance,pyg:rPYG,'rep-agente':rRepAgt,custodia:rCustodia,'rep-plan':rRepPlan,'rep-empresa':rRepEmp,'rep-aging':rRepAging,dgii:initDGIISel,auto:rAuto,config:()=>{rConfig();setTimeout(()=>{rArsList();switchCfgTab(_cfgTabSolicitado||1);_cfgTabSolicitado=null;},150);}};
@@ -14451,7 +14458,7 @@ function rDash(){
   // Pólizas por vencer
   const vencTodas=act.filter(c=>{if(!c.fecha_fin)return false;const d=Math.ceil((new Date(c.fecha_fin)-new Date())/86400000);return d>=0&&d<=CFG.alertaDias;});
   const venc=vencTodas.slice(0,6);
-  document.getElementById('dashVenc').innerHTML=venc.length?`<div class="tw"><table><thead><tr><th>CLIENTE</th><th>PÓLIZA</th><th>PLAN</th><th>VENCE</th><th>DÍAS</th></tr></thead><tbody>${venc.map(c=>{const d=Math.ceil((new Date(c.fecha_fin)-new Date())/86400000);const ep=getEstPol(c);return`<tr><td style="font-weight:700">${c.nom}</td><td style="font-family:var(--mono);font-size:9px;color:var(--c4)">${c.numero_poliza||'—'}</td><td>${planB(c.plan)}</td><td style="font-family:var(--mono);font-size:9px">${c.fecha_fin}</td><td><span class="badge ${ep.badge}">${d} días</span></td></tr>`;}).join('')}</tbody></table></div>`:`<div class="empty">No hay pólizas por vencer en ${CFG.alertaDias} días ✓</div>`;
+  document.getElementById('dashVenc').innerHTML=venc.length?`<div class="tw"><table><thead><tr><th>CLIENTE</th><th>PÓLIZA</th><th>PLAN</th><th>VENCE</th><th>DÍAS</th></tr></thead><tbody>${venc.map(c=>{const d=Math.ceil((new Date(c.fecha_fin)-new Date())/86400000);const ep=getEstPol(c);return`<tr><td style="font-weight:700">${c.nom}</td><td style="font-family:var(--mono);font-size:9px;color:var(--c4)">${c.numero_poliza||'—'}</td><td>${planB(c.plan)}</td><td style="font-variant-numeric:tabular-nums;font-size:9px;white-space:nowrap">${nxFechaDMA(c.fecha_fin)}</td><td><span class="badge ${ep.badge}">${d} días</span></td></tr>`;}).join('')}</tbody></table></div>`:`<div class="empty">No hay pólizas por vencer en ${CFG.alertaDias} días ✓</div>`;
   // Saldos pendientes
   const pends=act.filter(c=>pendTot(c)>0).slice(0,6);
   document.getElementById('dashD').innerHTML=pends.length?`<div class="tw"><table><thead><tr><th>CLIENTE</th><th>PLAN</th><th>PRIMA</th><th>PENDIENTE</th><th>ESTADO</th></tr></thead><tbody>${pends.map(c=>`<tr><td style="font-weight:700;font-size:11px">${c.nom}</td><td>${planB(c.plan)}</td><td style="font-family:var(--mono);font-size:9px">${fmt(getTot(c))}</td><td style="font-family:var(--mono);font-size:9px;color:var(--c3);font-weight:700">${fmt(pend(c))}</td><td>${estB(c)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty"><i class="ti ti-circle-check" style="font-size:22px;color:var(--c1);display:block;margin-bottom:6px"></i>TODOS AL DÍA</div>`;
@@ -15790,6 +15797,9 @@ function pintarLupaPol(){
 }
 let _polPagina=1;
 let _polFiltroFirma='';
+// 11-dic-2026 (auditoría visual): fecha de póliza como día/mes/año. Se toma el día tal como está guardado
+// (sin pasar por la zona horaria, que la movería un día atrás). Si el valor no es una fecha ISO se muestra igual.
+function nxFechaDMA(v){if(!v)return'—';const p=String(v).slice(0,10).split('-');return p.length===3&&p[0].length===4?p[2]+'/'+p[1]+'/'+p[0]:String(v);}
 function rPolizas(){
   pintarLupaPol();
   const q=(document.getElementById('polQ')?.value||'').toLowerCase();
@@ -15823,8 +15833,8 @@ function rPolizas(){
       <td data-lb="N° Póliza" style="font-size:12px;color:var(--c4);font-weight:700">${c.numero_poliza||'<span style="color:var(--tx3)">—</span>'}</td>
       <td data-lb="Asegurado"><div style="font-weight:700;font-size:11px">${c.nom}${c.referencia?` <span style="color:var(--c1);font-weight:600;font-size:10px">(${c.referencia})</span>`:''}</div><div style="font-size:8px;color:var(--tx3)">${c.cedula||''}</div></td>
       <td data-lb="Plan">${planB(c.plan)}</td>
-      <td data-lb="Inicio" style="font-family:var(--mono);font-size:9px">${c.fecha_inicio||'—'}</td>
-      <td data-lb="Fin" style="font-family:var(--mono);font-size:9px">${c.fecha_fin||'—'}</td>
+      <td data-lb="Inicio" style="font-variant-numeric:tabular-nums;font-size:9px;white-space:nowrap">${nxFechaDMA(c.fecha_inicio)}</td>
+      <td data-lb="Fin" style="font-variant-numeric:tabular-nums;font-size:9px;white-space:nowrap">${nxFechaDMA(c.fecha_fin)}</td>
       <td data-lb="Días" style="font-family:var(--mono);font-size:9px;color:${dias!==null&&dias<0?'var(--c3)':dias!==null&&dias<=7?'var(--c4)':'var(--c1)'}">${dias!==null?dias+'d':'—'}</td>
       <td data-lb="Estado"><span class="badge ${ep.badge}">${ep.lbl.toUpperCase()}</span></td>
       <td data-lb="NCF">${ultimaFac?`<span class="ncf-badge">${ultimaFac.ncf||'Sin NCF'}</span>`:'<span style="color:var(--tx3);font-size:9px">—</span>'}</td>

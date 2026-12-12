@@ -1501,7 +1501,7 @@ html.tema-glass-oscuro #v-waInbox .nxWaBaucheIa{color:#6ee7b7}
       if (!u) return '';
       const href = `https://maps.google.com/?q=${u.lat},${u.lng}`;
       const coords = `${u.lat.toFixed(5)}, ${u.lng.toFixed(5)}`;
-      return `<a class="nxWaCard nxWaLocCard" href="${href}" target="_blank" rel="noopener"><span class="nxWaLocMap"><i class="ti ti-map-pin-filled"></i></span><span class="nxWaCardTx"><b>${esc(u.nombre || 'Ubicación')}</b><span>${esc(u.direccion || coords)}</span><em>Abrir en Google Maps</em></span></a>`;
+      return `<a class="nxWaCard nxWaLocCard" href="${href}" target="_blank" rel="noopener"><span class="nxWaLocMap"><i class="ti ti-map-pin"></i></span><span class="nxWaCardTx"><b>${esc(u.nombre || 'Ubicación')}</b><span>${esc(u.direccion || coords)}</span><em>Abrir en Google Maps</em></span></a>`;
     }
     if (t === 'contacto') {
       const c = contactoDe(m);
@@ -1518,7 +1518,7 @@ html.tema-glass-oscuro #v-waInbox .nxWaBaucheIa{color:#6ee7b7}
     if (t === 'audio') {
       const md = metaDe(m).media || {};
       const voz = !md.nombre;
-      return `<div class="nxWaAudio${voz ? ' voz' : ''}" data-id="${id}" data-src="${url}">${voz ? '<span class="nxWaAudioMic"><i class="ti ti-microphone"></i></span>' : ''}<button type="button" class="nxWaAudioPlay" aria-label="Reproducir"><i class="ti ti-player-play-filled"></i></button><div class="nxWaAudioBar" role="slider" aria-label="Posición"><div class="nxWaAudioFill"></div><div class="nxWaAudioKnob"></div></div><span class="nxWaAudioTime">--:--</span><button type="button" class="nxWaAudioRate" aria-label="Velocidad">1x</button><audio preload="metadata" src="${url}"></audio></div>`;
+      return `<div class="nxWaAudio${voz ? ' voz' : ''}" data-id="${id}" data-src="${url}">${voz ? '<span class="nxWaAudioMic"><i class="ti ti-microphone"></i></span>' : ''}<button type="button" class="nxWaAudioPlay" aria-label="Reproducir"><i class="ti ti-player-play"></i></button><div class="nxWaAudioBar" role="slider" aria-label="Posición"><div class="nxWaAudioFill"></div><div class="nxWaAudioKnob"></div></div><span class="nxWaAudioTime">--:--</span><button type="button" class="nxWaAudioRate" aria-label="Velocidad">1x</button><audio preload="metadata" src="${url}"></audio></div>`;
     }
     const md = metaDe(m).media || {};
     const nombre = nombreArchivo(m) || 'Documento';
@@ -1537,7 +1537,7 @@ html.tema-glass-oscuro #v-waInbox .nxWaBaucheIa{color:#6ee7b7}
   }
 
   function metaHtml(m) {
-    const star = m.destacado_at ? '<i class="ti ti-star-filled nxWaStar"></i>' : '';
+    const star = m.destacado_at ? '<i class="ti ti-star nxWaStar"></i>' : '';
     let estado = '';
     if (m.direccion === 'out') {
       const inf = estadoInfo(m.estado);
@@ -2080,8 +2080,8 @@ html.tema-glass-oscuro #v-waInbox .nxWaBaucheIa{color:#6ee7b7}
       a.addEventListener('loadedmetadata', sync);
       a.addEventListener('durationchange', sync);
       a.addEventListener('timeupdate', () => { sync(); if (audioActivo && audioActivo.id === id) { audioActivo.t = a.currentTime; audioActivo.playing = !a.paused; } });
-      a.addEventListener('play', () => { w.classList.add('playing'); const i = w.querySelector('.nxWaAudioPlay i'); if (i) i.className = 'ti ti-player-pause-filled'; box.querySelectorAll('.nxWaAudio audio').forEach(o => { if (o !== a && !o.paused) o.pause(); }); audioActivo = { id, t: a.currentTime, playing: true, rate: a.playbackRate }; });
-      a.addEventListener('pause', () => { w.classList.remove('playing'); const i = w.querySelector('.nxWaAudioPlay i'); if (i) i.className = 'ti ti-player-play-filled'; if (audioActivo && audioActivo.id === id) audioActivo.playing = false; });
+      a.addEventListener('play', () => { w.classList.add('playing'); const i = w.querySelector('.nxWaAudioPlay i'); if (i) i.className = 'ti ti-player-pause'; box.querySelectorAll('.nxWaAudio audio').forEach(o => { if (o !== a && !o.paused) o.pause(); }); audioActivo = { id, t: a.currentTime, playing: true, rate: a.playbackRate }; });
+      a.addEventListener('pause', () => { w.classList.remove('playing'); const i = w.querySelector('.nxWaAudioPlay i'); if (i) i.className = 'ti ti-player-play'; if (audioActivo && audioActivo.id === id) audioActivo.playing = false; });
       a.addEventListener('ended', () => { a.currentTime = 0; sync(); if (audioActivo && audioActivo.id === id) audioActivo = null; });
       // Un repintado (Realtime) destruye el nodo: la nota que sonaba sigue desde donde iba.
       if (audioActivo && audioActivo.id === id) {
