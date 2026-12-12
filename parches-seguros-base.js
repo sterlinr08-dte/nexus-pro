@@ -5525,6 +5525,14 @@
 
       /* Action mini buttons */
       .nxSL-actions { white-space: nowrap; display: flex; gap: 4px; }
+      /* Tablas (11-dic-2026): en computadora, columnas mas juntas para que la tabla quepa sin barra horizontal. */
+      @media (min-width: 769px) {
+        .nxSL-table thead th, .nxSL-table tbody td { padding-left: 8px; padding-right: 8px; }
+      }
+      /* PRUEBA A (pantallas medianas): los botones bajan a una segunda fila en vez de salirse de la tabla. */
+      @media (min-width: 769px) and (max-width: 1439px) {
+        .nxSL-actions { flex-wrap: wrap; white-space: normal; }
+      }
       .nxSL-btn {
         display: inline-flex; align-items: center; gap: 4px;
         border: 0; border-radius: 8px;
