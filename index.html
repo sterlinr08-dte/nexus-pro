@@ -1808,6 +1808,9 @@ body:not(.tema-premium) .nxSf .sf-kpi{
 /* PRUEBA A (pantallas medianas): sin la columna Vencimiento para que la tabla quepa entera. */
 @media(min-width:721px) and (max-width:1439px){
   .nxSf table.sf-fact th.venc-col,.nxSf table.sf-fact td[data-lb="Vencimiento"]{display:none}
+  /* La fecha se parte como mucho en dos líneas; el espacio sale de la columna Cliente. */
+  .nxSf table.sf-tbl.sf-fact th.col-cli,.nxSf table.sf-tbl.sf-fact td.col-cli{min-width:170px}
+  .nxSf table.sf-fact td[data-lb="Fecha"]{min-width:66px}
 }
 /* Pólizas en teléfono: la celda de botones se comporta igual que antes (la fila interna no cuenta como caja). */
 @media(max-width:720px){
