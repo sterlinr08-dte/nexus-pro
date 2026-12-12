@@ -1817,6 +1817,8 @@ body:not(.tema-premium) .nxSf .sf-kpi{
 @media(min-width:721px){
   #tbPagos table.sf-tbl td[data-lb="Acciones"]{white-space:nowrap}
   #tbPagos table.sf-tbl td[data-lb="Acciones"]>div{flex-wrap:nowrap!important}
+  #tbPagos table.sf-tbl td:is([data-lb="Hora"],[data-lb="Monto"]){white-space:nowrap}
+  #tbPagos table.sf-tbl td[data-lb="Usuario"]{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 @media(min-width:721px) and (max-width:1439px){
   #tbPagos{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -17722,7 +17724,7 @@ function aplicarFiltrosPagos(){
     <td data-lb="Método">${p.metodo||'—'}</td>
     <td data-lb="Banco">${p.banco||'—'}</td>
     <td data-lb="Monto" class="r" style="font-weight:800;${p.estado==='Reversado'?'color:#94a3b8;text-decoration:line-through':'color:var(--sf-ok-d)'}">${fmt(p.monto)}</td>
-    <td data-lb="Usuario">${p.created_by_name||p.agente_cobro||'—'}</td>
+    <td data-lb="Usuario" title="${escHtml(p.created_by_name||p.agente_cobro||'')}">${p.created_by_name||p.agente_cobro||'—'}</td>
     <td data-lb="Acciones"><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">
       ${p.cliente_id?`<button class="btn bsm" style="background:#1e3a6e;color:#fff" onclick="window.nxReciboDeAbono&&window.nxReciboDeAbono('${p.id}','${p.cliente_id}')" title="Recibo de pago" aria-label="Recibo de pago"><i class="ti ti-receipt" aria-hidden="true"></i></button>`:''}
       ${p.comprobante_url?`<button class="btn bsm" style="background:#10b981;color:#fff" onclick="window.nxVerComprobante&&window.nxVerComprobante('${p.comprobante_url}')" title="Ver bauche" aria-label="Ver bauche"><i class="ti ti-eye" aria-hidden="true"></i></button>`:''}
