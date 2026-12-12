@@ -105,11 +105,27 @@ async function obtenerCliente(id: string): Promise<Cliente | null> {
   if (error) throw error;
   return data as Cliente | null;
 }
+function tituloTarea(regla: Regla): string {
+  const cfg = regla.accion_config || {};
+  return str(cfg.titulo || regla.nombre || "Seguimiento automático").slice(0, 160);
+}
+// Si el cliente ya tiene abierta una tarea igual, no se crea otra: antes, cada vuelta de
+// repetir_dias dejaba una tarea nueva sin cerrar la anterior y la lista se llenaba de repetidas.
+async function tareaAbierta(clienteId: string, titulo: string): Promise<boolean> {
+  const { data, error } = await db.from("crm_tareas")
+    .select("id")
+    .eq("cliente_id", clienteId)
+    .eq("titulo", titulo)
+    .eq("estado", "pendiente")
+    .limit(1);
+  if (error) throw error;
+  return !!data?.length;
+}
 async function crearTarea(regla: Regla, cand: Candidato, cliente: Cliente) {
   const cfg = regla.accion_config || {};
   const venceDias = Math.max(0, Math.min(365, Number(cfg.vence_dias ?? 1) || 0));
   const vence = new Date(Date.now() + venceDias * 86400000).toISOString();
-  const titulo = str(cfg.titulo || regla.nombre || "Seguimiento automático").slice(0, 160);
+  const titulo = tituloTarea(regla);
   const prioridad = ["baja", "media", "alta", "urgente"].includes(str(cfg.prioridad).toLowerCase()) ? str(cfg.prioridad).toLowerCase() : "media";
   const asignado = cfg.asignar === "agente_cliente" ? cliente.agente_id : null;
   const { error } = await db.from("crm_tareas").insert({
@@ -191,6 +207,7 @@ Deno.serve(async (req: Request) => {
           if (!cliente) { await registrar(regla, cand, "omitido", "cliente no encontrado"); omitidas++; continue; }
 
           if (regla.accion_tipo === "crear_tarea") {
+            if (await tareaAbierta(cliente.id, tituloTarea(regla))) { omitidas++; continue; }
             await crearTarea(regla, cand, cliente);
             await registrar(regla, cand, "ok", "tarea creada automáticamente");
             ejecutadas++;
