@@ -1813,6 +1813,19 @@ body:not(.tema-premium) .nxSf .sf-kpi{
   /* Si la tabla no cabe, se desliza dentro de su caja en vez de salirse y cortar el último botón. */
   #tbFact{overflow-x:auto;-webkit-overflow-scrolling:touch}
 }
+/* Acciones peligrosas (12-dic-2026): borrar se ve igual en Empresas, Agentes, Usuarios, Bases y Bancos: rojo suave con borde, sin competir con Editar. El relleno rojo sale solo al pasar el cursor. */
+.btn.bsm.nxBtnBorrar,html #cnt .btn.bsm.nxBtnBorrar{background:rgba(220,38,38,.07)!important;background-image:none!important;border:1px solid rgba(220,38,38,.4)!important;color:#dc2626!important;box-shadow:none!important;font-weight:600}
+.btn.bsm.nxBtnBorrar i,html #cnt .btn.bsm.nxBtnBorrar i{color:inherit!important}
+.btn.bsm.nxBtnBorrar:hover,html #cnt .btn.bsm.nxBtnBorrar:hover{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important}
+html.tema-glass-oscuro .btn.bsm.nxBtnBorrar,html.tema-glass-oscuro #cnt .btn.bsm.nxBtnBorrar{background:rgba(248,113,113,.12)!important;border-color:rgba(248,113,113,.5)!important;color:#fca5a5!important}
+/* Automatización (12-dic-2026): generar las facturas del mes va en su propia zona, separada de Guardar y con otro aspecto, para que no se confunda con guardar los ajustes. */
+.nxZonaManual{margin-top:18px;padding:12px 14px 14px;border:1px dashed rgba(217,119,6,.6);border-radius:12px;background:rgba(245,158,11,.06)}
+.nxZonaManual-t{font-size:13px;font-weight:700;color:var(--tx1);margin-bottom:4px}
+.nxZonaManual-d{font-size:13px;line-height:1.45;color:var(--tx2);margin-bottom:10px}
+.btn.nxBtnManual,html #cnt .btn.nxBtnManual{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;background:transparent!important;background-image:none!important;border:1.5px solid #d97706!important;color:#b45309!important;box-shadow:none!important;font-weight:700;font-size:13px;border-radius:10px}
+.btn.nxBtnManual i,html #cnt .btn.nxBtnManual i{color:inherit!important}
+.btn.nxBtnManual:hover,html #cnt .btn.nxBtnManual:hover{background:rgba(245,158,11,.16)!important}
+html.tema-glass-oscuro .btn.nxBtnManual,html.tema-glass-oscuro #cnt .btn.nxBtnManual{border-color:#fbbf24!important;color:#fcd34d!important}
 /* Historial de pagos en computadora (12-dic-2026): los botones de cada fila van juntos en una línea. Si la tabla no cabe, se desliza dentro de su caja. */
 @media(min-width:721px){
   #tbPagos table.sf-tbl td[data-lb="Acciones"]{white-space:nowrap}
@@ -9094,7 +9107,11 @@ else if(t==='glass-oscuro'||document.documentElement.classList.contains('tema-cl
                 </div>
                 <div class="fr"><label>Próximos envíos</label><div id="proxE"></div></div>
                 <button class="btn bxl" onclick="guardarAuto()"><i class="ti ti-device-floppy"></i> Guardar</button>
-                <button class="btn bxl bc1" onclick="genFacturasConfirm()" style="margin-top:8px"><i class="ti ti-file-plus"></i> Generar facturas del mes ahora</button>
+                <div class="nxZonaManual">
+                  <div class="nxZonaManual-t">Generar manualmente</div>
+                  <div class="nxZonaManual-d">Crea ahora las facturas del mes para todos los clientes activos. No depende de Guardar y le pedirá confirmar antes.</div>
+                  <button class="btn nxBtnManual" type="button" onclick="genFacturasConfirm()"><i class="ti ti-file-plus"></i> Generar facturas del mes ahora</button>
+                </div>
               </div>
               <div class="nc">
                 <div class="ch"><div class="ct">📜 Historial de auto-facturación</div><button aria-label="Actualizar" class="btn bsm bghost" onclick="rHistorialAuto()" style="width:auto;padding:0 12px"><i class="ti ti-refresh"></i></button></div>
@@ -11822,7 +11839,7 @@ function renderEmpresasCfg(){
     grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:30px;color:#475569;font-size:12px">🏭 No hay empresas registradas todavía.<br><button class="btn bxl bsm" style="margin-top:10px" onclick="openM(\'mEmp\')"><i class="ti ti-plus"></i> Crear primera empresa</button></div>';
     return;
   }
-  grid.innerHTML=ST.empresas.map((e)=>{const clis=ST.clientes.filter(c=>c.empresa_id===e.id&&c.activo);const prima=clis.reduce((s,c)=>s+getTot(c),0);return`<div class="nc" style="border-color:${hex}22;padding:12px"><div style="width:30px;height:30px;border-radius:var(--r6);background:${hex}15;display:flex;align-items:center;justify-content:center;margin-bottom:8px"><i class="ti ti-building" style="font-size:15px;color:${hex}"></i></div><div style="font-weight:700;font-size:12px;margin-bottom:2px">${e.nom}</div><div style="font-size:8px;color:var(--tx3);font-family:var(--mono);margin-bottom:7px">${e.rnc?`RNC: ${e.rnc} · `:''} ${e.sector||''}</div><div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:9px;color:var(--tx3)">${clis.length} asegurados</span><span style="font-size:9px;font-weight:700;color:${hex};font-family:var(--mono)">${fmt(prima)}</span></div><div style="display:flex;gap:4px"><button aria-label="Editar esta empresa" class="btn bsm bghost" onclick="editarEmp('${e.id}')"><i class="ti ti-edit"></i></button><button aria-label="Eliminar esta empresa" class="btn bsm bc3" onclick="eliminarEmp('${e.id}',this)"><i class="ti ti-minus"></i></button></div></div>`;}).join('');
+  grid.innerHTML=ST.empresas.map((e)=>{const clis=ST.clientes.filter(c=>c.empresa_id===e.id&&c.activo);const prima=clis.reduce((s,c)=>s+getTot(c),0);return`<div class="nc" style="border-color:${hex}22;padding:12px"><div style="width:30px;height:30px;border-radius:var(--r6);background:${hex}15;display:flex;align-items:center;justify-content:center;margin-bottom:8px"><i class="ti ti-building" style="font-size:15px;color:${hex}"></i></div><div style="font-weight:700;font-size:12px;margin-bottom:2px">${e.nom}</div><div style="font-size:8px;color:var(--tx3);font-family:var(--mono);margin-bottom:7px">${e.rnc?`RNC: ${e.rnc} · `:''} ${e.sector||''}</div><div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:9px;color:var(--tx3)">${clis.length} asegurados</span><span style="font-size:9px;font-weight:700;color:${hex};font-family:var(--mono)">${fmt(prima)}</span></div><div style="display:flex;gap:4px"><button aria-label="Editar esta empresa" class="btn bsm bghost" onclick="editarEmp('${e.id}')"><i class="ti ti-edit"></i></button><button aria-label="Eliminar esta empresa" title="Eliminar" class="btn bsm nxBtnBorrar" onclick="eliminarEmp('${e.id}',this)"><i class="ti ti-trash"></i></button></div></div>`;}).join('');
 }
 
 // ── Agentes dentro de Configuración (render directo) ───────────────
@@ -11837,7 +11854,7 @@ function renderAgentesCfg(){
     const vence=a.lic_vence?new Date(a.lic_vence):null;
     const hoyD=new Date();
     const licEst=!a.licencia?{badge:'bCg',lbl:'Sin licencia'}:!vence?{badge:'bC1',lbl:'Vigente'}:vence<hoyD?{badge:'bC3',lbl:'Vencida'}:Math.ceil((vence-hoyD)/86400000)<=30?{badge:'bC4',lbl:'Por vencer'}:{badge:'bC1',lbl:'Vigente'};
-    return`<tr><td style="font-weight:700">${a.nom}</td><td style="color:var(--tx2)">${a.cargo||'—'}</td><td style="font-family:var(--mono);font-size:9px;color:var(--c4)">${a.licencia||'—'}</td><td style="font-family:var(--mono);font-size:9px">${a.lic_vence||'—'}</td><td><span class="badge ${licEst.badge}">${licEst.lbl.toUpperCase()}</span></td><td><div class="nxAccFila" style="display:flex;gap:2px;white-space:nowrap"><button aria-label="Editar este agente" class="btn bsm bghost" onclick="editarAgt('${a.id}')"><i class="ti ti-edit"></i></button><button aria-label="Eliminar este agente" class="btn bsm bc3" onclick="eliminarAgt('${a.id}',this)"><i class="ti ti-minus"></i></button></div></td></tr>`;
+    return`<tr><td style="font-weight:700">${a.nom}</td><td style="color:var(--tx2)">${a.cargo||'—'}</td><td style="font-family:var(--mono);font-size:9px;color:var(--c4)">${a.licencia||'—'}</td><td style="font-family:var(--mono);font-size:9px">${a.lic_vence||'—'}</td><td><span class="badge ${licEst.badge}">${licEst.lbl.toUpperCase()}</span></td><td><div class="nxAccFila" style="display:flex;gap:2px;white-space:nowrap"><button aria-label="Editar este agente" class="btn bsm bghost" onclick="editarAgt('${a.id}')"><i class="ti ti-edit"></i></button><button aria-label="Eliminar este agente" title="Eliminar" class="btn bsm nxBtnBorrar" onclick="eliminarAgt('${a.id}',this)"><i class="ti ti-trash"></i></button></div></td></tr>`;
   }).join('');
 }
 
@@ -11877,7 +11894,7 @@ function renderUsuariosCfg(){
       ${sinAcceso?`<button class="btn bsm bc4" onclick="nxUsuPedirClave('${id}','${lg}','crear_acceso',this)" title="Ponerle contraseña para que pueda entrar"><i class="ti ti-key"></i> Crear acceso</button>`:''}
       <button class="btn bsm bc1" onclick="abrirCambiarLogin('${id}','${lg}',this)" title="Cambiar usuario" aria-label="Cambiar usuario"><i class="ti ti-user-edit"></i></button>
       ${sinAcceso?'':`<button class="btn bsm bc2" onclick="abrirCambiarPwd('${id}','${lg}',this)" title="Cambiar contraseña" aria-label="Cambiar contraseña"><i class="ti ti-key"></i></button>`}
-      <button aria-label="Eliminar este usuario" class="btn bsm bc3" onclick="eliminarUsu('${id}',this)"><i class="ti ti-minus"></i></button>
+      <button aria-label="Eliminar este usuario" title="Eliminar" class="btn bsm nxBtnBorrar" onclick="eliminarUsu('${id}',this)"><i class="ti ti-trash"></i></button>
     </div></td>
   </tr>`;}).join('');
   if(!window._nxUsuAccesoPidiendo&&(!acc||Date.now()-(window._nxUsuAccesoT||0)>30000))nxCargarAccesoUsuarios();
@@ -13567,7 +13584,7 @@ function renderTenantsCfg(){
       <td>${t.url===actUrl?'<span class="badge bC5">ACTIVA</span>':'<span class="badge bCg">Inactiva</span>'}</td>
       <td><div class="nxAccFila" style="display:flex;gap:4px;white-space:nowrap">
         ${t.url!==actUrl?`<button aria-label="Cambiar de empresa" class="btn bsm bc1" onclick="cambiarEmpresa(${i})"><i class="ti ti-switch-2"></i></button>`:'<span style="font-size:10px;color:#059669">✅</span>'}
-        <button aria-label="Eliminar esta configuración" class="btn bsm bc3" onclick="eliminarTenantCfg(${i})"><i class="ti ti-minus"></i></button>
+        <button aria-label="Eliminar esta configuración" title="Eliminar" class="btn bsm nxBtnBorrar" onclick="eliminarTenantCfg(${i})"><i class="ti ti-trash"></i></button>
       </div></td>
     </tr>`).join('')}</tbody>
   </table></div>`;
@@ -17168,7 +17185,7 @@ async function renderBancos(){
   await cargarBancos(true);
   const cont=document.getElementById('bcoLista');if(!cont)return;
   if(!_bancosCache.length){cont.innerHTML='<div style="padding:20px;text-align:center;color:#475569;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px">No hay bancos registrados.</div>';return;}
-  cont.innerHTML='<div style="display:grid;gap:8px">'+_bancosCache.map(b=>`<div class="bcoRow" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid #e2e8f0;border-radius:14px;background:#fff"><div style="flex:1;min-width:0"><div style="font-weight:700;color:#0f172a;font-size:14px">🏦 ${b.nombre}</div><div style="font-size:11px;font-weight:700;margin-top:3px;color:${b.activo?'#059669':'#dc2626'}">${b.activo?'✓ ACTIVO':'✗ INACTIVO'}</div></div><div class="bcoActions" style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end"><button class="btn bsm bghost" type="button" onclick="editarBanco('${b.id}')"><i class="ti ti-edit"></i> Editar</button><button class="btn bsm ${b.activo?'bghost':'bc1'}" type="button" onclick="toggleBanco('${b.id}')"><i class="ti ${b.activo?'ti-circle-off':'ti-check'}"></i> ${b.activo?'Desactivar':'Activar'}</button><button class="btn bsm bghost" type="button" onclick="eliminarBanco('${b.id}')"><i class="ti ti-minus" style="color:#dc2626"></i> Eliminar</button></div></div>`).join('')+'</div>';
+  cont.innerHTML='<div style="display:grid;gap:8px">'+_bancosCache.map(b=>`<div class="bcoRow" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid #e2e8f0;border-radius:14px;background:#fff"><div style="flex:1;min-width:0"><div style="font-weight:700;color:#0f172a;font-size:14px">🏦 ${b.nombre}</div><div style="font-size:11px;font-weight:700;margin-top:3px;color:${b.activo?'#059669':'#dc2626'}">${b.activo?'✓ ACTIVO':'✗ INACTIVO'}</div></div><div class="bcoActions" style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end"><button class="btn bsm bghost" type="button" onclick="editarBanco('${b.id}')"><i class="ti ti-edit"></i> Editar</button><button class="btn bsm ${b.activo?'bghost':'bc2'}" type="button" onclick="toggleBanco('${b.id}')"><i class="ti ${b.activo?'ti-circle-off':'ti-check'}"></i> ${b.activo?'Desactivar':'Activar'}</button><button class="btn bsm nxBtnBorrar" type="button" onclick="eliminarBanco('${b.id}')"><i class="ti ti-trash"></i> Eliminar</button></div></div>`).join('')+'</div>';
   // También actualizar el select de cobros si está abierto
   llenarSelectBancosCobros();
 }
@@ -18107,7 +18124,7 @@ function rEmpGrd(){
     document.getElementById('empKpiPrima').textContent=fmt(clisAct.reduce((s,c)=>s+getTot(c),0));
   }
   if(!ST.empresas.length){grid.innerHTML='<div class="empty">Sin empresas</div>';return;}
-  grid.innerHTML=ST.empresas.map((e)=>{const clis=ST.clientes.filter(c=>c.empresa_id===e.id&&c.activo);const prima=clis.reduce((s,c)=>s+getTot(c),0);return`<div class="nc" style="border-color:${hex}22;padding:12px"><div style="width:30px;height:30px;border-radius:var(--r6);background:${hex}15;display:flex;align-items:center;justify-content:center;margin-bottom:8px"><i class="ti ti-building" style="font-size:15px;color:${hex}"></i></div><div style="font-weight:700;font-size:12px;margin-bottom:2px">${e.nom}</div><div style="font-size:8px;color:var(--tx3);font-family:var(--mono);margin-bottom:7px">${e.rnc?`RNC: ${e.rnc} · `:''} ${e.sector||''} · ${e.contacto||''}</div><div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:9px;color:var(--tx3)">${clis.length} asegurados</span><span style="font-size:9px;font-weight:700;color:${hex};font-family:var(--mono)">${fmt(prima)}</span></div><div style="display:flex;gap:4px"><button aria-label="Editar esta empresa" class="btn bsm bghost" onclick="editarEmp('${e.id}')"><i class="ti ti-edit"></i></button><button aria-label="Eliminar esta empresa" class="btn bsm bc3" onclick="eliminarEmp('${e.id}',this)"><i class="ti ti-minus"></i></button></div></div>`;}).join('');
+  grid.innerHTML=ST.empresas.map((e)=>{const clis=ST.clientes.filter(c=>c.empresa_id===e.id&&c.activo);const prima=clis.reduce((s,c)=>s+getTot(c),0);return`<div class="nc" style="border-color:${hex}22;padding:12px"><div style="width:30px;height:30px;border-radius:var(--r6);background:${hex}15;display:flex;align-items:center;justify-content:center;margin-bottom:8px"><i class="ti ti-building" style="font-size:15px;color:${hex}"></i></div><div style="font-weight:700;font-size:12px;margin-bottom:2px">${e.nom}</div><div style="font-size:8px;color:var(--tx3);font-family:var(--mono);margin-bottom:7px">${e.rnc?`RNC: ${e.rnc} · `:''} ${e.sector||''} · ${e.contacto||''}</div><div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:9px;color:var(--tx3)">${clis.length} asegurados</span><span style="font-size:9px;font-weight:700;color:${hex};font-family:var(--mono)">${fmt(prima)}</span></div><div style="display:flex;gap:4px"><button aria-label="Editar esta empresa" class="btn bsm bghost" onclick="editarEmp('${e.id}')"><i class="ti ti-edit"></i></button><button aria-label="Eliminar esta empresa" title="Eliminar" class="btn bsm nxBtnBorrar" onclick="eliminarEmp('${e.id}',this)"><i class="ti ti-trash"></i></button></div></div>`;}).join('');
 }
 function editarEmp(id){const e=ST.empresas.find(x=>x.id===id);if(!e)return;editEmpId=id;document.getElementById('mEmpT').textContent='EDITAR EMPRESA';document.getElementById('eNom').value=e.nom;document.getElementById('eRNC').value=e.rnc||'';document.getElementById('eSec').value=e.sector||'';document.getElementById('eTel2').value=e.tel||'';document.getElementById('eEmail').value=e.email||'';document.getElementById('eCon').value=e.contacto||'';openM('mEmp');}
 async function guardarEmp(){
@@ -18153,7 +18170,7 @@ function rAgentes(){
     const vence=a.lic_vence?new Date(a.lic_vence):null;
     const hoyD=new Date();
     const licEst=!a.licencia?{badge:'bCg',lbl:'Sin licencia'}:!vence?{badge:'bC1',lbl:'Vigente'}:vence<hoyD?{badge:'bC3',lbl:'Vencida'}:Math.ceil((vence-hoyD)/86400000)<=30?{badge:'bC4',lbl:'Por vencer'}:{badge:'bC1',lbl:'Vigente'};
-    return`<tr><td style="font-weight:700">${a.nom}</td><td style="color:var(--tx2)">${a.cargo||'—'}</td><td style="font-family:var(--mono);font-size:9px;color:var(--c4)">${a.licencia||'—'}</td><td style="font-family:var(--mono);font-size:9px">${a.lic_vence||'—'}</td><td><span class="badge ${licEst.badge}">${licEst.lbl.toUpperCase()}</span></td><td><div class="nxAccFila" style="display:flex;gap:2px;white-space:nowrap"><button aria-label="Editar este agente" class="btn bsm bghost" onclick="editarAgt('${a.id}')"><i class="ti ti-edit"></i></button><button aria-label="Eliminar este agente" class="btn bsm bc3" onclick="eliminarAgt('${a.id}',this)"><i class="ti ti-minus"></i></button></div></td></tr>`;
+    return`<tr><td style="font-weight:700">${a.nom}</td><td style="color:var(--tx2)">${a.cargo||'—'}</td><td style="font-family:var(--mono);font-size:9px;color:var(--c4)">${a.licencia||'—'}</td><td style="font-family:var(--mono);font-size:9px">${a.lic_vence||'—'}</td><td><span class="badge ${licEst.badge}">${licEst.lbl.toUpperCase()}</span></td><td><div class="nxAccFila" style="display:flex;gap:2px;white-space:nowrap"><button aria-label="Editar este agente" class="btn bsm bghost" onclick="editarAgt('${a.id}')"><i class="ti ti-edit"></i></button><button aria-label="Eliminar este agente" title="Eliminar" class="btn bsm nxBtnBorrar" onclick="eliminarAgt('${a.id}',this)"><i class="ti ti-trash"></i></button></div></td></tr>`;
   }).join('');
 }
 function editarAgt(id){const a=ST.agentes.find(x=>x.id===id);if(!a)return;editAgtId=id;document.getElementById('mAgtT').textContent='EDITAR AGENTE';document.getElementById('agtNom').value=a.nom;document.getElementById('agtCargo').value=a.cargo||'';document.getElementById('agtTel').value=a.tel||'';document.getElementById('agtEmail').value=a.email||'';document.getElementById('agtLic').value=a.licencia||'';document.getElementById('agtLicVence').value=a.lic_vence||'';openM('mAgente');}
@@ -19700,11 +19717,23 @@ function exportarAuditCSV(){
 
 async function cambiarRol(id,rol){
   const u=ST.usuarios.find(x=>x.id===id);
+  // 12-dic-2026: el rol se cambia desde un selector en la tabla; un toque de más no debe cambiarlo sin preguntar.
+  if(u&&u.rol!==rol&&typeof window.nxConfirm==='function'){
+    const NOM={admin:'Administrador',supervisor:'Supervisor',cajero:'Cajero',agente:'Agente',cobros:'Cobros'};
+    const ok=await window.nxConfirm('¿Cambiar el rol?',`${u.nom||u.login||'Este usuario'} pasará de ${NOM[u.rol]||u.rol||'sin rol'} a ${NOM[rol]||rol}.`,{ok:'Sí, cambiar',tipo:'warning'});
+    if(!ok){renderUsuariosCfg();return;}
+  }
   try{await nxUsuAcc('rol',{usuario_id:id,rol});if(u)u.rol=rol;logAudit('ROL_CAMBIADO',`Usuario ${u?.login} → ${rol}`);toast('ok','Rol actualizado',rol);}
   catch(e){toast('err','No se pudo cambiar el rol',e.message);renderUsuariosCfg();}
 }
 async function cambiarEstado(id,activo){
   const v=activo==='true',u=ST.usuarios.find(x=>x.id===id);
+  // 12-dic-2026: igual que el rol, el estado se confirma antes de aplicarlo.
+  if(u&&!!u.activo!==v&&typeof window.nxConfirm==='function'){
+    const quien=u.nom||u.login||'Este usuario';
+    const ok=await window.nxConfirm(v?'¿Activar este usuario?':'¿Desactivar este usuario?',v?`${quien} podrá entrar de nuevo al sistema.`:`${quien} ya no podrá entrar al sistema.`,{ok:v?'Sí, activar':'Sí, desactivar',tipo:v?'info':'danger'});
+    if(!ok){renderUsuariosCfg();return;}
+  }
   try{await nxUsuAcc('estado',{usuario_id:id,activo:v});if(u)u.activo=v;logAudit('ESTADO_USUARIO',`${u?.login} → ${v?'ACTIVO':'INACTIVO'}`);toast('ok','Estado actualizado',v?'Activo':'Inactivo (ya no puede entrar)');}
   catch(e){toast('err','No se pudo cambiar el estado',e.message);renderUsuariosCfg();}
 }
