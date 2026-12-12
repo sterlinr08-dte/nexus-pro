@@ -5532,6 +5532,8 @@
       /* PRUEBA A (pantallas medianas): los botones bajan a una segunda fila en vez de salirse de la tabla. */
       @media (min-width: 769px) and (max-width: 1439px) {
         .nxSL-actions { flex-wrap: wrap; white-space: normal; }
+        /* La columna de botones pide ancho para dos botones por fila; si no hay sitio, se apilan. */
+        .nxSL-table tbody td:has(> .nxSL-actions) { width: 216px; }
       }
       .nxSL-btn {
         display: inline-flex; align-items: center; gap: 4px;
