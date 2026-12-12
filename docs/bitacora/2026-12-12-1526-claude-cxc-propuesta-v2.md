@@ -1,6 +1,6 @@
 # Cuentas por cobrar de Seguros: propuesta v2, endurecida (Claude) — NO APLICADA
 
-Corrige y completa `2026-12-12-1528-claude-cxc-propuesta.md` (no se edita esa entrada). El SQL `docs/propuestas/2026-12-12-ajuste-cxc-seguros.sql` se reescribió. **Ningún dato cambió.**
+Corrige y completa `2026-12-12-1521-claude-cxc-propuesta.md` (no se edita esa entrada). El SQL `docs/propuestas/2026-12-12-ajuste-cxc-seguros.sql` se reescribió. **Ningún dato cambió.**
 
 ## Correcciones a la entrada anterior
 - **Fecha de los asientos:** no hay candado de período en `asientos` (solo dos triggers: baja y bloqueo de borrado), y los ciclos de agentes van por `abonos`. Lo que sí importa es que el **Estado de resultados agrupa por la `fecha` del asiento** (`rPYG`, `index.html` ~18925). Por eso hay dos opciones y **las decide el dueño**:
