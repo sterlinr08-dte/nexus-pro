@@ -1637,6 +1637,15 @@
     // que ya se revirtieron — bug real detectado el 16-ago-2026 (Robinson mostraba RD$6,500 de más).
     abonosPeriodo = (abonosPeriodo || []).filter(a => a.estado !== 'Reversado');
     abonosAll = (abonosAll || []).filter(a => a.estado !== 'Reversado');
+    // 13-dic-2026 (regla del dueño, igual que seguros_acumulado_validado_agente): un depósito o transferencia que el
+    // dueño todavía no confirmó NO es dinero en mano de nadie; se muestra aparte como «Por confirmar». Su entrega
+    // directa (a la cuenta del dueño o a la propia) tampoco cuenta hasta que se confirme.
+    const _esPend = a => normMet(a.metodo) === 'banco' && String(a.validacion_estado || '') === 'pendiente';
+    const _pendIds = new Set(abonosAll.concat(abonosPeriodo).filter(_esPend).map(a => String(a.id)));
+    const pendPeriodo = abonosPeriodo.filter(_esPend), pendAll = abonosAll.filter(_esPend);
+    abonosPeriodo = abonosPeriodo.filter(a => !_esPend(a));
+    abonosAll = abonosAll.filter(a => !_esPend(a));
+    entregasAll = (entregasAll || []).filter(e => !(e.es_directo && e.abono_id && _pendIds.has(String(e.abono_id))));
 
     // ACUMULADO: todo lo que pasó ANTES del fin del ciclo seleccionado
     // (igual a las funciones del periodo pero sin el filtro de inicio)
@@ -1700,6 +1709,9 @@
         .filter(e => String(e.agente_id) === agId && !e.confirmado)
         .reduce((s, e) => s + Number(e.monto || 0), 0);
       const enManoAcumulado = cobradoAcum + recibidasAcum - entregadasAcum - entregadasAdminAcum + dirEntran(entregasAcum);
+      const _sumPend = arr => arr.filter(a => String(a.agente_cobro) === agId).reduce((s, a) => s + Number(a.monto || 0), 0);
+      const porConfirmar = _sumPend(pendPeriodo);
+      const porConfirmarAcum = _sumPend(antesDelFin(pendAll));
 
       return {
         id: ag.id,
@@ -1710,7 +1722,7 @@
         cobrado, desglose,
         recibidas, entregadas, entregadasAdmin, enMano,
         cobradoAcum, recibidasAcum, entregadasAcum, entregadasAdminAcum,
-        entregasAdminPendientes, enManoAcumulado,
+        entregasAdminPendientes, enManoAcumulado, porConfirmar, porConfirmarAcum,
         // 4C-DEUDA (deuda derivada, Option B): con el saldo negativo ahora posible de verdad
         // (p.ej. un cobro se reversa DESPUÉS de que el agente ya entregó/transfirió ese
         // dinero), "Dinero en Mano" nunca debe mostrarse en negativo — un agente no puede
@@ -1726,7 +1738,7 @@
         deudaAcumulada: Math.max(0, -enManoAcumulado)
       };
     }).filter(a => a.cobrado > 0 || a.recibidas > 0 || a.entregadas > 0 ||
-                   a.entregadasAdmin > 0 || a.enManoAcumulado !== 0)
+                   a.entregadasAdmin > 0 || a.enManoAcumulado !== 0 || a.porConfirmarAcum > 0)
       .sort((a, b) => b.cobrado - a.cobrado);
   }
 
@@ -1875,7 +1887,7 @@
   // ═══════════════════════════════════════════════════════════
   // RENDER — 4 KPIs PRINCIPALES
   // ═══════════════════════════════════════════════════════════
-  function renderKPIsRow(stats, pendiente, totalTransferido, dineroEnMano, dineroEnManoAcumulado, todos) {
+  function renderKPIsRow(stats, pendiente, totalTransferido, dineroEnMano, dineroEnManoAcumulado, todos, porConfirmar) {
     const F = getFmt();
     const acum = (typeof dineroEnManoAcumulado === 'number') ? dineroEnManoAcumulado : dineroEnMano;
     const lblCobrado = todos ? 'TOTAL COBRADO (TODOS)' : 'TOTAL COBRADO DEL CICLO';
@@ -1921,6 +1933,7 @@
             <div class="nxDC-kpi-label">DINERO EN MANO REAL</div>
             <div class="nxDC-kpi-value" style="color:#7c3aed">${F(acum)}</div>
             <div class="nxDC-kpi-sub">Acumulado · <strong>${F(dineroEnMano)}</strong> ${todos ? 'en total' : 'del ciclo'}</div>
+            ${(window.NX_DC_POR_CONFIRMAR !== false && Number(porConfirmar) > 0) ? `<div class="nxDC-kpi-sub" style="color:#b45309"><i class="ti ti-clock" aria-hidden="true"></i> Por confirmar: <strong>${F(porConfirmar)}</strong> (depósitos que el administrador aún no valida)</div>` : ''}
           </div>
         </div>
       </div>
@@ -2295,7 +2308,9 @@
       abonos = abonos.filter(a => String(a.agente_cobro) === miId);
       transferencias = transferencias.filter(t =>
         String(t.desde_agente) === miId || String(t.hacia_agente) === miId);
-      entregas = entregas.filter(e => String(e.agente_id) === miId);
+      // 13-dic-2026: también los depósitos directos que ÉL cobró a la cuenta de otro (p. ej. la del dueño); sin ellos
+      // ese dinero le seguía saliendo «en mano» (Robinson: RD$ 906,000 de más frente al servidor).
+      entregas = entregas.filter(e => String(e.agente_id) === miId || (e.es_directo && String(e.cobrado_por || '') === miId));
     }
     // Bloque 4D-1: "anular" ya NO borra la fila (queda anulado=true, trazable) — se excluye
     // aquí, ANTES de que alimente entregasPeriodo/renderCajaCentral/calcularPorAgente, para
@@ -2322,11 +2337,12 @@
     // "compense" en silencio el efectivo real de otro dentro del total mostrado.
     const dineroEnMano = porAgente.reduce((s, a) => s + Number(a.enManoDisplay != null ? a.enManoDisplay : Math.max(0, a.enMano || 0)), 0);
     const dineroEnManoAcumulado = porAgente.reduce((s, a) => s + Number(a.enManoAcumuladoDisplay != null ? a.enManoAcumuladoDisplay : Math.max(0, a.enManoAcumulado || 0)), 0);
+    const porConfirmarTotal = porAgente.reduce((s, a) => s + Number(a.porConfirmarAcum || 0), 0);
 
     cont.innerHTML = `
       <div class="nxDC-wrap">
         ${renderHeader(listaCiclos, periodo, indexActual)}
-        ${renderKPIsRow(stats, pendiente, totalTransferido, dineroEnMano, dineroEnManoAcumulado, !!periodo.todos)}
+        ${renderKPIsRow(stats, pendiente, totalTransferido, dineroEnMano, dineroEnManoAcumulado, !!periodo.todos, porConfirmarTotal)}
         <div class="nxDC-row-2col">
           <div class="nxDC-card">
             <div class="nxDC-card-title">RESUMEN POR MÉTODO DE COBRO</div>
