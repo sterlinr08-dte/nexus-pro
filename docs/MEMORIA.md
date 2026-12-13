@@ -133,6 +133,7 @@
 - **Regla firme:** no se construye nada para ocultar ventas, vender sin factura ni usar la proforma o la «venta interna» para descontar inventario sin facturar (evasión fiscal). Se ofrecen alternativas legales.
 
 ## 7. Pendientes y esperas
+- **Pagos de RD$ 25,000 del 25-may (Geu Josué Peña Pichardo y Ana Rosa Peña Gómez), 13-dic-2026:** el dueño decidió dejarlos así («eso es viejo»). No se registra el cobro ni se corrige nada; no volver a proponerlo.
 - **Limpieza de estilo + Pólizas sin NCF PUBLICADO (13-dic-2026, PR #615, `main` 9f37943).** El NCF se sigue generando; apagarlo sería tarea aparte.
 - **Detalles de Cobro / depósito a la cuenta del dueño PUBLICADO (13-dic-2026, PR #616, `main` 0f5ab08):** al agente ya no le sale en mano lo cobrado a la cuenta del dueño; lo no confirmado sale «Por confirmar» (falta que el dueño confirme que le gusta).
 - **Reel CLI-Anything (13-dic-2026):** herramienta para que Claude maneje programas de escritorio (GIMP, OBS, Kdenlive…); no instalada, solo serviría en una sesión en la computadora del dueño y con su OK. Ver bitácora `*-claude-reel-cli-anything.md`.
