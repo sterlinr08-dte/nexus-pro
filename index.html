@@ -2509,6 +2509,24 @@ input[type="email"]::placeholder, input[type="password"]::placeholder,
 /* 12-dic-2026 (limpieza de estilo): en Configuración › Empresa y tarifas y › Mis bases los ejemplos del campo
    (placeholder) se ven como se escriben; lo que el usuario teclea sigue igual. */
 #v-polizas td.nxPolPlan .badge{font-size:13px}
+/* 13-dic-2026 (revisión de la limpieza de estilo): tabla de Pólizas compacta en escritorio para que quepan las acciones. */
+@media(min-width:769px){
+  #v-polizas table th,#v-polizas table td{padding-left:7px!important;padding-right:7px!important}
+  #v-polizas td[data-lb="N° Póliza"]{white-space:nowrap}
+  #v-polizas td[data-lb="Asegurado"]{min-width:170px}
+  #v-polizas table th{letter-spacing:.2px!important}
+  #v-polizas td[data-lb="Inicio"],#v-polizas td[data-lb="Fin"],#v-polizas td[data-lb="Días"]{white-space:nowrap}
+  #v-polizas td[data-lb="Estado"] .badge,#v-polizas td.nxPolPlan .badge,#v-polizas td[data-lb="NCF"] .ncf-badge{padding:3px 7px!important;letter-spacing:0!important;white-space:nowrap}
+  #v-polizas .nxAccFila{gap:4px!important}
+  #v-polizas .nxPolCert{min-width:44px;justify-content:center}
+}
+@media(min-width:769px) and (max-width:1500px){#v-polizas .nxPolCertTxt{display:none}}
+/* Pantallas de 769–1400 px: si la tabla no cabe, la columna de acciones queda fija a la derecha y lo demás se desliza. */
+@media(min-width:769px) and (max-width:1400px){
+  #v-polizas table thead th:last-child,#v-polizas td[data-lb="PDF"]{position:sticky;right:0;z-index:1;background:#fff;box-shadow:-8px 0 10px -8px rgba(15,23,42,.25)}
+  html.tema-glass-oscuro #v-polizas table thead th:last-child,html.tema-glass-oscuro #v-polizas td[data-lb="PDF"]{background:#1e2026}
+}
+@media(min-width:769px) and (max-width:1400px){#v-polizas td[data-lb="Estado"] .badge{white-space:normal!important;line-height:1.15;display:inline-block;max-width:84px;text-align:center}}
 #cfgPanel1 input::placeholder, #cfgPanel1 textarea::placeholder,
 #cfgPanel9 input::placeholder, #cfgPanel9 textarea::placeholder{
   text-transform: none !important;
@@ -15932,7 +15950,7 @@ function rPolizas(){
       <td data-lb="Estado"><span class="badge ${ep.badge}" style="font-size:13px">${ep.lbl.toUpperCase()}</span></td>
       <td data-lb="NCF">${ultimaFac?`<span class="ncf-badge" style="font-size:13px">${ultimaFac.ncf||'Sin NCF'}</span>`:'<span style="color:var(--tx3);font-size:13px">—</span>'}</td>
       <td data-lb="PDF"><div class="nxAccFila" style="display:flex;gap:2px;white-space:nowrap">
-        <button class="btn bsm bc1" onclick="verCertificadoPDF('${c.id}')" title="Certificado de seguro"><i class="ti ti-file-certificate"></i> Cert.</button>
+        <button class="btn bsm bc1 nxPolCert" onclick="verCertificadoPDF('${c.id}')" title="Certificado de seguro" aria-label="Certificado de seguro"><i class="ti ti-file-certificate"></i><span class="nxPolCertTxt"> Cert.</span></button>
         <button class="btn bsm bwa" onclick="enviarWAPoliza('${c.id}')" title="WhatsApp vencimiento" aria-label="WhatsApp vencimiento"><i class="ti ti-brand-whatsapp"></i></button>
       </div></td>
     </tr>`;
