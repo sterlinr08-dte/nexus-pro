@@ -8734,8 +8734,8 @@ else if(t==='glass-oscuro'||document.documentElement.classList.contains('tema-cl
               <select id="polEst" onchange="rPolizas()" class="nxFsel"><option value="">Todas</option><option value="vigente">Vigentes</option><option value="gracia">En período de gracia</option><option value="vencida">Vencidas</option><option value="sin">Sin vigencia</option></select>
             </div>
             <div class="tw"><table class="sf-tbl">
-              <thead><tr><th style="width:12%">N° PÓLIZA</th><th style="width:20%">ASEGURADO</th><th style="width:9%">PLAN</th><th style="width:11%">INICIO</th><th style="width:11%">FIN</th><th style="width:8%">DÍAS</th><th style="width:9%">ESTADO POL.</th><th style="width:12%">NCF</th><th style="width:8%">PDF</th></tr></thead>
-              <tbody id="tbPol"><tr><td colspan="9"><div class="loading"><div class="spin"></div></div></td></tr></tbody>
+              <thead><tr><th style="width:12%">N° PÓLIZA</th><th style="width:26%">ASEGURADO</th><th style="width:9%">PLAN</th><th style="width:11%">INICIO</th><th style="width:11%">FIN</th><th style="width:8%">DÍAS</th><th style="width:12%">ESTADO POL.</th><th style="width:11%">PDF</th></tr></thead>
+              <tbody id="tbPol"><tr><td colspan="8"><div class="loading"><div class="spin"></div></div></td></tr></tbody>
             </table></div>
             <div id="polPagWrap" style="display:flex;align-items:center;justify-content:center;gap:4px;padding:14px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch"></div>
           </div>
@@ -15929,7 +15929,7 @@ function rPolizas(){
   if(_polFirma!==_polFiltroFirma){_polFiltroFirma=_polFirma;_polPagina=1;}
   const tb=document.getElementById('tbPol');
   const pagWrap=document.getElementById('polPagWrap');
-  if(!list.length){tb.innerHTML='<tr><td colspan="9"><div class="empty">Sin resultados</div></td></tr>';if(pagWrap)pagWrap.innerHTML='';return;}
+  if(!list.length){tb.innerHTML='<tr><td colspan="8"><div class="empty">Sin resultados</div></td></tr>';if(pagWrap)pagWrap.innerHTML='';return;}
   const PAGE=10,totalPag=Math.max(1,Math.ceil(list.length/PAGE));
   if(_polPagina>totalPag)_polPagina=totalPag;
   const listPag=q?list:list.slice((_polPagina-1)*PAGE,_polPagina*PAGE);
@@ -15939,7 +15939,6 @@ function rPolizas(){
     const fin=c.fecha_fin?new Date(c.fecha_fin):null;
     const dias=fin?Math.ceil((fin-new Date())/86400000):null;
     // Factura más reciente del cliente
-    const ultimaFac=ST.facturas.filter(f=>f.cliente_id===c.id).sort((a,b)=>b.created_at?.localeCompare(a.created_at||'')||0)[0];
     return`<tr>
       <td data-lb="N° Póliza" style="font-size:13px;color:var(--c4);font-weight:700">${c.numero_poliza||'<span style="color:var(--tx3)">—</span>'}</td>
       <td data-lb="Asegurado"><div style="font-weight:700;font-size:13px">${c.nom}${c.referencia?` <span style="color:var(--c1);font-weight:600;font-size:13px">(${c.referencia})</span>`:''}</div><div style="font-size:13px;color:var(--tx3)">${c.cedula||''}</div></td>
@@ -15948,7 +15947,7 @@ function rPolizas(){
       <td data-lb="Fin" style="font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap">${nxFechaDMA(c.fecha_fin)}</td>
       <td data-lb="Días" style="font-variant-numeric:tabular-nums;font-size:13px;color:${dias!==null&&dias<0?'var(--c3)':dias!==null&&dias<=7?'var(--c4)':'var(--c1)'}">${dias!==null?dias+'d':'—'}</td>
       <td data-lb="Estado"><span class="badge ${ep.badge}" style="font-size:13px">${ep.lbl.toUpperCase()}</span></td>
-      <td data-lb="NCF">${ultimaFac?`<span class="ncf-badge" style="font-size:13px">${ultimaFac.ncf||'Sin NCF'}</span>`:'<span style="color:var(--tx3);font-size:13px">—</span>'}</td>
+      <!-- 13-dic-2026: columna NCF quitada de Pólizas a pedido del dueño (no se vende con comprobante fiscal); solo presentación. -->
       <td data-lb="PDF"><div class="nxAccFila" style="display:flex;gap:2px;white-space:nowrap">
         <button class="btn bsm bc1 nxPolCert" onclick="verCertificadoPDF('${c.id}')" title="Certificado de seguro" aria-label="Certificado de seguro"><i class="ti ti-file-certificate"></i><span class="nxPolCertTxt"> Cert.</span></button>
         <button class="btn bsm bwa" onclick="enviarWAPoliza('${c.id}')" title="WhatsApp vencimiento" aria-label="WhatsApp vencimiento"><i class="ti ti-brand-whatsapp"></i></button>
