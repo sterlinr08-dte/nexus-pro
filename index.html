@@ -10090,9 +10090,7 @@ function detectarModulo(accion){
 async function cargarAuditoriaSupabase(){
   if(!API.url)return;
   try{
-    // 13-dic-2026: por created_at (todos lo tienen). Con order=ts.desc los ~700 registros del servidor sin «ts» salían
-    // primero (en orden descendente los vacíos van arriba) y la lista no mostraba lo más reciente.
-    const registros=await API.get('auditoria','select=*&order=created_at.desc&limit=300');
+    const registros=await API.get('auditoria','select=*&order=ts.desc&limit=300');
     if(registros&&registros.length){
       AUDIT.length=0;
       registros.forEach(r=>AUDIT.push(r));
@@ -19718,12 +19716,11 @@ function pintarLupaAudit(){
     onterm:function(v){const i=document.getElementById('auditFiltroUsr');if(i)i.value=v;_auditPag=1;rAuditRows();}
   });
 }
-// 13-dic-2026 (auditoría visual, «Lo roto»): fecha y hora de un registro en hora de RD (UTC−4, sin horario de verano).
-// Los registros que escribe el servidor no traen «ts», solo «created_at»: antes la columna salía vacía.
-function auditFechaRD(a){
-  const v=a&&(a.ts||a.created_at);if(!v)return '';
-  const d=new Date(v);if(isNaN(d))return String(v).replace('T',' ').slice(0,16);
-  return new Date(d.getTime()-4*3600e3).toISOString().replace('T',' ').slice(0,16);
+// 13-dic-2026 (auditoría visual, «Lo roto»): los registros que escribe el servidor no traen «ts», solo «created_at»:
+// antes la columna salía vacía. Se muestra el que haya, igual que antes (hora UTC, sin segundos).
+function auditFecha(a){
+  const v=a&&(a.ts||a.created_at);
+  return v?String(v).replace('T',' ').slice(0,16):'';
 }
 // Dispositivo legible: si llega el user-agent crudo (largo), se resume a «Escritorio · Windows · Chrome».
 function auditDispositivo(a){
@@ -19740,7 +19737,7 @@ function rAuditRows(){
   let lista=AUDIT.filter(a=>{
     if(fMod&&(a.modulo||detectarModulo(a.accion))!==fMod)return false;
     if(fUsr&&!(a.usuario||'').toLowerCase().includes(fUsr))return false;
-    if(fFecha&&!auditFechaRD(a).startsWith(fFecha))return false;
+    if(fFecha&&!(a.ts||'').startsWith(fFecha))return false;
     return true;
   });
   const totalPag=Math.ceil(lista.length/_auditPorPag)||1;
@@ -19764,8 +19761,8 @@ function rAuditRows(){
         <th style="width:9%">IP</th>
         <th>ACCIÓN Y DESCRIPCIÓN</th>
       </tr></thead>
-      <tbody data-pag10="1"><!-- data-pag10: tiene su paginación propia (abajo); el paginador global de 15 filas no la toca -->${pagina.map(a=>`<tr>
-        <td style="font-size:10px;color:#475569;white-space:nowrap">${auditFechaRD(a)||'—'}</td>
+      <tbody data-pag10=""><!-- data-pag10 vacío: el paginador global de 15 filas no la toca (tiene la suya abajo) y el de 10 del POS tampoco (ignora la marca vacía) -->${pagina.map(a=>`<tr>
+        <td style="font-size:10px;color:#475569;white-space:nowrap">${auditFecha(a)||'—'}</td>
         <td style="font-weight:600;font-size:10px">${escHtml(a.usuario||'—')}</td>
         <td><span class="badge ${a.rol==='admin'?'bC3':a.rol==='supervisor'?'bC2':'bC1'}">${(a.rol||'—').toUpperCase()}</span></td>
         <td><span class="badge bCg">${a.modulo||detectarModulo(a.accion)}</span></td>
