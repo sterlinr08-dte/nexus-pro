@@ -6702,7 +6702,7 @@
         </div>
         <div>
           <div style="font-weight:800;color:#0f172a;font-size:14px">Notificaciones del navegador</div>
-          <div style="font-size:11px;color:#475569">Avisos tipo app cuando ocurren eventos importantes</div>
+          <div style="font-size:13px;color:#475569">Avisos tipo app cuando ocurren eventos importantes</div>
         </div>
       </div>
       <div id="nxNotifEstadoInline" style="padding:10px;border-radius:10px;margin-bottom:12px;font-weight:600;font-size:12px;text-align:center"></div>
@@ -6714,8 +6714,8 @@
           <i class="ti ti-bell-ringing"></i> Probar
         </button>
       </div>
-      <div style="margin-top:10px;padding:8px 10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:10px;color:#1e3a6e">
-        <i class="ti ti-info-circle"></i> Solo funcionan con el navegador abierto. Para 24/7 usa el email automático.
+      <div style="margin-top:10px;padding:8px 10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:13px;color:#1e3a6e">
+        <i class="ti ti-info-circle"></i> Solo funcionan con el navegador abierto. Para 24/7 use el email automático.
       </div>
     `;
     
@@ -6731,19 +6731,19 @@
     if (!estadoDiv) return;
     const perm = permisoActual();
     if (perm === 'granted') {
-      estadoDiv.innerHTML = '✅ Notificaciones activadas';
+      estadoDiv.innerHTML = '<i class="ti ti-circle-check" aria-hidden="true"></i> Notificaciones activadas';
       estadoDiv.style.background = '#d1fae5';
       estadoDiv.style.color = '#047857';
     } else if (perm === 'denied') {
-      estadoDiv.innerHTML = '❌ Bloqueadas (activar desde navegador)';
+      estadoDiv.innerHTML = '<i class="ti ti-circle-x" aria-hidden="true"></i> Bloqueadas (actívelas desde el navegador)';
       estadoDiv.style.background = '#fecaca';
       estadoDiv.style.color = '#991b1b';
     } else if (perm === 'no-soportado') {
-      estadoDiv.innerHTML = '⚠️ Navegador no compatible';
+      estadoDiv.innerHTML = '<i class="ti ti-alert-triangle" aria-hidden="true"></i> Navegador no compatible';
       estadoDiv.style.background = '#fed7aa';
       estadoDiv.style.color = '#92400e';
     } else {
-      estadoDiv.innerHTML = '🔔 No activadas — Toca "Configurar" para activar';
+      estadoDiv.innerHTML = '<i class="ti ti-bell" aria-hidden="true"></i> No activadas — Toque «Configurar» para activarlas';
       estadoDiv.style.background = '#fef3c7';
       estadoDiv.style.color = '#92400e';
     }
@@ -8369,7 +8369,7 @@
     await cargarConfig();
 
     const diasChecks = DIAS.map(d => `
-      <label style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer;font-size:10px">
+      <label style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer;font-size:13px;min-height:44px">
         <input type="checkbox" class="nx-dia-chk" value="${d.n}" ${_dias.includes(d.n)?'checked':''} style="width:15px;height:15px">
         <span>${d.lbl}</span>
       </label>`).join('');
@@ -8378,17 +8378,17 @@
     div.id = 'nxProgPanel';
     div.style.cssText = 'margin-top:16px;padding-top:16px;border-top:1px solid #f1f5f9';
     div.innerHTML = `
-      <div style="font-size:11px;font-weight:700;margin-bottom:8px;text-transform:uppercase;color:#1e293b"><i class="ti ti-calendar-clock"></i> Programación del reporte</div>
-      <div style="background:#eff6ff;border-radius:8px;padding:9px 11px;font-size:10px;color:#1e3a6e;margin-bottom:12px;line-height:1.5">💡 Elige hora exacta (HH:MM) y los días. Tú (admin) siempre recibes todo.</div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:8px;text-transform:uppercase;color:#1e293b"><i class="ti ti-calendar-clock"></i> Programación del reporte</div>
+      <div style="background:#eff6ff;border-radius:8px;padding:9px 11px;font-size:13px;color:#1e3a6e;margin-bottom:12px;line-height:1.5"><i class="ti ti-bulb" aria-hidden="true"></i> Elija la hora exacta (HH:MM) y los días. Usted (admin) siempre recibe todo.</div>
       
-      <div style="font-size:10px;font-weight:700;color:#475569;margin-bottom:6px">⏰ HORAS</div>
+      <div style="font-size:13px;font-weight:700;color:#475569;margin-bottom:6px"><i class="ti ti-clock" aria-hidden="true"></i> HORAS</div>
       <div id="nxHorasList" style="margin-bottom:8px"></div>
       <div style="display:flex;gap:6px;margin-bottom:14px">
         <input type="time" id="nxNuevaHora" style="flex:1;padding:8px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px">
         <button class="btn bc1" onclick="window.nxAgregarHora()"><i class="ti ti-plus"></i> Agregar</button>
       </div>
 
-      <div style="font-size:10px;font-weight:700;color:#475569;margin-bottom:6px">📅 DÍAS</div>
+      <div style="font-size:13px;font-weight:700;color:#475569;margin-bottom:6px"><i class="ti ti-calendar" aria-hidden="true"></i> DÍAS</div>
       <div id="nxDiasGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px">${diasChecks}</div>
 
       <button class="btn bxl bc1" style="width:100%;margin-bottom:8px" onclick="window.nxGuardarProgramacion()"><i class="ti ti-device-floppy"></i> Guardar programación</button>
@@ -10200,6 +10200,8 @@
     const ico = document.createElement('i');
     ico.className = 'ti ti-search';
     ico.style.cssText = 'position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#475569;font-size:15px;pointer-events:none';
+    // 12-dic-2026: una regla global deja los .ti en position:static y la lupa quedaba suelta encima del campo; se fija aquí.
+    ['position:absolute','left:11px','top:50%','transform:translateY(-50%)'].forEach(d => { const k = d.split(':'); ico.style.setProperty(k[0], k.slice(1).join(':'), 'important'); });
     const inp = document.createElement('input');
     inp.type = 'text';
     inp.id = 'nxBus_' + cfg.key;

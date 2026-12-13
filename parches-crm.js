@@ -294,7 +294,7 @@ function pintarAgenda(){
   else if(S.cargando&&!S.agenda.length)rows='<div class="nxOpsEmpty">Cargando tareas…</div>';
   else if(!l.length)rows='<div class="nxOpsEmpty">'+(S.q?'Ninguna tarea coincide con la búsqueda.':S.filtro==='mias'?'No tienes tareas pendientes asignadas.':'No hay seguimientos pendientes. La cartera está al día.')+'</div>';
   else rows=l.slice(0,lim).map(taskHtml).join('')+(l.length>lim?'<button type="button" class="nxOpsMore" onclick="nxCrm.verTodas()">Ver las '+l.length+' tareas</button>':'');
-  host.innerHTML='<section class="nxCrmPanel"><div class="nxOpsHead"><div><h3>Agenda de seguimiento</h3><div class="nxOpsFilter">'+(S.filtro==='mias'?'Tus tareas pendientes':'Tareas pendientes de toda la cartera')+(S.pendientes.length?' · '+S.pendientes.length+' en total':'')+'</div></div><button type="button" class="nxCrmLink" onclick="nxCrmNuevaTarea()">+ Nueva tarea</button></div>'+aviso+'<div class="nxOpsRows">'+rows+'</div></section>';
+  host.innerHTML='<section class="nxCrmPanel"><div class="nxOpsHead"><div><h3>Agenda de seguimiento</h3><div class="nxOpsFilter">'+(S.filtro==='mias'?'Tus tareas pendientes':'Tareas pendientes de toda la cartera')+(S.pendientes.length?' · '+S.pendientes.length+' en total':'')+'</div></div></div>'+aviso+'<div class="nxOpsRows">'+rows+'</div></section>';
   const vh=$('#nxCrmVencidosHost');
   if(vh){
     const vl=filtrar(vencidas).sort((a,b)=>String(a.vence_en).localeCompare(String(b.vence_en)));
