@@ -133,6 +133,7 @@
 - **Regla firme:** no se construye nada para ocultar ventas, vender sin factura ni usar la proforma o la «venta interna» para descontar inventario sin facturar (evasión fiscal). Se ofrecen alternativas legales.
 
 ## 7. Pendientes y esperas
+- **Limpieza de estilo + Pólizas sin NCF PUBLICADO (13-dic-2026, PR #615, `main` 9f37943).** El NCF se sigue generando; apagarlo sería tarea aparte.
 - **Detalles de Cobro / depósito a la cuenta del dueño PUBLICADO (13-dic-2026, PR #616, `main` 0f5ab08):** al agente ya no le sale en mano lo cobrado a la cuenta del dueño; lo no confirmado sale «Por confirmar» (falta que el dueño confirme que le gusta).
 - **Reel CLI-Anything (13-dic-2026):** herramienta para que Claude maneje programas de escritorio (GIMP, OBS, Kdenlive…); no instalada, solo serviría en una sesión en la computadora del dueño y con su OK. Ver bitácora `*-claude-reel-cli-anything.md`.
 - **Balance general / cuentas por cobrar (12-dic-2026, PR #613 PUBLICADO el 12-dic, `main` dbb031a; la corrección de datos sigue pendiente de OK):** se agregaron 1102 y 1103 a `CUENTAS` (solo sistema, fuera del asiento manual). CxC −78,410 = documentos 143,600 − 222,010 (121,310 facturas de jun-2026 asentadas en 1,790; 100,700 cobros de may–jun asentados de más). **Asiento de apertura descartado** (la deuda_ant es facturación del sistema). Corregir datos solo con OK. Ver `docs/bitacora/2026-12-12-1235-claude-balance-revision.md` y `2026-12-12-1250-claude-balance-verificacion.md`.
