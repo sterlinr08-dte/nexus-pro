@@ -9,7 +9,7 @@
 -- Totales por grupo: {'G1': 110270, 'G1b': 9920, 'G2': 17000, 'G3': 60200, 'G4': 1000, 'G5': 10500}
 do $$
 declare
-  v_modo text := 'HOY';  -- autorizado: fecha de hoy
+  v_modo text := 'MES_ORIGINAL';  -- autorizado por el dueño por escrito el 13-dic-2026: fecha original de cada movimiento
   v_grupos text[] := array['G1','G1b','G3','G5'];  -- autorizado por el dueño 13-dic-2026 (sin G2 ni G4)
   v_n int; v_s numeric; v_1201 numeric; v_dr numeric; v_cr numeric;
   v_snap jsonb;
