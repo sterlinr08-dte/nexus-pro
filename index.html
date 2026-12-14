@@ -16464,9 +16464,10 @@ function nxPedirPrecio(titulo,detalle,valor){
       document.head.appendChild(st);}
     document.body.appendChild(ov);
     const inp=ov.querySelector('#nxPPin');
-    const fin=v=>{document.removeEventListener('keydown',tecla,true);ov.remove();resolve(v);};
-    const tecla=e=>{if(e.key==='Escape'){e.preventDefault();fin(null);}else if(e.key==='Enter'&&document.activeElement===inp){e.preventDefault();fin(inp.value);}};
-    document.addEventListener('keydown',tecla,true);
+    const fin=v=>{window.removeEventListener('keydown',tecla,true);ov.remove();resolve(v);};
+    // Esc/Enter no siguen hasta la ficha de la cliente (antes Esc cerraba también la ficha).
+    const tecla=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();fin(null);}else if(e.key==='Enter'&&document.activeElement===inp){e.preventDefault();e.stopImmediatePropagation();fin(inp.value);}};
+    window.addEventListener('keydown',tecla,true);
     ov.querySelector('#nxPPok').onclick=()=>fin(inp.value);
     ov.querySelector('#nxPPno').onclick=()=>fin(null);
     ov.onclick=e=>{if(e.target===ov)fin(null);};
@@ -16487,6 +16488,8 @@ async function nxEditarPrecioFactura(fid,btn){
   const cliNom=f.cliente_nom||(ST.clientes.find(c=>String(c.id)===String(f.cliente_id))||{}).nom||'la cliente';
   const resp=await nxPedirPrecio('Corregir el precio',`Factura de ${cliNom} · ${MESES[(f.mes||1)-1]||''} ${f.anio||''}.\nPrecio actual del mes: ${fmt(primaAct)}${depsN>0?' (incluye '+fmt(depsN)+' de dependientes)':''}.\nSolo cambia este mes; los otros meses no se tocan.`, Math.round(primaAct));
   if(resp===null)return;
+  // 14-dic-2026: campo vacío = no se cambia nada (antes contaba como RD$ 0 y la RPC acepta 0).
+  if(!/\d/.test(String(resp))){toast('err','Precio vacío','Escriba el precio correcto del mes');return;}
   const nuevo=Math.round((window.nxMoney&&window.nxMoney.parse)?window.nxMoney.parse(resp):(parseFloat(String(resp).replace(/[^0-9.]/g,''))||0));
   if(!(nuevo>=0)){toast('err','Precio inválido','Escribe un monto válido');return;}
   if(nuevo===Math.round(primaAct)){toast('info','Sin cambios','El precio ya es ese');return;}
