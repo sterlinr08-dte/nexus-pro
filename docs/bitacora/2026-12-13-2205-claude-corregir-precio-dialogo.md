@@ -1,4 +1,4 @@
-# 14-dic-2026 · Claude · «Corregir el precio» no abría nada (Facturas y ficha de la cliente)
+# 13-dic-2026 22:05 (RD) · Claude · «Corregir el precio» no abría nada (Facturas y ficha de la cliente)
 
 ## Pedido
 - **Qué fallaba:** en Facturas, «Corregir el precio», y en la ficha de la cliente, «Precio», no abrían nada.
