@@ -5988,7 +5988,11 @@ html.nx-ig.nx-pane #nxIG .nxIG-chip.bl{background:var(--ig-blue-l);color:var(--p
    3) en PC, con el panel de Inicio visible, no se repite «INICIO» arriba. Va en el <head>: pinta desde el primer cuadro. */
 html.nx-ig #nxIG .nxIG-kpis .nxIG-chip{background:none!important;padding:0!important;font-weight:500!important;color:var(--ig-steel)!important}
 html.nx-ig.nx-pane #nxIG .nxIG-kpis .nxIG-chip{color:var(--pn-ink2)!important}
-html.nx-ig #nxIG :is(#nxIGk2,#nxIGk3,#nxIGk4) .nxIG-viz{display:none!important}
+html.nx-ig #nxIG :is(#nxIGk3,#nxIGk4) .nxIG-viz{display:none!important}
+/* «Por cobrar» conserva su barra de efectividad (dato real): así no queda hueco al lado de «Cobrado hoy» (dueño, 15-dic). */
+/* Lupa de la barra: cuando se encoge a solo icono (≈800 px) el «Ctrl K» se salía y quedaba una «K» suelta. */
+html.nx-ig body .tnav .tn-r>.tn-b.tn-b-primary{overflow:hidden!important}
+@media (max-width:999px){html.nx-ig body .tnav .tn-b.tn-b-primary kbd{display:none!important}}
 @media (min-width:769px){html.nx-ig body:has(#v-dashboard.on):has(.m2-pg[aria-current="page"]) .tnav #pttl{visibility:hidden!important}}
 html.nx-ig.nx-pane:not(.tema-claro) #nxIG .nxCV-live{background:rgb(34 197 94/.16);color:#86EFAC}
 html.nx-ig.nx-pane:not(.tema-claro) #nxIG .nxCV-live.off{background:rgb(255 255 255/.08);color:var(--pn-ink2)}
