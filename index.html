@@ -3109,6 +3109,8 @@ html.nx-ig #nxIG .nxIG-kpis{display:grid;grid-template-columns:repeat(2,minmax(0
 html.nx-ig #nxIG .nxIG-kt{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;font-size:13px;line-height:20px;height:44px;color:var(--ig-steel);font-weight:600}
 html.nx-ig #nxIG .nxIG-kt>span:first-child{max-width:100%}
 @container (min-width:820px){html.nx-ig #nxIG .nxIG-kt{flex-direction:row;justify-content:space-between;align-items:center;height:22px;gap:6px}}
+/* 13-dic-2026 (auditoría visual, «Lo roto»): en fila, si la etiqueta y la pastilla no caben juntas, la pastilla baja a otra línea en vez de cortar la etiqueta con «…» */
+@container (min-width:820px){html.nx-ig #nxIG .nxIG-kt{flex-wrap:wrap;height:auto;min-height:22px;row-gap:4px}html.nx-ig #nxIG .nxIG-kt>span:first-child{overflow:visible;text-overflow:clip}}
 html.nx-ig #nxIG .nxIG-kt>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 html.nx-ig #nxIG .nxIG-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:18px;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap;flex:none}
 html.nx-ig #nxIG .nxIG-chip:empty{visibility:hidden}
@@ -3479,6 +3481,12 @@ html:is(.tema-glass-oscuro,.tema-claro) body .tnav .pttl{color:#F8FAFC!important
   html:is(.tema-glass-oscuro,.tema-claro) body .tnav .notif-badge{box-shadow:0 0 0 2px #1A1D24}
   html:is(.tema-glass-oscuro,.tema-claro) body .content{padding-top:8px!important}
 }
+/* 13-dic-2026 (auditoría visual, «Lo roto»): de 769 a 1199 px el título se quedaba en 0 px (la búsqueda y los botones se
+   llevaban todo el ancho). Aquí cede primero la píldora de búsqueda (hasta quedar en solo la lupa); el título solo se acorta (con «…») si ni así cabe: 430 px = los 7 botones + la lupa. */
+@media (min-width:769px) and (max-width:1199px){
+  html:is(.tema-glass-oscuro,.tema-claro) body .tnav #pttl{flex:0 0 auto!important;min-width:0!important;max-width:max(0px,calc(100% - 430px))!important}
+  html:is(.tema-glass-oscuro,.tema-claro) body .tnav .tn-r{flex:1 1 0!important;min-width:0!important;justify-content:flex-end!important}
+}
 /* Barra superior en computadora (12-dic-2026): el título de la pantalla ya no se corta; la píldora de búsqueda es la que cede el espacio. */
 @media (min-width:1200px){
   html:is(.tema-glass-oscuro,.tema-claro) body .tnav #pttl{flex:0 0 auto!important}
@@ -3491,6 +3499,9 @@ html:is(.tema-glass-oscuro,.tema-claro) body .tnav .pttl{color:#F8FAFC!important
 }
 /* Buzón de WhatsApp en pantallas anchas (12-dic-2026): la lista de conversaciones gana ancho para que los nombres no se corten. */
 @media (min-width:1366px){html body #v-waInbox .nxWaShell{grid-template-columns:minmax(360px,400px) minmax(0,1fr)!important}}
+/* 13-dic-2026 (auditoría visual, «Lo roto»): en computadora la fila de acciones del Buzón (Cobranza … Automatizaciones) pasa a
+   una segunda línea cuando no cabe, en vez de cortar el último botón (con «Revisar bauches» visible ya no cabía a 1366–1440 px). */
+@media (min-width:769px){html body #v-waInbox .nxWaProActs{flex-wrap:wrap!important;overflow-x:visible!important;row-gap:8px!important}}
 /* MÓVIL: cabecera mínima de cristal (menú + título + campana + actualizar), fija arriba; sin barra inferior */
 @media (max-width:768px){
   /* 59.21: el mismo grafito sólido que pinta después parches-sidebar-curva.css (barra de vidrio del 02-oct, «sin neblina
@@ -7994,6 +8005,13 @@ html.tema-glass-oscuro.tema-linear::after,html.tema-glass-oscuro.tema-linear.tgo
   radial-gradient(70% 42% at 50% -6%,rgba(94,106,210,.20) 0%,rgba(94,106,210,0) 70%),#010102!important}
 html.tema-glass-oscuro.tema-linear::before{background:#010102!important}
 </style>
+<!-- 13-dic-2026 (auditoría visual, «Lo roto»): arreglos de presentación de Seguros en computadora. Solo CSS;
+     no cambia datos ni cálculos. Cada regla dice qué arregla. -->
+<style id="nxLoRoto">
+/* Mayor general · Resumen: el monto de Activos/Pasivos/Ingresos en una sola línea (con 3 tarjetas de 128 px se partía en dos);
+   las tarjetas ahora piden 170 px y, si no caben 3, la tercera baja. */
+#resumC .sf-kpi .v{white-space:nowrap}
+</style>
 <script id="nxTemasPaletaOn">(function(){
 var d=document.documentElement;
 /* Paletas: color del tema base → color del tema nuevo. Los navegadores devuelven los colores como rgb(r, g, b); en las
@@ -8985,7 +9003,7 @@ else if(t==='glass-oscuro'||document.documentElement.classList.contains('tema-cl
               <div><div class="ct">Clientes nuevos del mes</div><div class="ct-s">por fecha de ingreso</div></div>
               <div style="display:flex;gap:6px">
                 <select id="repNuevosMes" style="height:34px;padding:0 8px;border:1px solid var(--sf-line);border-radius:8px;background:var(--bg2);color:var(--tx1);font-size:10px"></select>
-                <select id="repNuevosAnio" style="height:34px;padding:0 8px;border:1px solid var(--sf-line);border-radius:8px;background:var(--bg2);color:var(--tx1);font-size:10px;width:68px"></select>
+                <select id="repNuevosAnio" style="height:34px;padding:0 8px;border:1px solid var(--sf-line);border-radius:8px;background:var(--bg2);color:var(--tx1);font-size:10px;min-width:96px"></select><!-- 13-dic-2026: antes width:68px y el tema (letra 16 px) cortaba el año -->
                 <button class="btn bsm bc1" onclick="rRepNuevos()"><i class="ti ti-search"></i> Ver</button>
                 <button class="btn bsm bc4" onclick="exportarNuevosCSV()"><i class="ti ti-file-spreadsheet"></i> Excel</button>
               </div>
@@ -9892,9 +9910,9 @@ function logError(tipo, titulo, detalle, modulo){
 // Es solo el RESPALDO/etiqueta amigable: la IP real y el user-agent crudo quedan garantizados del
 // lado del SERVIDOR (trigger set_auditoria_metadata en la tabla auditoria, lee la petición real vía
 // PostgREST) — así ningún registro se queda sin IP/dispositivo aunque este cálculo falle.
-function dispositivoActual(){
+function dispositivoActual(uaDado){
   try{
-    const ua=navigator.userAgent||'';
+    const ua=uaDado||navigator.userAgent||''; // 13-dic-2026: también sirve para resumir el user-agent crudo que guarda el servidor
     const movil=/Mobi|Android|iPhone|iPad|iPod/i.test(ua);
     let so='Otro';
     if(/Windows/i.test(ua))so='Windows';
@@ -10072,7 +10090,9 @@ function detectarModulo(accion){
 async function cargarAuditoriaSupabase(){
   if(!API.url)return;
   try{
-    const registros=await API.get('auditoria','select=*&order=ts.desc&limit=300');
+    // 13-dic-2026 (propuesta, decide el dueño): por created_at, que todos los registros tienen. Con order=ts.desc los ~700
+    // registros del servidor sin «ts» van primero (en orden descendente los vacíos van arriba) y la lista no mostraba lo más reciente.
+    const registros=await API.get('auditoria','select=*&order=created_at.desc&limit=300');
     if(registros&&registros.length){
       AUDIT.length=0;
       registros.forEach(r=>AUDIT.push(r));
@@ -11810,6 +11830,11 @@ function switchCfgTab(n){
       }
     }
   }
+  // 13-dic-2026 (auditoría visual, «Lo roto»): al usar las pestañas de arriba, el menú izquierdo marca la misma sección
+  // (antes se quedaba en la página anterior, p. ej. Inicio o Contabilidad). Solo cambia la marca .on del botón del menú.
+  try{const niCfg=document.querySelector('#sbConfig .ni[onclick^="navConfig('+n+',"]');
+    if(niCfg&&!niCfg.classList.contains('on')){document.querySelectorAll('#sbEl .ni.on').forEach(x=>x.classList.remove('on'));niCfg.classList.add('on');
+      if(typeof window.nxSidebarSpringSync==='function')window.nxSidebarSpringSync();}}catch(e){}
   // Limpiar el campo de nueva ARS al cambiar de pestaña
   const newArsEl=document.getElementById('newArs');if(newArsEl)newArsEl.value='';
   // Si es tab Bancos, cargar la lista
@@ -11873,7 +11898,7 @@ function renderEmpresasCfg(){
     grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:30px;color:#475569;font-size:12px"><i class="ti ti-briefcase" aria-hidden="true"></i> No hay empresas registradas todavía.<br><button class="btn bxl bsm" style="margin-top:10px" onclick="openM(\'mEmp\')"><i class="ti ti-plus"></i> Crear primera empresa</button></div>';
     return;
   }
-  grid.innerHTML=ST.empresas.map((e)=>{const clis=ST.clientes.filter(c=>c.empresa_id===e.id&&c.activo);const prima=clis.reduce((s,c)=>s+getTot(c),0);return`<div class="nc" style="border-color:${hex}22;padding:12px"><div style="width:30px;height:30px;border-radius:var(--r6);background:${hex}15;display:flex;align-items:center;justify-content:center;margin-bottom:8px"><i class="ti ti-building" style="font-size:15px;color:${hex}"></i></div><div style="font-weight:700;font-size:12px;margin-bottom:2px">${e.nom}</div><div style="font-size:8px;color:var(--tx3);font-family:var(--mono);margin-bottom:7px">${e.rnc?`RNC: ${e.rnc} · `:''} ${e.sector||''}</div><div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:9px;color:var(--tx3)">${clis.length} asegurados</span><span style="font-size:9px;font-weight:700;color:${hex};font-family:var(--mono)">${fmt(prima)}</span></div><div style="display:flex;gap:4px"><button aria-label="Editar esta empresa" class="btn bsm bghost" onclick="editarEmp('${e.id}')"><i class="ti ti-edit"></i></button><button aria-label="Eliminar esta empresa" title="Eliminar" class="btn bsm nxBtnBorrar" onclick="eliminarEmp('${e.id}',this)"><i class="ti ti-trash"></i></button></div></div>`;}).join('');
+  grid.innerHTML=ST.empresas.map((e)=>{const clis=ST.clientes.filter(c=>c.empresa_id===e.id&&c.activo);const prima=clis.reduce((s,c)=>s+getTot(c),0);return`<div class="nc" style="border-color:${hex}22;padding:12px"><div style="width:30px;height:30px;border-radius:var(--r6);background:${hex}15;display:flex;align-items:center;justify-content:center;margin-bottom:8px"><i class="ti ti-building" style="font-size:15px;color:${hex}"></i></div><div style="font-weight:700;font-size:12px;margin-bottom:2px">${e.nom}</div><div style="font-size:8px;color:var(--tx3);font-family:var(--mono);margin-bottom:7px">${e.rnc?`RNC: ${e.rnc} · `:''} ${e.sector||''}</div><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;margin-bottom:8px"><span style="font-size:9px;color:var(--tx3)">${clis.length} asegurados</span><span style="font-size:9px;font-weight:700;color:${hex};font-family:var(--mono);white-space:nowrap">${fmt(prima)}</span></div><div style="display:flex;gap:4px"><button aria-label="Editar esta empresa" class="btn bsm bghost" onclick="editarEmp('${e.id}')"><i class="ti ti-edit"></i></button><button aria-label="Eliminar esta empresa" title="Eliminar" class="btn bsm nxBtnBorrar" onclick="eliminarEmp('${e.id}',this)"><i class="ti ti-trash"></i></button></div></div>`;}).join('');
 }
 
 // ── Agentes dentro de Configuración (render directo) ───────────────
@@ -12217,10 +12242,13 @@ function guardarChangelogAuto(descripcion){
 }
 
 function rChangelogAuto(){
+  // 13-dic-2026 (auditoría visual, «Lo roto»): la descripción traía «\n» escritos como texto; ahora son saltos de línea.
+  // La fecha no se parte (y va sin segundos). Todo el texto se escapa antes de pintarlo.
+  const escCl=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let log=[];
   try{log=JSON.parse(localStorage.getItem('nx_changelog_auto')||'[]');}catch{}
   if(!log.length)return '';
-  return '<div class="nc"><div class="ch"><div class="ct">Actualizaciones aplicadas</div></div><div class="tw"><table><thead><tr><th>FECHA</th><th>USUARIO</th><th>VERSION</th><th>DESCRIPCION</th><th>RESULTADO</th></tr></thead><tbody>'+log.map(l=>'<tr><td style="font-size:10px">'+((l.ts||'').replace('T',' ').slice(0,19))+'</td><td style="font-size:10px;font-weight:600">'+l.usuario+'</td><td style="font-size:10px"><span class="badge bC1">'+l.version+'</span></td><td style="font-size:10px">'+l.descripcion+'</td><td style="font-size:10px;color:#059669">'+l.resultado+'</td></tr>').join('')+'</tbody></table></div></div>';
+  return '<div class="nc"><div class="ch"><div class="ct">Actualizaciones aplicadas</div></div><div class="tw"><table><thead><tr><th>FECHA</th><th>USUARIO</th><th>VERSION</th><th>DESCRIPCION</th><th>RESULTADO</th></tr></thead><tbody>'+log.map(l=>'<tr><td style="font-size:10px;white-space:nowrap">'+escCl((l.ts||'').replace('T',' ').slice(0,16))+'</td><td style="font-size:10px;font-weight:600">'+escCl(l.usuario)+'</td><td style="font-size:10px"><span class="badge bC1">'+escCl(l.version)+'</span></td><td style="font-size:10px">'+escCl(l.descripcion).replace(/\\n|\r?\n/g,'<br>')+'</td><td style="font-size:10px;color:#059669">'+l.resultado+'</td></tr>').join('')+'</tbody></table></div></div>';
 }
 
 function compararVersiones(a,b){
@@ -18203,7 +18231,7 @@ function rEmpGrd(){
     document.getElementById('empKpiPrima').textContent=fmt(clisAct.reduce((s,c)=>s+getTot(c),0));
   }
   if(!ST.empresas.length){grid.innerHTML='<div class="empty">Sin empresas</div>';return;}
-  grid.innerHTML=ST.empresas.map((e)=>{const clis=ST.clientes.filter(c=>c.empresa_id===e.id&&c.activo);const prima=clis.reduce((s,c)=>s+getTot(c),0);return`<div class="nc" style="border-color:${hex}22;padding:12px"><div style="width:30px;height:30px;border-radius:var(--r6);background:${hex}15;display:flex;align-items:center;justify-content:center;margin-bottom:8px"><i class="ti ti-building" style="font-size:15px;color:${hex}"></i></div><div style="font-weight:700;font-size:12px;margin-bottom:2px">${e.nom}</div><div style="font-size:8px;color:var(--tx3);font-family:var(--mono);margin-bottom:7px">${e.rnc?`RNC: ${e.rnc} · `:''} ${e.sector||''} · ${e.contacto||''}</div><div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:9px;color:var(--tx3)">${clis.length} asegurados</span><span style="font-size:9px;font-weight:700;color:${hex};font-family:var(--mono)">${fmt(prima)}</span></div><div style="display:flex;gap:4px"><button aria-label="Editar esta empresa" class="btn bsm bghost" onclick="editarEmp('${e.id}')"><i class="ti ti-edit"></i></button><button aria-label="Eliminar esta empresa" title="Eliminar" class="btn bsm nxBtnBorrar" onclick="eliminarEmp('${e.id}',this)"><i class="ti ti-trash"></i></button></div></div>`;}).join('');
+  grid.innerHTML=ST.empresas.map((e)=>{const clis=ST.clientes.filter(c=>c.empresa_id===e.id&&c.activo);const prima=clis.reduce((s,c)=>s+getTot(c),0);return`<div class="nc" style="border-color:${hex}22;padding:12px"><div style="width:30px;height:30px;border-radius:var(--r6);background:${hex}15;display:flex;align-items:center;justify-content:center;margin-bottom:8px"><i class="ti ti-building" style="font-size:15px;color:${hex}"></i></div><div style="font-weight:700;font-size:12px;margin-bottom:2px">${e.nom}</div><div style="font-size:8px;color:var(--tx3);font-family:var(--mono);margin-bottom:7px">${e.rnc?`RNC: ${e.rnc} · `:''} ${e.sector||''} · ${e.contacto||''}</div><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;margin-bottom:8px"><span style="font-size:9px;color:var(--tx3)">${clis.length} asegurados</span><span style="font-size:9px;font-weight:700;color:${hex};font-family:var(--mono);white-space:nowrap">${fmt(prima)}</span></div><div style="display:flex;gap:4px"><button aria-label="Editar esta empresa" class="btn bsm bghost" onclick="editarEmp('${e.id}')"><i class="ti ti-edit"></i></button><button aria-label="Eliminar esta empresa" title="Eliminar" class="btn bsm nxBtnBorrar" onclick="eliminarEmp('${e.id}',this)"><i class="ti ti-trash"></i></button></div></div>`;}).join('');
 }
 function editarEmp(id){const e=ST.empresas.find(x=>x.id===id);if(!e)return;editEmpId=id;document.getElementById('mEmpT').textContent='EDITAR EMPRESA';document.getElementById('eNom').value=e.nom;document.getElementById('eRNC').value=e.rnc||'';document.getElementById('eSec').value=e.sector||'';document.getElementById('eTel2').value=e.tel||'';document.getElementById('eEmail').value=e.email||'';document.getElementById('eCon').value=e.contacto||'';openM('mEmp');}
 async function guardarEmp(){
@@ -18856,7 +18884,7 @@ function rMayor(){
   document.getElementById('mayorC').innerHTML=tipos.map(t=>{const ctas=CUENTAS.filter(c=>c.tipo===t);const tot=ctas.reduce((s,c)=>s+c.saldo,0);return`<div style="margin-bottom:10px"><div style="font-size:8px;font-weight:700;color:${colors[t]};font-family:var(--mono);letter-spacing:.8px;margin-bottom:5px">${t.toUpperCase()}</div>${ctas.map(c=>`<div class="conr"><span style="font-family:var(--mono);font-size:8px;color:var(--tx3)">${c.cod}</span><span style="font-size:9px">${c.nom}</span><span class="${t==='Ingreso'||t==='Activo'||t==='Patrimonio'?'cdr':'ccr'}" style="font-family:var(--mono);font-size:9px">${fmt(c.saldo)}</span></div>`).join('')}<div style="display:flex;justify-content:flex-end;font-family:var(--mono);font-size:9px;font-weight:700;color:${colors[t]};padding:3px 0">SUBTOTAL: ${fmt(tot)}</div></div>`;}).join('');
   const ing=CUENTAS.filter(c=>c.tipo==='Ingreso').reduce((s,c)=>s+c.saldo,0);
   const gast=CUENTAS.filter(c=>c.tipo==='Gasto').reduce((s,c)=>s+c.saldo,0);const util=ing-gast;
-  document.getElementById('resumC').innerHTML=`<div class="sf-kpis" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-bottom:10px"><div class="sf-kpi blue"><div class="ic"><i class="ti ti-building-bank"></i></div><div><div class="lb">Activos</div><div class="v">${fmt(CUENTAS.filter(c=>c.tipo==='Activo').reduce((s,c)=>s+c.saldo,0))}</div></div></div><div class="sf-kpi warn"><div class="ic"><i class="ti ti-file-invoice"></i></div><div><div class="lb">Pasivos</div><div class="v">${fmt(CUENTAS.filter(c=>c.tipo==='Pasivo').reduce((s,c)=>s+c.saldo,0))}</div></div></div><div class="sf-kpi ok"><div class="ic"><i class="ti ti-trending-up"></i></div><div><div class="lb">Ingresos</div><div class="v">${fmt(ing)}</div></div></div></div><div class="conr"><span>Ingresos</span><span class="cdr" style="font-family:var(--mono)">${fmt(ing)}</span></div><div class="conr"><span>Gastos</span><span class="ccr" style="font-family:var(--mono)">(${fmt(gast)})</span></div><div class="conr" style="border-top:1px solid rgba(0,229,199,.1);margin-top:5px;padding-top:5px"><span style="color:var(--c4)">UTILIDAD NETA</span><span class="ctot" style="font-family:var(--mono);font-size:13px">${fmt(util)}</span></div>`;
+  document.getElementById('resumC').innerHTML=`<div class="sf-kpis" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));margin-bottom:10px"><div class="sf-kpi blue"><div class="ic"><i class="ti ti-building-bank"></i></div><div><div class="lb">Activos</div><div class="v">${fmt(CUENTAS.filter(c=>c.tipo==='Activo').reduce((s,c)=>s+c.saldo,0))}</div></div></div><div class="sf-kpi warn"><div class="ic"><i class="ti ti-file-invoice"></i></div><div><div class="lb">Pasivos</div><div class="v">${fmt(CUENTAS.filter(c=>c.tipo==='Pasivo').reduce((s,c)=>s+c.saldo,0))}</div></div></div><div class="sf-kpi ok"><div class="ic"><i class="ti ti-trending-up"></i></div><div><div class="lb">Ingresos</div><div class="v">${fmt(ing)}</div></div></div></div><div class="conr"><span>Ingresos</span><span class="cdr" style="font-family:var(--mono)">${fmt(ing)}</span></div><div class="conr"><span>Gastos</span><span class="ccr" style="font-family:var(--mono)">(${fmt(gast)})</span></div><div class="conr" style="border-top:1px solid rgba(0,229,199,.1);margin-top:5px;padding-top:5px"><span style="color:var(--c4)">UTILIDAD NETA</span><span class="ctot" style="font-family:var(--mono);font-size:13px">${fmt(util)}</span></div>`;
 }
 function abrirAsiento(){
   editAsiId=null;_asiIdemKey=nxNuevaIdemKey();
@@ -19733,6 +19761,19 @@ function pintarLupaAudit(){
     onterm:function(v){const i=document.getElementById('auditFiltroUsr');if(i)i.value=v;_auditPag=1;rAuditRows();}
   });
 }
+// 13-dic-2026 (auditoría visual, «Lo roto»): los registros que escribe el servidor no traen «ts», solo «created_at»:
+// antes la columna salía vacía. Se muestra el que haya, igual que antes (hora UTC, sin segundos).
+function auditFecha(a){
+  // Propuesta 13-dic-2026: en hora de RD (UTC−4, sin horario de verano); antes se veía la hora UTC (4 horas adelantada).
+  const v=a&&(a.ts||a.created_at);if(!v)return '';
+  const d=new Date(v);if(isNaN(d))return String(v).replace('T',' ').slice(0,16);
+  return new Date(d.getTime()-4*3600e3).toISOString().replace('T',' ').slice(0,16);
+}
+// Dispositivo legible: si llega el user-agent crudo (largo), se resume a «Escritorio · Windows · Chrome».
+function auditDispositivo(a){
+  const v=(a&&a.device)||'';
+  return (v.length>40&&typeof dispositivoActual==='function')?(dispositivoActual(v)||v):v;
+}
 // Repinta SOLO los resultados (tabla+paginación), sin tocar la barra de filtros
 function rAuditRows(){
   const el=document.getElementById('auditRows');
@@ -19743,13 +19784,17 @@ function rAuditRows(){
   let lista=AUDIT.filter(a=>{
     if(fMod&&(a.modulo||detectarModulo(a.accion))!==fMod)return false;
     if(fUsr&&!(a.usuario||'').toLowerCase().includes(fUsr))return false;
-    if(fFecha&&!(a.ts||'').startsWith(fFecha))return false;
+    if(fFecha&&!auditFecha(a).startsWith(fFecha))return false; // el filtro usa el mismo día que se ve
     return true;
   });
   const totalPag=Math.ceil(lista.length/_auditPorPag)||1;
   if(_auditPag>totalPag)_auditPag=totalPag;
   const ini=(_auditPag-1)*_auditPorPag;
   const pagina=lista.slice(ini,ini+_auditPorPag);
+  // 13-dic-2026 (auditoría visual, «Lo roto»): la descripción va debajo de la acción (antes era una 9.ª columna que quedaba
+  // fuera de pantalla en laptop y, por ser tan angosta, hacía filas de ~150 px). Sucursal solo sale si alguna fila la trae
+  // (Seguros no maneja sucursales). El archivo exportado no cambia.
+  const conSuc=pagina.some(a=>a.sucursal);
   el.innerHTML=`
     <div style="font-size:10px;color:#475569;margin-bottom:8px">${lista.length} registro(s) — Página ${_auditPag} de ${totalPag}</div>
     <div class="tw"><table>
@@ -19759,21 +19804,19 @@ function rAuditRows(){
         <th style="width:8%">ROL</th>
         <th style="width:10%">MÓDULO</th>
         <th style="width:13%">DISPOSITIVO</th>
-        <th style="width:10%">SUCURSAL</th>
+        ${conSuc?'<th style="width:10%">SUCURSAL</th>':''}
         <th style="width:9%">IP</th>
-        <th style="width:13%">ACCIÓN</th>
-        <th>DESCRIPCIÓN</th>
+        <th>ACCIÓN Y DESCRIPCIÓN</th>
       </tr></thead>
-      <tbody>${pagina.map(a=>`<tr>
-        <td style="font-size:10px;color:#475569">${(a.ts||'').replace('T',' ').slice(0,19)}</td>
+      <tbody data-pag10=""><!-- data-pag10 vacío: el paginador global de 15 filas no la toca (tiene la suya abajo) y el de 10 del POS tampoco (ignora la marca vacía) -->${pagina.map(a=>`<tr>
+        <td style="font-size:10px;color:#475569;white-space:nowrap">${auditFecha(a)||'—'}</td>
         <td style="font-weight:600;font-size:10px">${escHtml(a.usuario||'—')}</td>
         <td><span class="badge ${a.rol==='admin'?'bC3':a.rol==='supervisor'?'bC2':'bC1'}">${(a.rol||'—').toUpperCase()}</span></td>
         <td><span class="badge bCg">${a.modulo||detectarModulo(a.accion)}</span></td>
-        <td style="font-size:9px;color:#475569" title="${escHtml(a.device||'')}">${escHtml(a.device||'—')}</td>
-        <td style="font-size:9px;color:#475569">${escHtml(a.sucursal||'—')}</td>
+        <td style="font-size:9px;color:#475569" title="${escHtml(a.device||'')}">${escHtml(auditDispositivo(a)||'—')}</td>
+        ${conSuc?`<td style="font-size:9px;color:#475569">${escHtml(a.sucursal||'—')}</td>`:''}
         <td style="font-size:9px;color:#475569;font-family:var(--mono)">${escHtml(a.ip||'—')}</td>
-        <td style="font-size:10px;font-weight:600;color:#1d4ed8">${escHtml(a.accion||'—')}</td>
-        <td style="font-size:10px;color:#475569">${escHtml(a.detalle||'—')}</td>
+        <td style="min-width:200px"><div style="font-size:10px;font-weight:600;color:#1d4ed8;overflow-wrap:anywhere">${escHtml(a.accion||'—').replace(/_/g,'_<wbr>')}</div><div style="font-size:10px;color:#475569;margin-top:2px">${escHtml(a.detalle||'—')}</div></td>
       </tr>`).join('')}</tbody>
     </table></div>
     ${totalPag>1?`<div style="display:flex;align-items:center;justify-content:center;gap:4px;padding:14px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch">${nxPagHTML(_auditPag,totalPag,'auditIrPag')}</div>`:''}`;
