@@ -10015,6 +10015,25 @@ function tienePermiso(perm){
 }
 
 // ── AUTO-REFRESCO INTELIGENTE (Punto 14) ──────────────────────────
+// Parpadeo cada 30 s (dueño, 15-dic-2026, opción A): el refresco vuelve a armar filas y tarjetas, y sus animaciones de
+// entrada (nxFadeUp y demás, que arrancan en opacidad 0) las hacían desaparecer y volver. Aquí, solo al REFRESCAR, esas
+// entradas recién empezadas se terminan antes de pintar (también lo que se dibuje hasta 1,5 s después). Las animaciones
+// al cambiar de pantalla o de página no pasan por aquí. Las que no terminan (punto «en vivo», cargando…) no se tocan.
+// Apagar: localStorage.nx_refresco_anima='1'.
+function nxRefrescoSinEntrada(v){
+  try{if(!v||!v.getAnimations||localStorage.getItem('nx_refresco_anima')==='1')return;}catch(e){return;}
+  const fin=()=>{try{v.getAnimations({subtree:true}).forEach(a=>{try{
+    const t=a.effect&&a.effect.getComputedTiming?a.effect.getComputedTiming():null;
+    if(!t||!isFinite(t.endTime)||a.playState==='finished')return;
+    if((a.currentTime||0)<80)a.finish();
+  }catch(e){}});}catch(e){}};
+  fin();
+  try{
+    if(v.__nxSinEntMO)v.__nxSinEntMO.disconnect();clearTimeout(v.__nxSinEntT);
+    const mo=new MutationObserver(fin);mo.observe(v,{childList:true,subtree:true});v.__nxSinEntMO=mo;
+    v.__nxSinEntT=setTimeout(()=>{mo.disconnect();v.__nxSinEntMO=null;},1500);
+  }catch(e){}
+}
 function refrescarVistaActual(){
   // Detecta qué vista está abierta y la actualiza al instante
   const vistaActiva=document.querySelector('.view.on');
@@ -10037,6 +10056,7 @@ function refrescarVistaActual(){
   try{
     if(refrescos[id])refrescos[id]();
   }catch(e){console.log('Refresco:',e.message);}
+  nxRefrescoSinEntrada(vistaActiva);
   // Refrescar notificaciones siempre
   try{rNotifs();}catch(e){}
 }
