@@ -184,3 +184,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## unslop (CC BY 4.0)
+- Origen: github.com/heydamir/unslop @ 896748a (11-dic-2026). Autor: Damir Sokolovsky (@heydamir).
+- Carpeta: `.claude/skills/unslop` (SKILL.md, references y scripts). Se quitó `agents/openai.yaml`, que es para Codex.
+- Licencia: Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/). Se conserva el crédito al autor en SKILL.md. Cambio hecho: una nota de instalación con las reglas del dueño.
+- Revisión (15-dic-2026): los scripts (`snapshot.mjs`, `story.mjs`) solo abren la pantalla indicada con Playwright y arman video con ffmpeg. No envían datos fuera, y lo único que borran es su propia carpeta de cuadros.
