@@ -16467,6 +16467,41 @@ function factIrPag(p){_factPagina=p;rFact();nxPagScrollTop();}
 // sus facturas hermanas y deja la auditoría, todo server-side. El PATCH directo de
 // facturas.prima_base/prima_deps/total ya no es posible (columnas bloqueadas por ACL) —
 // esta RPC es el único camino, con mi_rol()='admin' verificado del lado del servidor.
+// 14-dic-2026: ventana propia para pedir el precio (antes prompt() del navegador). En algunos navegadores —el de las
+// pruebas automáticas, o Chrome cuando se marcó «no dejar que esta página abra más diálogos»— prompt() no se muestra,
+// devuelve null sin error y parecía que el botón no hacía nada. Devuelve el texto escrito o null si se cancela.
+function nxPedirPrecio(titulo,detalle,valor){
+  return new Promise(resolve=>{
+    const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let ov=document.getElementById('nxPedirPrecio');if(ov)ov.remove();
+    ov=document.createElement('div');ov.className='overlay open';ov.id='nxPedirPrecio';
+    ov.style.setProperty('z-index','10750','important'); // encima de la ficha de la cliente (#csPanel: 600 en PC, 10702 en el celular)
+    ov.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="nxPPt" style="max-width:420px;padding:22px">
+      <div id="nxPPt" style="font-size:16px;font-weight:800;color:#0f172a;margin-bottom:8px;line-height:1.3">${esc(titulo)}</div>
+      <div style="font-size:13px;color:#475569;line-height:1.5;white-space:pre-line;margin-bottom:14px">${esc(detalle)}</div>
+      <label for="nxPPin" style="display:block;font-size:13px;font-weight:700;color:#334155;margin-bottom:6px">Precio correcto de este mes (RD$)</label>
+      <input id="nxPPin" type="text" inputmode="decimal" autocomplete="off" value="${esc(valor)}" style="width:100%;height:48px;font-size:16px;padding:0 12px;border:1.5px solid #cbd5e1;border-radius:10px;box-sizing:border-box">
+      <div style="display:flex;gap:8px;margin-top:16px">
+        <button type="button" id="nxPPno" class="btn bxl" style="flex:1;min-height:54px;background:#fff;border:1.5px solid #e2e8f0;color:#334155;justify-content:center">Cancelar</button>
+        <button type="button" id="nxPPok" class="btn bxl bc1" style="flex:1;min-height:54px;justify-content:center">Corregir precio</button>
+      </div></div>`;
+    // «Cancelar» blanco y distinto de «Corregir precio» en todos los temas (los temas pintan todos los .btn iguales;
+    // mismo método de ids repetidos que usa nxConfirm para ganar la prioridad).
+    if(!document.getElementById('nxPedirPrecioCSS')){const st=document.createElement('style');st.id='nxPedirPrecioCSS';
+      st.textContent='#nxPedirPrecio#nxPedirPrecio#nxPedirPrecio#nxPedirPrecio .modal button#nxPPno#nxPPno#nxPPno{background:#fff!important;background-image:none!important;border:1.5px solid #cbd5e1!important;color:#334155!important;box-shadow:none!important}';
+      document.head.appendChild(st);}
+    document.body.appendChild(ov);
+    const inp=ov.querySelector('#nxPPin');
+    const fin=v=>{window.removeEventListener('keydown',tecla,true);ov.remove();resolve(v);};
+    // Esc/Enter no siguen hasta la ficha de la cliente (antes Esc cerraba también la ficha).
+    const tecla=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();fin(null);}else if(e.key==='Enter'&&document.activeElement===inp){e.preventDefault();e.stopImmediatePropagation();fin(inp.value);}};
+    window.addEventListener('keydown',tecla,true);
+    ov.querySelector('#nxPPok').onclick=()=>fin(inp.value);
+    ov.querySelector('#nxPPno').onclick=()=>fin(null);
+    ov.onclick=e=>{if(e.target===ov)fin(null);};
+    setTimeout(()=>{try{inp.focus();inp.select();}catch(e){}},30);
+  });
+}
 async function nxEditarPrecioFactura(fid,btn){
   if(!tienePermiso('modificar_precio')){
     toast('err','Acceso denegado','Solo el Administrador puede modificar el precio');
@@ -16478,8 +16513,11 @@ async function nxEditarPrecioFactura(fid,btn){
   if(f.estado==='Pagado'){toast('err','Factura pagada','No se cambia el precio de una factura ya pagada. Si hay un error, anúlala.');return;}
   const primaAct=Number(f.prima_base||0)+Number(f.prima_deps||0);
   const depsN=Number(f.prima_deps||0);
-  const resp=prompt(`Corregir el precio de la factura de ${f.cliente_nom}\n(${MESES[(f.mes||1)-1]||''} ${f.anio||''}).\n\nPrecio actual del mes: ${fmt(primaAct)}${depsN>0?'\n(incluye '+fmt(depsN)+' de dependientes)':''}\n\nEscribe el precio CORRECTO de ESTE mes (no afecta otros meses):`, Math.round(primaAct));
+  const cliNom=f.cliente_nom||(ST.clientes.find(c=>String(c.id)===String(f.cliente_id))||{}).nom||'la cliente';
+  const resp=await nxPedirPrecio('Corregir el precio',`Factura de ${cliNom} · ${MESES[(f.mes||1)-1]||''} ${f.anio||''}.\nPrecio actual del mes: ${fmt(primaAct)}${depsN>0?' (incluye '+fmt(depsN)+' de dependientes)':''}.\nSolo cambia este mes; los otros meses no se tocan.`, Math.round(primaAct));
   if(resp===null)return;
+  // 14-dic-2026: campo vacío = no se cambia nada (antes contaba como RD$ 0 y la RPC acepta 0).
+  if(!/\d/.test(String(resp))){toast('err','Precio vacío','Escriba el precio correcto del mes');return;}
   const nuevo=Math.round((window.nxMoney&&window.nxMoney.parse)?window.nxMoney.parse(resp):(parseFloat(String(resp).replace(/[^0-9.]/g,''))||0));
   if(!(nuevo>=0)){toast('err','Precio inválido','Escribe un monto válido');return;}
   if(nuevo===Math.round(primaAct)){toast('info','Sin cambios','El precio ya es ese');return;}
@@ -16503,7 +16541,12 @@ async function nxEditarPrecioFactura(fid,btn){
     // sigue siendo el mismo PATCH directo de siempre sobre clientes.precio_titular)
     if(cli){
       const baseN=r.prima_base;
-      const permanente=confirm(`El precio de esta factura quedó en ${fmt(nuevo)}.\n\n¿También será el precio de ${cli.nom} de ahora en adelante? El sistema usaría ${fmt(baseN)} en las PRÓXIMAS facturas (titular).\n\nAceptar = Sí, permanente de ahora en adelante.\nCancelar = No, fue solo para corregir ESTE mes — el precio de los próximos meses sigue igual.`);
+      // 14-dic-2026: ventana propia (antes confirm() del navegador, que en algunos navegadores no se muestra y daba «No»).
+      const pConf=(typeof window.nxConfirm==='function')?window.nxConfirm('¿Usar este precio desde ahora?',`El precio de esta factura quedó en ${fmt(nuevo)}.\n\n¿También será el precio de ${cli.nom} en las próximas facturas? El sistema usaría ${fmt(baseN)} (titular).\n\n«No» deja los próximos meses como están.`,{ok:'Sí, desde ahora',cancel:'No, solo este mes',tipo:'info'}):null;
+      // La pregunta también debe verse encima de la ficha de la cliente (#csPanel: 600 en PC, 10702 en el celular); solo para esta acción.
+      if(pConf){const cm=document.getElementById('nxConfirmModal');if(cm)cm.style.setProperty('z-index','10750','important');}
+      const permanente=pConf?await pConf.finally(()=>{const cm=document.getElementById('nxConfirmModal');if(cm)cm.style.removeProperty('z-index');})
+        :confirm(`El precio de esta factura quedó en ${fmt(nuevo)}.\n\n¿También será el precio de ${cli.nom} de ahora en adelante?`);
       if(permanente){
         await API.patch('clientes',`id=eq.${cli.id}`,{precio_titular:baseN});
         cli.precio_titular=baseN;
