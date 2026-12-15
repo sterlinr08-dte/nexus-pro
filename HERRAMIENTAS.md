@@ -167,6 +167,7 @@ Las cinco primeras vienen de `obra/superpowers` (MIT) y `find-skills` de `vercel
 | «Qué está funcionando en mi Instagram» | `analizar-instagram` (solo en bayolcell-taller) + Supermetrics; desde nexus-pro, Supermetrics directo |
 | «Qué hace la competencia» | Biblioteca de anuncios de Meta + Firecrawl + Supermetrics (perfiles públicos) |
 | «Mejora esta pantalla» | `apple-design` / `impeccable` / `ui-ux-pro-max` |
+| «Se nota hecho con IA» / «quítale lo genérico» | `unslop` (heydamir, CC BY 4.0, 15-dic-2026): revisión de huellas de IA + dirección de diseño que el dueño aprueba antes de tocar |
 | «Quiero un efecto, una animación o algo más bonito» | Primero las **Referencias de diseño** (Kitchen, Originkit, GetLayers) + `apple-design` |
 | «Revisa la seguridad» | `security-audit` |
 | «Algo falla» | `gstack-investigate` + Sentry + Supabase logs |
