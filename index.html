@@ -5983,6 +5983,13 @@ html.nx-ig.nx-pane #nxIG .nxIG-dot{border-color:var(--pn-acc)!important}
 html.nx-ig.nx-pane:not(.tema-claro) #nxIG .nxIG-chip.up{background:rgb(34 197 94/.18);color:#86EFAC}
 html.nx-ig.nx-pane:not(.tema-claro) #nxIG .nxIG-chip.dn{background:rgb(239 68 68/.20);color:#FECACA}
 html.nx-ig.nx-pane #nxIG .nxIG-chip.bl{background:var(--ig-blue-l);color:var(--pn-link)}
+/* Pulido «unslop» de Inicio (dueño, 15-dic-2026, opción A). Bloque único y reversible: borrarlo devuelve lo anterior.
+   1) las etiquetas de cada tarjeta pasan de píldora de color a texto simple; 2) la mini gráfica queda solo en «Cobrado hoy»;
+   3) en PC, con el panel de Inicio visible, no se repite «INICIO» arriba. Va en el <head>: pinta desde el primer cuadro. */
+html.nx-ig #nxIG .nxIG-kpis .nxIG-chip{background:none!important;padding:0!important;font-weight:500!important;color:var(--ig-steel)!important}
+html.nx-ig.nx-pane #nxIG .nxIG-kpis .nxIG-chip{color:var(--pn-ink2)!important}
+html.nx-ig #nxIG :is(#nxIGk2,#nxIGk3,#nxIGk4) .nxIG-viz{display:none!important}
+@media (min-width:769px){html.nx-ig body:has(#v-dashboard.on):has(.m2-pg[aria-current="page"]) .tnav #pttl{visibility:hidden!important}}
 html.nx-ig.nx-pane:not(.tema-claro) #nxIG .nxCV-live{background:rgb(34 197 94/.16);color:#86EFAC}
 html.nx-ig.nx-pane:not(.tema-claro) #nxIG .nxCV-live.off{background:rgb(255 255 255/.08);color:var(--pn-ink2)}
 html.nx-ig.nx-pane:not(.tema-claro) #nxIG .nxCV-cmp b.up{color:#86EFAC}
@@ -8568,7 +8575,7 @@ else if(t==='glass-oscuro'||document.documentElement.classList.contains('tema-cl
                   <div class="nxIG-card" id="nxIGk3" role="button" tabindex="0" onclick="nav('clientes',null)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" aria-label="Clientes activos — ir a Clientes">
                     <div class="nxIG-kt"><span>Clientes activos</span><span class="nxIG-chip bl" id="nxIGk3c"></span></div><div class="nxIG-kv" id="nxIGk3v"><span class="nxIG-sk">000</span></div><div class="nxIG-viz p"><div class="nxIG-bar"><i id="nxIGk3b"></i></div></div><div class="nxIG-ks" id="nxIGk3s">&nbsp;</div></div>
                   <div class="nxIG-card" id="nxIGk4" role="button" tabindex="0" onclick="nav('facturas',null);setTimeout(()=>{var s=document.getElementById('fFactEstado');if(s){s.value='atrasadas';rFact();}},200)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" aria-label="Facturas atrasadas — ver la lista">
-                    <div class="nxIG-kt"><span>Atrasadas</span><span class="nxIG-chip dn" id="nxIGk4c"></span></div><div class="nxIG-kv" id="nxIGk4v"><span class="nxIG-sk">00</span></div><div class="nxIG-viz r" id="nxIGk4z"></div><div class="nxIG-ks" id="nxIGk4s">de meses anteriores</div></div>
+                    <div class="nxIG-kt"><span>Facturas atrasadas</span><span class="nxIG-chip dn" id="nxIGk4c"></span></div><div class="nxIG-kv" id="nxIGk4v"><span class="nxIG-sk">00</span></div><div class="nxIG-viz r" id="nxIGk4z"></div><div class="nxIG-ks" id="nxIGk4s">de meses anteriores</div></div>
                 </div>
                 <!-- 59.21 (dueño 11-oct-2026: «Haz la gráfica en vivo de lo cobrado»): «Hoy, en vivo». Lo cobrado hoy, hora
                      por hora, con los MISMOS abonos de «Cobrado hoy» (los de rChartCobros, agrupados con fechaRD). La pinta
@@ -14818,7 +14825,7 @@ function nxIGPintar(d){
   nxIGSet('nxIGk4v',String(d.atrasadas));
   const porPer={};(ST.facturas||[]).forEach(f=>{if(f.periodo<d.mcKey&&f.estado!=='Pagado'&&f.estado!=='Anulada')porPer[f.periodo]=(porPer[f.periodo]||0)+1;});
   const pers=Object.keys(porPer).sort();
-  nxIGSet('nxIGk4c',pers.length?escHtml(nxIGPl(pers.length,'mes','meses')):'');
+  nxIGSet('nxIGk4c','');nxIGSet('nxIGk4s',pers.length?escHtml('de '+nxIGPl(pers.length,'mes anterior','meses anteriores')):'de meses anteriores');
   const ult=pers.slice(-7),vals=ult.map(k=>porPer[k]);while(vals.length<7)vals.unshift(0);
   nxIGSet('nxIGk4z',nxIGBarras(vals,6));
   document.getElementById('nxIGk4z').title=ult.map(k=>k+': '+porPer[k]).join(' · ');
