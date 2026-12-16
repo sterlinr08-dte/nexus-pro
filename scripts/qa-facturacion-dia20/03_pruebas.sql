@@ -35,3 +35,11 @@ insert into r select 17,'anon y authenticated no pueden llamar las funciones nue
   and pg_temp.prueba_permiso('service_role','select public.seguros_resync_estado_facturas(null)')='PUDO',
   'ver detalle en la prueba';
 commit;
+
+-- 18: factura manual hecha por un AGENTE (el caso que depende de SECURITY DEFINER y de nx_facturas_proteger)
+insert into clientes(id, nom, plan, pagado, deuda_total, tipo_ncf) values ('00000000-0000-0000-0000-00000000000f','F agente con credito','Básico',1500,0,'B02');
+set test.rol = 'agente'; set test.role = 'authenticated';
+set role authenticated;
+select public.seguros_generar_factura_manual('00000000-0000-0000-0000-00000000000f','2026-12',12,2026,1500,0,'B02',current_date,'prueba-agente-1') as m3 \gset
+reset role;
+insert into r values (18,'Manual hecha por un agente con crédito → Pagado', pg_temp.est('00000000-0000-0000-0000-00000000000f','2026-12')='Pagado' and (:'m3')::jsonb->'factura'->>'estado'='Pagado', 'bd='||pg_temp.est('00000000-0000-0000-0000-00000000000f','2026-12'));
