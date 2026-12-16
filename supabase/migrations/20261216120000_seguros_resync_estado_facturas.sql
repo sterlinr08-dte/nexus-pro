@@ -11,7 +11,8 @@
 --      prima_base+prima_deps. Saldo <= 0.009 → 'Pagado'; saldo < total-0.009 → 'Parcial'; si no → 'Pendiente'. Solo cambia
 --      el estado donde no coincide. NO toca dinero, pagado, deuda_total ni asientos.
 --   2. crear_factura_auto_tx y seguros_generar_factura_manual: idénticas a la definición viva (pg_get_functiondef,
---      16-dic-2026) + llamada a (1) después del insert y del update de deuda_total.
+--      16-dic-2026) + llamada a (1) después del insert y del update de deuda_total. Si (1) falla, la factura se crea
+--      igual (opción 2 del dueño, 16-dic-2026) y (3) muestra el desfase.
 --   3. public.seguros_facturas_estado_desfasado(): solo lectura, lista las facturas cuyo estado no coincide con el cálculo.
 -- No se tocan la Edge auto-facturacion, trg_whatsapp_factura_generada (ya omite el aviso al cubierto) ni asientos.
 -- El trigger de WhatsApp es AFTER INSERT y usa whatsapp_factura_cubierta(): no depende del estado, así que no cambia.
@@ -96,7 +97,13 @@ begin
   update secuencias_ncf set ultimo_numero = v_proximo_numero where tipo = p_tipo_ncf;
 
   -- 16-dic-2026: si el cliente ya pagó por adelantado, la factura nueva queda 'Pagado' (o 'Parcial') desde que nace.
-  perform public.seguros_resync_estado_facturas(p_cliente_id);
+  -- Opción 2 del dueño: si el recálculo fallara, la factura se crea igual (queda 'Pendiente') y
+  -- seguros_facturas_estado_desfasado() lo muestra; el estado es caché y se puede recalcular después.
+  begin
+    perform public.seguros_resync_estado_facturas(p_cliente_id);
+  exception when others then
+    raise warning 'seguros_resync_estado_facturas fallo al facturar (cliente %, factura % se crea igual): %', p_cliente_id, v_factura_id, sqlerrm;
+  end;
   select estado into v_estado from facturas where id = v_factura_id;
 
   v_referencia := 'AUTO-' || p_periodo || '-' || substring(v_factura_id::text from 1 for 8);
@@ -193,8 +200,13 @@ BEGIN
     RETURNING deuda_total INTO v_deuda_total_nueva;
 
   -- 16-dic-2026: si el cliente ya pagó por adelantado, la factura nueva queda 'Pagado' (o 'Parcial') desde que nace;
-  -- se relee para que la respuesta traiga el estado real.
-  PERFORM public.seguros_resync_estado_facturas(p_cliente_id);
+  -- se relee para que la respuesta traiga el estado real. Opción 2 del dueño: si el recálculo fallara, la factura se
+  -- crea igual (queda 'Pendiente') y seguros_facturas_estado_desfasado() lo muestra.
+  BEGIN
+    PERFORM public.seguros_resync_estado_facturas(p_cliente_id);
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'seguros_resync_estado_facturas fallo al facturar (cliente %, factura % se crea igual): %', p_cliente_id, v_fact.id, SQLERRM;
+  END;
   SELECT * INTO v_fact FROM public.facturas WHERE id = v_fact.id;
 
   v_referencia := 'F-MAN-' || substring(v_fact.id::text from 1 for 8);

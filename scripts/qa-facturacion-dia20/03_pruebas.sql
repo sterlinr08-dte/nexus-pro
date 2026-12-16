@@ -43,3 +43,19 @@ set role authenticated;
 select public.seguros_generar_factura_manual('00000000-0000-0000-0000-00000000000f','2026-12',12,2026,1500,0,'B02',current_date,'prueba-agente-1') as m3 \gset
 reset role;
 insert into r values (18,'Manual hecha por un agente con crédito → Pagado', pg_temp.est('00000000-0000-0000-0000-00000000000f','2026-12')='Pagado' and (:'m3')::jsonb->'factura'->>'estado'='Pagado', 'bd='||pg_temp.est('00000000-0000-0000-0000-00000000000f','2026-12'));
+
+-- 19: opción 2 del dueño — si el recálculo falla, la factura se crea igual (Pendiente) y la función de desfase la muestra
+alter function public.seguros_resync_estado_facturas(uuid) rename to seguros_resync_estado_facturas_ok;
+create function public.seguros_resync_estado_facturas(p uuid) returns integer language plpgsql security definer as $$ begin raise exception 'falla simulada'; end $$;
+grant execute on function public.seguros_resync_estado_facturas(uuid) to service_role;
+insert into clientes(id, nom, plan, pagado, deuda_total, tipo_ncf) values ('00000000-0000-0000-0000-000000000010','G falla simulada','Básico',1500,0,'B02');
+set role service_role;
+select public.crear_factura_auto_tx('00000000-0000-0000-0000-000000000010','G falla simulada','Básico',null,'2026-12',12,2026,1500,0,0,1500,'B02',date '2026-12-20',1500) as g1 \gset
+reset role;
+insert into r values (19,'Si el recálculo falla, la factura se crea igual y el desfase la muestra',
+  (:'g1')::jsonb->>'ok'='true' and pg_temp.est('00000000-0000-0000-0000-000000000010','2026-12')='Pendiente'
+  and (select count(*) from asientos where descripcion like '%G falla simulada%')=1
+  and exists (select 1 from public.seguros_facturas_estado_desfasado() where cliente_nom='G falla simulada' and estado_calculado='Pagado'),
+  'ok='||((:'g1')::jsonb->>'ok')||' estado='||pg_temp.est('00000000-0000-0000-0000-000000000010','2026-12'));
+drop function public.seguros_resync_estado_facturas(uuid);
+alter function public.seguros_resync_estado_facturas_ok(uuid) rename to seguros_resync_estado_facturas;
