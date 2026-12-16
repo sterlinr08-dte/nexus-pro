@@ -1,0 +1,37 @@
+-- 10–11: factura manual (rol admin, como authenticated)
+set test.rol = 'admin'; set test.role = 'authenticated';
+set role authenticated;
+select public.seguros_generar_factura_manual('00000000-0000-0000-0000-00000000000e','2026-12',12,2026,1500,0,'B02',current_date,'prueba-man-1') as m1 \gset
+select public.seguros_generar_factura_manual('00000000-0000-0000-0000-00000000000e','2026-12',12,2026,1500,0,'B02',current_date,'prueba-man-1') as m2 \gset
+reset role;
+insert into r values
+ (10,'Manual con crédito → Pagado, y la respuesta trae Pagado', pg_temp.est('00000000-0000-0000-0000-00000000000e','2026-12')='Pagado' and (:'m1')::jsonb->'factura'->>'estado'='Pagado', 'bd='||pg_temp.est('00000000-0000-0000-0000-00000000000e','2026-12')||' respuesta='||((:'m1')::jsonb->'factura'->>'estado')),
+ (11,'Manual repetida (misma llave) no duplica', (:'m2')::jsonb->>'reintento'='true' and (select count(*) from facturas where cliente_id='00000000-0000-0000-0000-00000000000e')=1, 'reintento='||((:'m2')::jsonb->>'reintento')),
+ (12,'Aviso del cubierto por factura manual: omitido', pg_temp.wa('00000000-0000-0000-0000-00000000000e')='omitido', pg_temp.wa('00000000-0000-0000-0000-00000000000e'));
+
+-- 13–15: función de desfase
+insert into r select 13,'Desfasadas después de facturar = 0', count(*)=0, count(*)::text from public.seguros_facturas_estado_desfasado();
+update facturas set estado='Pendiente' where cliente_id='00000000-0000-0000-0000-00000000000a' and periodo='2026-12';
+insert into r select 14,'Detecta una factura mal marcada', count(*)=1, string_agg(cliente_nom||' '||periodo||' '||estado||'→'||estado_calculado, '; ') from public.seguros_facturas_estado_desfasado();
+create temp table dinero1 as select (select sum(pagado) p from clientes), (select sum(deuda_total) d from clientes), (select count(*) n from asientos), (select sum(monto_dr) m from asientos);
+select public.seguros_resync_estado_facturas('00000000-0000-0000-0000-00000000000a') as cambiadas \gset
+insert into r select 15,'Resync la corrige (1 cambio) y no toca dinero ni asientos',
+  :cambiadas = 1 and (select count(*) from public.seguros_facturas_estado_desfasado())=0
+  and (select (p,d,n,m) from dinero1) = ((select sum(pagado) from clientes),(select sum(deuda_total) from clientes),(select count(*) from asientos),(select sum(monto_dr) from asientos)),
+  'cambiadas='||:cambiadas;
+select public.seguros_resync_estado_facturas('00000000-0000-0000-0000-00000000000a') as cambiadas2 \gset
+insert into r values (16,'Resync otra vez no cambia nada', :cambiadas2 = 0, 'cambiadas='||:cambiadas2);
+
+-- 17: permisos
+create function pg_temp.prueba_permiso(rol text, sql text) returns text language plpgsql as $$
+begin execute 'set local role '||rol; execute sql; execute 'reset role'; return 'PUDO';
+exception when insufficient_privilege then return 'NEGADO'; end $$;
+begin;
+insert into r select 17,'anon y authenticated no pueden llamar las funciones nuevas',
+  pg_temp.prueba_permiso('anon','select public.seguros_resync_estado_facturas(null)')='NEGADO'
+  and pg_temp.prueba_permiso('authenticated','select public.seguros_resync_estado_facturas(null)')='NEGADO'
+  and pg_temp.prueba_permiso('anon','select * from public.seguros_facturas_estado_desfasado()')='NEGADO'
+  and pg_temp.prueba_permiso('authenticated','select * from public.seguros_facturas_estado_desfasado()')='NEGADO'
+  and pg_temp.prueba_permiso('service_role','select public.seguros_resync_estado_facturas(null)')='PUDO',
+  'ver detalle en la prueba';
+commit;
