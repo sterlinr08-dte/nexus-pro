@@ -166,7 +166,7 @@ html.tema-glass-oscuro{--nxwa-pop:rgba(26,28,33,.94);--nxwa-pop-2:rgba(26,28,33,
     let monto=0;try{monto=typeof pendTot==='function'?Number(pendTot(c))||0:(typeof pend==='function'?Number(pend(c))||0:0);}catch(e){}
     return {c,monto};
   };
-  const fmtMonto=n=>{try{return typeof fmt==='function'?fmt(n):'RD$ '+Math.round(n).toLocaleString('es-DO');}catch(e){return 'RD$ '+n;}};
+  const fmtMonto=n=>{try{return typeof fmt==='function'?fmt(n):'RD$ '+(Number(n)||0).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2});}catch(e){return 'RD$ '+n;}};
 
   /* ── Menú contextual (pulsación larga / clic derecho) ── */
   function cerrarMenu(){const m=$('.nxWaListMenu');if(m)m.remove();}

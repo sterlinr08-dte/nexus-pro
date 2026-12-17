@@ -1923,6 +1923,9 @@ html.tema-glass-oscuro .btn.nxBtnManual,html.tema-glass-oscuro #cnt .btn.nxBtnMa
 .nxSf .fc-row2{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:11px;transform:translateZ(22px)}
 .nxSf .fc-amt{font-size:19px;font-weight:800;letter-spacing:-.3px;color:var(--sf-err-d);font-variant-numeric:tabular-nums;line-height:1}
 .nxSf .sf-fancard.warn .fc-amt{color:var(--sf-warn-d);font-size:14.5px}
+/* 17-dic-2026: con 2 decimales el monto no se parte («RD$» arriba y el número abajo); si no cabe junto a la etiqueta, la etiqueta baja */
+html body .nxSf .sf-fancard .fc-row2{flex-wrap:wrap;row-gap:4px}
+html body .nxSf .sf-fancard .fc-row2 .fc-amt{white-space:nowrap}
 .nxSf .fc-pill{font-size:9px;font-weight:800;padding:4px 9px;border-radius:20px;background:rgba(255,255,255,.7);color:var(--sf-err-d);text-transform:uppercase;white-space:nowrap}
 .nxSf .sf-fancard.warn .fc-pill{color:var(--sf-warn-d)}
 body.tema-premium .nxSf .fc-pill{background:rgba(255,255,255,.08)}
@@ -7142,6 +7145,9 @@ html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cli-main{min-
   html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cr-field:nth-child(4) .lb{display:none!important}
   html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cr-field .badge,html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cr-field .sf-pill,html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cr-field > span{font-size:12px!important;padding:3px 9px!important}
   html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cr-mid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px!important;align-items:center}
+  /* 17-dic-2026 (2 decimales): las columnas de dinero (Prima, Pendiente) un poco más anchas que la del agente, para que «RD$ 66,500.00» quepa sin «…» a 390 px */
+  html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cr-mid{grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.1fr)}
+  html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cr-field .v{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
   html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cr-field{min-width:0!important;flex:none!important}
   html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cr-field .lb{font-size:11px!important;text-transform:none!important;letter-spacing:0!important;margin-bottom:1px!important}
   html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cr-field .v{font-size:13.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -10260,8 +10266,9 @@ const pend=c=>Math.max(0,(c.deuda_total||0)-(c.pagado||0));
 // Deuda anterior al sistema: vive APARTE, no se mezcla con las facturas. pend()=solo facturas; pendTot()=facturas+deuda anterior (para totales y estado).
 const deudaAnt=c=>Math.max(0,Number(c&&c.deuda_anterior)||0);
 const pendTot=c=>pend(c)+deudaAnt(c);
-const fmt=n=>'RD$ '+Math.round(n||0).toLocaleString('es-DO');
-const fmtN=n=>Math.round(n||0).toLocaleString('es-DO');
+// 17-dic-2026 (dueño, reglamento de microcopy): el dinero va SIEMPRE con 2 decimales (RD$ 1,500.00). Antes redondeaba a pesos.
+const fmt=n=>'RD$ '+(Math.round((Number(n)||0)*100)/100).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtN=n=>(Math.round((Number(n)||0)*100)/100).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2}); // montos sin «RD$» (se escribe delante); también 2 decimales
 const reciboNoStr=a=>{if(!a||a.recibo_num==null)return'';const y=a.recibo_anio||((a.fecha||'').slice(0,4))||new Date().getFullYear();return y+'-'+String(a.recibo_num).padStart(4,'0');};
 const inits=n=>(n||'').split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
 const gEmp=id=>ST.empresas.find(e=>e.id===id);
@@ -14737,7 +14744,7 @@ async function rChartCobros(){
   const cobCiclo=meses[meses.length-1].total;
   // El "RD$" va chiquito: en la columna del mini un monto de 6 cifras con el
   // prefijo a tamaño completo se parte en dos líneas y descuadra la fila.
-  const fmtMini=n=>'<span style="font-size:9px;opacity:.75">RD$ </span>'+Math.round(n||0).toLocaleString('es-DO');
+  const fmtMini=n=>'<span style="white-space:nowrap"><span style="font-size:9px;opacity:.75">RD$ </span>'+(Math.round((Number(n)||0)*100)/100).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2})+'</span>';
   const _kcm=document.getElementById('kpiCobMes');
   if(_kcm)_kcm.innerHTML=fmtMini(cobCiclo);
   const _kcs=document.getElementById('kpiCobSub');
@@ -17191,7 +17198,7 @@ function nxAgenteWARonda(agId){
   const lineas=inc.join('\n');
   const resto=suyos.length>inc.length?`\n…y ${suyos.length-inc.length} más.`:'';
   const msg=`Hola *${ag.nom.split(' ')[0]}*,\n\nTienes *${suyos.length} cliente${suyos.length===1?'':'s'}* con pago atrasado, `
-    +`RD$ ${fmtN(total)} en total. Por favor dales seguimiento:\n\n${lineas}${resto}\n\n_${CFG.empNom}_`;
+    +`${fmt(total)} en total. Por favor dales seguimiento:\n\n${lineas}${resto}\n\n_${CFG.empNom}_`;
   window.open(`https://wa.me/${nxWa(ag.tel)}?text=${encodeURIComponent(msg)}`,'_blank');
   toast('ok','WhatsApp abierto',ag.nom+' · '+suyos.length+' clientes');
   try{logAudit('AGENTE_RONDA_WA',ag.nom+' · '+suyos.length+' clientes · '+fmt(total),'Cobros');}catch(e){}

@@ -20,7 +20,7 @@
   const esAdmin = () => { const s = ses(); return !!(s && s.rol === 'admin'); };
   const toast = (t, a, b) => { try { window.toast && window.toast(t, a, b || ''); } catch (e) {} };
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fmt = n => { try { return typeof window.fmt === 'function' ? window.fmt(n) : 'RD$ ' + Number(n || 0).toLocaleString('en-US'); } catch (e) { return 'RD$ ' + n; } };
+  const fmt = n => { try { return typeof window.fmt === 'function' ? window.fmt(n) : 'RD$ ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); } catch (e) { return 'RD$ ' + n; } };
   const fecha = f => { if (!f) return ''; const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(f)); if (m) return m[3] + '/' + m[2] + '/' + m[1]; const d = new Date(f); return isNaN(d) ? String(f).slice(0, 10) : d.toLocaleDateString('es-DO', { day: '2-digit', month: '2-digit', year: 'numeric' }); };
   const hex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
 

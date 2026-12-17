@@ -153,7 +153,7 @@ const A3 = { abono_id: 'a3', cliente: 'Rosa Jimenez', monto: 2000, metodo: 'Tran
     ok(e.fase === 'oculta', 'la primera lista de pagos por validar no se anuncia (ya estaban)', e.fase);
     await pendientes(page, [A1, A2]); await esperar(page, 1100);
     e = await estado(page);
-    ok(e.titulo === 'Pago por validar' && e.texto === 'Pedro Sanchez · Depósito' && e.der === 'RD$ 4,000', 'llega un pago por validar nuevo: lo anuncia con cliente, método y monto', e);
+    ok(e.titulo === 'Pago por validar' && e.texto === 'Pedro Sanchez · Depósito' && e.der === 'RD$ 4,000.00', 'llega un pago por validar nuevo: lo anuncia con cliente, método y monto', e);
     await page.screenshot({ path: OUT + '/isla-390-por-validar.png' });
     await page.tap('#nxIsla .nxIsla-c'); await esperar(page, 700);
     ok((await page.evaluate(() => window.__qaNav.slice())).includes('solicitudes'), 'al tocarlo abre Solicitudes');

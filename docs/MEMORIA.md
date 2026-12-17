@@ -51,6 +51,7 @@
 - **Reel 03-dic-2026 (instagram.com/reel/Dgaymdeve_p): CLI-Anything otra vez** (mismo proyecto revisado el 30-nov). No se repite el análisis: ver la línea del 30-nov. Podría instalarse en la PC de la caja de Navarrete (ya tiene Claude Code con la cuenta del plan) si algún programa de ahí lo necesitara. No se instaló. Bitácora `2026-12-03-0900-claude.md`.
 
 - 17-dic-2026: «Por cobrar» (P1+M2) hecho en rama `claude/por-cobrar-bandeja`, SIN publicar. Capa `parches-por-cobrar.js` (apagar `nx_por_cobrar_off`): primera pestaña de Facturas en lugar de Cobros/Pendientes, 4 cifras, grupos por urgencia, «Cobro rápido» que abre la ventana de cobro de siempre ya llena (no guarda nada). Quitado «NCF»/«Sin NCF». Bitácora 2026-12-17-0804.
+- 17-dic-2026: el dueño aprobó dinero con 2 decimales en todo el sistema (reglamento de microcopy). Rama `claude/dinero-2-decimales`, SIN publicar: `fmt()`/`fmtN()` y los formatos propios de las capas que redondeaban. Bitácora 2026-12-17-0905.
 
 ## 3. Qué tenemos funcionando (producción = build **6084**, PR #594, 01-dic-2026; corregido 02-dic: el título decía 59.82/PR #449 del 06-nov)
 | Módulo | Estado / versión |
