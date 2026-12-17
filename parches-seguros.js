@@ -178,7 +178,11 @@
     /* 12-nov-2026 (dueño: pagos a su cuenta que quedaban como efectivo o «a cuenta de» otro agente): «Cuenta segura».
        En Registrar pago avisa que Transferencia/Depósito lleva comprobante y que la cuenta de otro agente la valida el
        administrador. La regla real está en el servidor. Apagar avisos: localStorage.nx_cuenta_segura_off='1'. */
-    ['js','parches-cobro-cuenta-segura.js']
+    ['js','parches-cobro-cuenta-segura.js'],
+    /* 17-dic-2026 (dueño: P1 y M2): «Por cobrar», primera pestaña de Facturas en lugar de «Cobros» y «Pendientes».
+       Lista por urgencia + «Cobro rápido» que abre la ventana de cobro de siempre ya llena. Solo pantalla.
+       Apagar: localStorage.nx_por_cobrar_off='1'. */
+    ['js','parches-por-cobrar.js']
   ];
 
   /* Descarga por adelantado una ventana pequeña. Mantiene la ejecución
