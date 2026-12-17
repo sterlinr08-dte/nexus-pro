@@ -57,6 +57,8 @@
 
 - 17-dic-2026: «Cobrar», segunda revisión («Mándale todo»): deuda anterior en la bandeja, Excel propio, «Atrasados» = grupo, buscador por cédula y póliza, y Facturas abre en «Cobrar». Rama `claude/cobrar-revision-2`, SIN publicar. Bitácora 2026-12-17-0920.
 
+- 17-dic-2026: «Avisos» compacto con el mismo cálculo que «Cobrar» (opción 1 del dueño). Rama `claude/avisos-compacto`, SIN publicar. Pendiente su decisión: que el botón mande la plantilla de recordatorio con un toque y marque el aviso. Bitácora 2026-12-17-1205.
+
 ## 3. Qué tenemos funcionando (producción = build **6084**, PR #594, 01-dic-2026; corregido 02-dic: el título decía 59.82/PR #449 del 06-nov)
 | Módulo | Estado / versión |
 |---|---|

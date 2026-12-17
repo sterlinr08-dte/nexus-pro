@@ -32,6 +32,13 @@
     case 'cicloDe': return typeof cicloDe === 'function' ? cicloDe : window.cicloDe;
     case 'nxCobroWA': return typeof nxCobroWA === 'function' ? nxCobroWA : window.nxCobroWA;
     case 'verCliente': return typeof verCliente === 'function' ? verCliente : window.verCliente;
+    case 'nxWa': return typeof nxWa === 'function' ? nxWa : window.nxWa;
+    case 'getEstPol': return typeof getEstPol === 'function' ? getEstPol : window.getEstPol;
+    case 'nxVencerWA': return typeof nxVencerWA === 'function' ? nxVencerWA : window.nxVencerWA;
+    case 'editarCli': return typeof editarCli === 'function' ? editarCli : window.editarCli;
+    case 'editarAgt': return typeof editarAgt === 'function' ? editarAgt : window.editarAgt;
+    case 'logAudit': return typeof logAudit === 'function' ? logAudit : window.logAudit;
+    case 'CFG': return typeof CFG !== 'undefined' ? CFG : window.CFG;
     case 'descCSV': return typeof descCSV === 'function' ? descCSV : window.descCSV;
     default: return window[n];
   } } catch (e) { return window[n]; } };
@@ -138,6 +145,30 @@
     #panelPorCobrar .pc-chips select{margin-left:0}
     #pcHoja .pc-panel{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-height:86vh;border-radius:20px 20px 0 0;border-width:1px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.35);animation:pcHojaSube .22s cubic-bezier(.22,.8,.24,1)}
   }
+  /* ── «Avisos» compacto (dueño 17-dic: opción 1): mismas cifras que «Cobrar», filas finas, botón de 44 px ── */
+  #panelAvisos{--pc-tx:#0f172a;--pc-tx2:#475569;--pc-bd:#e2e8f0;--pc-card:#fff;--pc-acc:#2563EB}
+  :is(html.tema-glass-oscuro,body.tema-premium) #panelAvisos{--pc-tx:#f1f5f9;--pc-tx2:#94a3b8;--pc-bd:rgba(148,163,184,.22);--pc-card:rgba(15,23,42,.55)}
+  #panelAvisos .av-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  #panelAvisos .av-kpi{border-radius:14px;padding:10px 12px;border:1px solid var(--pc-bd);background:var(--pc-card);color:var(--pc-tx);min-width:0}
+  #panelAvisos .av-kpi .l{font-size:13px;font-weight:600;color:var(--pc-tx2)}
+  #panelAvisos .av-kpi .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+  #panelAvisos .av-kpi .s{font-size:13px;color:var(--pc-tx2);font-variant-numeric:tabular-nums;white-space:nowrap}
+  #panelAvisos .av-sec{border:1px solid var(--pc-bd);background:var(--pc-card);border-radius:16px;padding:8px 12px;margin-bottom:12px;color:var(--pc-tx)}
+  #panelAvisos .av-st{display:flex;align-items:center;gap:8px;padding:6px 2px 4px;font-size:14px;font-weight:700}
+  #panelAvisos .av-st i.pt{width:10px;height:10px;border-radius:50%;display:inline-block}
+  #panelAvisos .av-st span{font-weight:500;color:var(--pc-tx2)}
+  #panelAvisos .av-fila{display:flex;align-items:center;gap:10px;padding:6px 2px;border-top:1px solid var(--pc-bd);min-height:52px}
+  #panelAvisos .av-st+.av-fila{border-top:0}
+  #panelAvisos .av-nom{flex:1 1 auto;min-width:0}
+  #panelAvisos .av-nom b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #panelAvisos .av-nom small{display:block;font-size:13px;color:var(--pc-tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #panelAvisos .av-monto{flex:none;font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #panelAvisos .av-btn{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--pc-bd);background:transparent;color:#15803d;font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+  :is(html.tema-glass-oscuro,body.tema-premium) #panelAvisos .av-btn{color:#4ade80}
+  #panelAvisos .av-btn.falta{color:var(--pc-tx2)}
+  #panelAvisos .av-btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(59,130,246,.45)}
+  #panelAvisos .av-vacio{padding:10px 2px;font-size:13.5px;color:var(--pc-tx2)}
+  @media (max-width:560px){#panelAvisos .av-btn .t{display:none}#panelAvisos .av-btn{width:44px;justify-content:center;padding:0;font-size:19px}#panelAvisos .av-kpi .v{font-size:18px}}
   @media (prefers-reduced-motion:reduce){#panelPorCobrar button:active,#pcHoja button:active{transform:none}#pcHoja .pc-panel,#pcHoja .pc-fondo{animation:none}}
   `;
   function ponerCSS() { if (d.getElementById('nxPorCobrarCSS')) return; const s = d.createElement('style'); s.id = 'nxPorCobrarCSS'; s.textContent = css; (d.head || html).appendChild(s); }
@@ -420,6 +451,70 @@
     Promise.resolve(abrir(r.c.id)).then(llenar, llenar);
   }
 
+  /* ── «Avisos»: lee el MISMO cálculo que «Cobrar» (calcular()). Atrasados = grupo «Atrasados» de Cobrar (solo activos y con deuda
+     anterior incluida); agentes = sus clientes atrasados; pólizas por vencer igual que antes. No escribe en la base (solo la
+     auditoría que ya anotaban los botones). WhatsApp: el mismo botón de «Cobrar» (abre el Buzón del cliente). ── */
+  function plural(n, uno, varios) { return n + ' ' + (n === 1 ? uno : varios); }
+  function diasPara(f) { const t = Date.parse(f); if (!isFinite(t)) return null; return Math.ceil((t - Date.now()) / 86400000); }
+  function rAvisos() {
+    const tb = d.getElementById('tbAvisos'); if (!tb) return;
+    const S = G('ST') || {}; const nxWa = G('nxWa') || (x => x);
+    const atr = calcular().filter(r => r.grupo === 'a').sort((x, y) => y.total - x.total);
+    const ags = (S.agentes || []).map(ag => { const suyos = atr.filter(r => r.agenteId === String(ag.id)); return { ag, n: suyos.length, total: suyos.reduce((s, r) => s + r.total, 0) }; })
+      .filter(x => x.n).sort((x, y) => y.total - x.total);
+    const getEst = G('getEstPol');
+    const vencen = (S.clientes || []).filter(c => c && c.activo !== false && typeof getEst === 'function' && /^(gracia|vencida)$/.test(getEst(c).est))
+      .sort((a, b) => String(a.fecha_fin || '').localeCompare(String(b.fecha_fin || '')));
+    const rz = d.getElementById('avisosResumen');
+    if (rz) rz.innerHTML = '<div class="av-kpis">' +
+      '<div class="av-kpi"><div class="l">Atrasados</div><div class="v">' + atr.length + '</div><div class="s">' + esc(dinero(atr.reduce((s, r) => s + r.total, 0))) + '</div></div>' +
+      '<div class="av-kpi"><div class="l">Por vencer</div><div class="v">' + vencen.length + '</div><div class="s">Pólizas</div></div>' +
+      '<div class="av-kpi"><div class="l">Agentes</div><div class="v">' + ags.length + '</div><div class="s">Con atrasados</div></div></div>';
+    const btn = (acc, id, tieneWa, txtSi, txtNo) => '<button type="button" class="av-btn' + (tieneWa ? '' : ' falta') + '" data-acc="' + (tieneWa ? acc : acc + '-tel') + '" data-id="' + esc(id) + '" aria-label="' + esc(tieneWa ? txtSi : txtNo) + '">' +
+      '<i class="ti ' + (tieneWa ? 'ti-brand-whatsapp' : 'ti-phone-plus') + '" aria-hidden="true"></i><span class="t">' + esc(tieneWa ? txtSi : txtNo) + '</span></button>';
+    const sec = (titulo, color, n, filas, vacio) => '<section class="av-sec"><div class="av-st"><i class="pt" style="background:' + color + '" aria-hidden="true"></i>' + esc(titulo) + ' <span>' + n + '</span></div>' + (filas || '<div class="av-vacio">' + esc(vacio) + '</div>') + '</section>';
+    const filaAg = x => '<div class="av-fila"><div class="av-nom"><b>' + esc(x.ag.nom || '') + '</b><small>' + esc(plural(x.n, 'cliente atrasado', 'clientes atrasados')) + '</small></div>' +
+      '<span class="av-monto">' + esc(dinero(x.total)) + '</span>' + btn('ronda', x.ag.id, !!nxWa(x.ag.tel), 'Enviar lista', 'Poner WhatsApp') + '</div>';
+    const filaCli = r => {
+      const sub = [r.n ? plural(r.n, 'mes', 'meses') : '', r.da ? 'Deuda anterior' : '', r.aviso].filter(Boolean).join(' · ');
+      return '<div class="av-fila"><div class="av-nom"><b>' + esc(r.c.nom || '') + '</b><small>' + esc(sub) + '</small></div>' +
+        '<span class="av-monto">' + esc(dinero(r.total)) + '</span>' + btn('wa', r.c.id, !!nxWa(r.c.wa), 'WhatsApp', 'Poner WhatsApp') + '</div>';
+    };
+    const filaPol = c => {
+      const dd = diasPara(c.fecha_fin); const sub = dd == null ? '' : dd < 0 ? 'Vencida' : dd === 0 ? 'Vence hoy' : 'Vence en ' + plural(dd, 'día', 'días');
+      return '<div class="av-fila"><div class="av-nom"><b>' + esc(c.nom || '') + '</b><small>' + esc(sub) + '</small></div>' + btn('poliza', c.id, !!nxWa(c.wa), 'WhatsApp', 'Poner WhatsApp') + '</div>';
+    };
+    tb.innerHTML = sec('Agentes', '#3b82f6', ags.length, ags.map(filaAg).join(''), 'Ningún agente con atrasados') +
+      sec('Atrasados', '#ef4444', atr.length, atr.map(filaCli).join(''), 'Nadie atrasado') +
+      sec('Pólizas por vencer', '#f59e0b', vencen.length, vencen.map(filaPol).join(''), 'Ninguna por vencer');
+  }
+  /* Lista de un agente por WhatsApp (wa.me, la escribe y envía la persona): SOLO sus clientes atrasados, con la misma cifra de «Cobrar». */
+  function rondaAgente(agId) {
+    const S = G('ST') || {}; const nxWa = G('nxWa'); const ag = (S.agentes || []).find(a => String(a.id) === String(agId)); if (!ag || typeof nxWa !== 'function') return;
+    const suyos = calcular().filter(r => r.grupo === 'a' && r.agenteId === String(ag.id)).sort((x, y) => y.total - x.total);
+    const toast = window.toast || (() => {});
+    if (!suyos.length) { toast('ok', 'Sin atrasados', ag.nom); return; }
+    const total = suyos.reduce((s, r) => s + r.total, 0); const CUPO = 1750; const inc = []; let usado = 0;
+    for (const r of suyos) { const l = '• ' + r.c.nom + ' — ' + dinero(r.total); const peso = encodeURIComponent(l + '\n').length; if (usado + peso > CUPO) break; inc.push(l); usado += peso; }
+    const resto = suyos.length > inc.length ? '\n…y ' + (suyos.length - inc.length) + ' más.' : '';
+    const emp = (G('CFG') || {}).empNom || '';
+    const msg = 'Hola *' + String(ag.nom || '').split(' ')[0] + '*,\n\nTienes *' + plural(suyos.length, 'cliente', 'clientes') + '* con pago atrasado, ' + dinero(total) + ' en total. Por favor dales seguimiento:\n\n' + inc.join('\n') + resto + (emp ? '\n\n_' + emp + '_' : '');
+    window.open('https://wa.me/' + nxWa(ag.tel) + '?text=' + encodeURIComponent(msg), '_blank');
+    toast('ok', 'WhatsApp abierto', ag.nom + ' · ' + plural(suyos.length, 'cliente', 'clientes'));
+    try { const la = G('logAudit'); if (typeof la === 'function') la('AGENTE_RONDA_WA', ag.nom + ' · ' + suyos.length + ' clientes · ' + dinero(total), 'Cobros'); } catch (e) {}
+  }
+  function onClickAvisos(ev) {
+    const b = ev.target.closest('[data-acc]'); if (!b || !b.closest('#panelAvisos')) return;
+    const id = b.getAttribute('data-id'); const acc = b.getAttribute('data-acc');
+    try {
+      if (acc === 'wa') G('nxCobroWA')(id);
+      else if (acc === 'poliza') G('nxVencerWA')(id);
+      else if (acc === 'ronda') rondaAgente(id);
+      else if (acc === 'wa-tel' || acc === 'poliza-tel') G('editarCli')(id);
+      else if (acc === 'ronda-tel') G('editarAgt')(id);
+    } catch (e) {}
+  }
+
   /* ── pestaña y switchTab ──────────────────────────────────────────────────── */
   function mostrar() {
     const p = panelEl(), t = tabEl(); if (!p || !t) return;
@@ -457,6 +552,8 @@
       const ok = !!d.querySelector('#v-facturas .nxft-tabs') && typeof window.switchTab === 'function';
       if (ok || i > 60) {
         ponerCSS(); html.classList.add('nx-porcobrar'); tabEl(); panelEl(); envolverSwitchTab(); envolverRefresco();
+        /* «Avisos» usa el mismo cálculo que «Cobrar»: se reemplaza su pintado (la pestaña llama rAvisos() al abrirse). */
+        window.rAvisos = rAvisos; const pa = d.getElementById('panelAvisos'); if (pa && !pa.__nxAv) { pa.__nxAv = true; pa.addEventListener('click', onClickAvisos); }
         try { const n0 = window.nav; if (typeof n0 === 'function' && !n0.__nxPorCobrar) { /* Solo el MENÚ abre «Cobrar»: el menú llama nav('facturas', this) con el botón tocado; los atajos (Inicio, ficha del cliente, búsqueda,
            facturación automática, volver al último lugar) pasan null y siguen abriendo la lista de facturas, como antes. */
         const n1 = function (view, el) { const h = d.getElementById('pcHoja'); if (h) h.remove(); st.sel = null; st.navFact = view === 'facturas' && !!el && el.nodeType === 1; try { return n0.apply(this, arguments); } finally { st.navFact = false; } }; n1.__nxPorCobrar = true; Object.keys(n0).forEach(k => { try { n1[k] = n0[k]; } catch (e) {} }); window.nav = n1; } } catch (e) {}
@@ -467,5 +564,5 @@
     })();
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init, { once: true }); else init();
-  window.nxPorCobrar = { pintar, mostrar, calcular, invalidar };
+  window.nxPorCobrar = { pintar, mostrar, calcular, invalidar, rAvisos };
 })();
