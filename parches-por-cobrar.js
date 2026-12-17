@@ -107,6 +107,7 @@
   :is(#panelPorCobrar,#pcHoja) .pc-op button b{display:block;font-variant-numeric:tabular-nums;white-space:nowrap}
   :is(#panelPorCobrar,#pcHoja) .pc-met{display:flex;flex-wrap:wrap;gap:6px}
   :is(#panelPorCobrar,#pcHoja) .pc-met button{min-height:44px;text-align:center}
+  :is(#panelPorCobrar,#pcHoja) .pc-ag button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   :is(#panelPorCobrar,#pcHoja) :is(.pc-op,.pc-met) button[aria-pressed="true"]{border:2px solid var(--pc-acc);background:var(--pc-sel)}
   :is(#panelPorCobrar,#pcHoja) .pc-nota{font-size:13px;line-height:1.45;color:var(--pc-tx2);background:rgba(148,163,184,.1);border-radius:10px;padding:10px 12px}
   :is(#panelPorCobrar,#pcHoja) .pc-reg{min-height:54px;border-radius:14px;border:0;background:var(--pc-acc);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 8px 22px rgba(37,99,235,.35)}
@@ -272,6 +273,9 @@
           : 'El efectivo queda en custodia de quien lo recibió hasta que lo entregue.') + ' El pago se aplica primero a los meses más viejos.</span></div>' +
         '<div class="pc-met">' + ['Efectivo', 'Transferencia', 'Depósito'].map(m =>
         '<button type="button" data-acc="met" data-v="' + m + '" aria-pressed="' + (st.metodo === m) + '">' + m + '</button>').join('') + '</div></div>' +
+      /* Efectivo: a quién se le entregó (queda en su custodia). Misma lista y mismo agente por defecto que la ventana de cobro. */
+      (bancario ? '' : '<div><div class="q">Recibido por</div><div class="pc-met pc-ag">' + ((G('ST') || {}).agentes || []).map(a =>
+        '<button type="button" data-acc="recibe" data-v="' + esc(a.id) + '" aria-pressed="' + (st.recibe === String(a.id)) + '">' + esc(a.nom || '') + '</button>').join('') + '</div></div>') +
       '<button type="button" class="pc-reg" data-acc="registrar">Cobrar ' + esc(dinero(monto)) + '</button>';
   }
   function montoDe(r) { return st.modo === 'ant' ? r.da : st.modo === 'cuota' ? r.cuota : r.totFac; }
@@ -340,10 +344,11 @@
     else if (acc === 'cobrar' && cid) {
       const r = calcular().find(x => String(x.c.id) === cid);
       if (r && r.grupo === 'd') { const ab = G('abrirAbono'); if (typeof ab === 'function') ab(r.c.id); return; } /* al día: la ventana de siempre, con «Adelantar» */
-      st.sel = cid; st.modo = r && !r.n && r.da ? 'ant' : 'todo'; pintar();
+      st.sel = cid; st.modo = r && !r.n && r.da ? 'ant' : 'todo'; st.recibe = r && r.c.agente_id ? String(r.c.agente_id) : ''; pintar();
     }
     else if (acc === 'modo') { st.modo = b.getAttribute('data-v'); pintar(); }
     else if (acc === 'met') { st.metodo = b.getAttribute('data-v'); pintar(); }
+    else if (acc === 'recibe') { st.recibe = b.getAttribute('data-v'); pintar(); }
     else if (acc === 'cerrar') { st.sel = null; pintar(); }
     else if (acc === 'registrar') registrar();
     else if (acc === 'info') info(b);
@@ -386,7 +391,7 @@
     const r = calcular().find(x => String(x.c.id) === st.sel); if (!r) return;
     const abrir = G('abrirAbono'); if (typeof abrir !== 'function') { try { window.toast && window.toast('err', 'No se pudo abrir el cobro', ''); } catch (e) {} return; }
     const monto = montoDe(r); const destino = st.modo === 'ant' ? 'deuda_anterior' : 'facturas';
-    const metodo = st.metodo;
+    const metodo = st.metodo; const recibe = metodo === 'Efectivo' ? st.recibe : '';
     const llenar = () => {
       try {
         /* destino: a qué se aplica el pago (solo aparece si el cliente trae deuda anterior); se toca el mismo botón que tocaría la persona */
@@ -400,6 +405,12 @@
         if (s && s.value !== metodo) {
           const chip = d.querySelector('#aMetChips .nxOptChip[data-v="' + metodo + '"]');
           if (chip) chip.click(); else { s.value = metodo; s.dispatchEvent(new Event('change', { bubbles: true })); }
+        }
+        /* efectivo: quién lo recibió; se toca el mismo botón de «Recibido por» que tocaría la persona */
+        const sa = d.getElementById('aAgente');
+        if (recibe && sa && sa.value !== recibe) {
+          const ch = d.querySelector('#aAgenteChips .nxOptChip[data-v="' + recibe + '"]');
+          if (ch) ch.click(); else { sa.value = recibe; sa.dispatchEvent(new Event('change', { bubbles: true })); }
         }
         const m = d.getElementById('aMnt');
         if (m) { const v = Math.round(monto * 100) / 100; m.value = window.nxMoney ? window.nxMoney.format(String(v)) : String(v); m.dispatchEvent(new Event('input', { bubbles: true })); }
