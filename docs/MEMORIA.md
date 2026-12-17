@@ -52,6 +52,8 @@
 
 - 17-dic-2026: PUBLICADOS #622 (2 decimales en todo el sistema), #623 (bandeja de cobro con ventana flotante) y #624 (se llama «Cobrar»). Bitácora 2026-12-17-0855.
 
+- 17-dic-2026: PUBLICADO #625 «Cobrar» (deuda anterior, Excel propio, buscador por cédula y póliza, solo el menú abre Cobrar, «Recibido por» en efectivo). Bitácora 2026-12-17-1035.
+
 ## 3. Qué tenemos funcionando (producción = build **6084**, PR #594, 01-dic-2026; corregido 02-dic: el título decía 59.82/PR #449 del 06-nov)
 | Módulo | Estado / versión |
 |---|---|
