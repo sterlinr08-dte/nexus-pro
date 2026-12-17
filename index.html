@@ -8687,7 +8687,7 @@ else if(t==='glass-oscuro'||document.documentElement.classList.contains('tema-cl
           </div>
           <div class="nc">
             <div class="ch">
-              <div><div class="ct">Clientes <span id="cliCnt" style="color:var(--tx3);font-weight:400"></span></div><div class="ct-s">con número de póliza y NCF</div></div>
+              <div><div class="ct">Clientes <span id="cliCnt" style="color:var(--tx3);font-weight:400"></span></div><div class="ct-s">con número de póliza</div></div>
               <div style="display:flex;gap:6px;flex-wrap:wrap">
                 <button class="btn bsm bc4" onclick="exportarCSV()"><i class="ti ti-file-spreadsheet"></i> Excel</button>
               </div>
@@ -12640,7 +12640,7 @@ function globalSearch(q){
   });
   // Buscar facturas
   ST.facturas.filter(f=>(f.cliente_nom||'').toLowerCase().includes(ql)||(f.ncf||'').includes(q.toUpperCase())).slice(0,5).forEach(f=>{
-    found.push({tipo:'Factura',icon:'📄',ttl:f.cliente_nom,sub:`${f.ncf||'Sin NCF'} · ${fmt(f.total)} · ${f.estado}`,onclick:`nav('facturas');cerrarGlobalSearch();`});
+    found.push({tipo:'Factura',icon:'📄',ttl:f.cliente_nom,sub:`${f.ncf?f.ncf+' · ':''}${fmt(f.total)} · ${f.estado}`,onclick:`nav('facturas');cerrarGlobalSearch();`});
   });
   // Buscar empresas
   ST.empresas.filter(e=>(e.nom||'').toLowerCase().includes(ql)).slice(0,3).forEach(e=>{
