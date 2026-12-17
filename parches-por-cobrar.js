@@ -32,6 +32,7 @@
     case 'cicloDe': return typeof cicloDe === 'function' ? cicloDe : window.cicloDe;
     case 'nxCobroWA': return typeof nxCobroWA === 'function' ? nxCobroWA : window.nxCobroWA;
     case 'verCliente': return typeof verCliente === 'function' ? verCliente : window.verCliente;
+    case 'API': return typeof API !== 'undefined' ? API : window.API;
     case 'nxWa': return typeof nxWa === 'function' ? nxWa : window.nxWa;
     case 'getEstPol': return typeof getEstPol === 'function' ? getEstPol : window.getEstPol;
     case 'nxVencerWA': return typeof nxVencerWA === 'function' ? nxVencerWA : window.nxVencerWA;
@@ -46,6 +47,7 @@
 
   const st = { chip: 'todos', agente: '', q: '', sel: null, modo: 'todo', metodo: 'Efectivo', ciclo: null, cicloCargando: false, cicloViejo: false };
   let cache = null; /* resultado de calcular(): se reusa al escribir en el buscador o tocar un filtro; se borra al refrescar o cobrar */
+  const enviadosHoy = {}; const enVuelo = new Set(); /* avisos mandados desde «Avisos» en esta sesión (para no repetir el mismo día) */
 
   /* ── estilos: tema oscuro por defecto y claro; toques ≥44 px, campos 48 px/16 px, botón principal 54 px ── */
   const css = `
@@ -177,7 +179,13 @@
   function periodoKey(f) { if (f.periodo) return String(f.periodo); if (f.anio && f.mes) return f.anio + '-' + String(f.mes).padStart(2, '0'); return ''; }
   function mesTxt(f) { const k = periodoKey(f).split('-'); const m = Number(k[1]); const a = Number(k[0]); if (!m) return '—'; return MES3[m - 1] + (a && a !== new Date().getFullYear() ? " '" + String(a).slice(2) : ''); }
   function cicloKey() { const mc = G('mesCorte') ? G('mesCorte')() : null; return mc ? mc.anio + '-' + String(mc.mes).padStart(2, '0') : ''; }
+  function avisadoHoy(c) {
+    if (!c) return false; if (enviadosHoy[String(c.id)] === hoyIso()) return true;
+    const f = G('fechaRD'); const t = c.ultimo_aviso_atraso_en; return !!(t && f && f(t) === hoyIso());
+  }
+  function hoyIso() { const h = G('hoyRD'); return h ? h() : new Date().toISOString().slice(0, 10); }
   function avisoTxt(c) {
+    if (c && enviadosHoy[String(c.id)] === hoyIso()) return { txt: 'Aviso hoy', sin: false };
     const t = c && c.ultimo_aviso_atraso_en ? Date.parse(c.ultimo_aviso_atraso_en) : NaN;
     if (!isFinite(t)) return { txt: 'Sin aviso', sin: true };
     const dias = Math.floor((Date.now() - t) / 86400000);
@@ -477,8 +485,16 @@
       '<span class="av-monto">' + esc(dinero(x.total)) + '</span>' + btn('ronda', x.ag.id, !!nxWa(x.ag.tel), 'Enviar lista', 'Poner WhatsApp') + '</div>';
     const filaCli = r => {
       const sub = [r.n ? plural(r.n, 'mes', 'meses') : '', r.da ? 'Deuda anterior' : '', r.aviso].filter(Boolean).join(' · ');
+      /* Botón (dueño 17-dic, opción B): un toque manda la plantilla de recordatorio (mismo envío del servidor que el automático y el
+         Buzón; el servidor calcula el monto con las facturas y anota el aviso). Sin facturas atrasadas (solo deuda anterior) el servidor
+         no lo manda: ahí el botón abre el Buzón. Ya avisado hoy: no se repite. */
+      let b;
+      if (!nxWa(r.c.wa)) b = btn('wa', r.c.id, false, '', 'Poner WhatsApp');
+      else if (avisadoHoy(r.c)) b = '<button type="button" class="av-btn falta" disabled aria-label="Avisado hoy"><i class="ti ti-check" aria-hidden="true"></i><span class="t">Avisado hoy</span></button>';
+      else if (r.totFac > 0.009) b = '<button type="button" class="av-btn" data-acc="aviso" data-id="' + esc(r.c.id) + '"' + (enVuelo.has(String(r.c.id)) ? ' disabled' : '') + ' aria-label="Enviar aviso a ' + esc(r.c.nom || '') + '"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i><span class="t">' + (enVuelo.has(String(r.c.id)) ? 'Enviando…' : 'Enviar aviso') + '</span></button>';
+      else b = btn('wa', r.c.id, true, 'WhatsApp', '');
       return '<div class="av-fila"><div class="av-nom"><b>' + esc(r.c.nom || '') + '</b><small>' + esc(sub) + '</small></div>' +
-        '<span class="av-monto">' + esc(dinero(r.total)) + '</span>' + btn('wa', r.c.id, !!nxWa(r.c.wa), 'WhatsApp', 'Poner WhatsApp') + '</div>';
+        '<span class="av-monto">' + esc(dinero(r.total)) + '</span>' + b + '</div>';
     };
     const filaPol = c => {
       const dd = diasPara(c.fecha_fin); const sub = dd == null ? '' : dd < 0 ? 'Vencida' : dd === 0 ? 'Vence hoy' : 'Vence en ' + plural(dd, 'día', 'días');
@@ -503,11 +519,36 @@
     toast('ok', 'WhatsApp abierto', ag.nom + ' · ' + plural(suyos.length, 'cliente', 'clientes'));
     try { const la = G('logAudit'); if (typeof la === 'function') la('AGENTE_RONDA_WA', ag.nom + ' · ' + suyos.length + ' clientes · ' + dinero(total), 'Cobros'); } catch (e) {}
   }
+  /* Manda la plantilla de recordatorio (rpc whatsapp_recordatorio_manual: la misma del Buzón; recalcula monto y meses en el servidor
+     y, si sale bien, el envío anota clientes.ultimo_aviso_atraso_en igual que el automático). Pide confirmar antes. */
+  async function enviarAviso(id) {
+    const r = calcular().find(x => String(x.c.id) === String(id)); if (!r || enVuelo.has(String(id))) return;
+    const toast = window.toast || (() => {});
+    if (avisadoHoy(r.c)) { toast('warn', 'Ya se avisó hoy', r.c.nom || ''); return; }
+    const conf = window.nxConfirm;
+    const meses = r.deben.map(x => mesTxt(x.f)).join(', ');
+    const texto = (r.c.nom || '') + '\nRecordatorio de pago: ' + dinero(r.totFac) + ' (' + plural(r.n, 'mes', 'meses') + ': ' + meses + ').' + (r.da ? '\nLa deuda anterior no va en el aviso.' : '');
+    const ok = typeof conf === 'function' ? await conf('¿Enviar aviso por WhatsApp?', texto, { ok: 'Enviar', cancel: 'Cancelar', tipo: 'info' }) : false;
+    if (!ok) return;
+    const api = G('API'); if (!api || typeof api.post !== 'function') { toast('err', 'No se envió', 'Sin conexión con el sistema'); return; }
+    enVuelo.add(String(id)); rAvisos();
+    try {
+      const res = await api.post('rpc/whatsapp_recordatorio_manual', { p_cliente_id: r.c.id });
+      enviadosHoy[String(id)] = hoyIso();
+      toast('ok', 'Aviso enviado', (r.c.nom || '') + (res && res.monto ? ' · ' + dinero(res.monto) : ''));
+    } catch (e) {
+      const m = String((e && (e.message || e.msg)) || e || '');
+      toast('err', 'No se envió', /optout|no recibir/i.test(m) ? 'El cliente pidió no recibir WhatsApp' : /no tiene saldo/i.test(m) ? 'Sin facturas atrasadas' : (m.slice(0, 120) || 'Intente de nuevo'));
+    } finally {
+      enVuelo.delete(String(id)); invalidar(); rAvisos(); if (visible()) pintar();
+    }
+  }
   function onClickAvisos(ev) {
     const b = ev.target.closest('[data-acc]'); if (!b || !b.closest('#panelAvisos')) return;
     const id = b.getAttribute('data-id'); const acc = b.getAttribute('data-acc');
     try {
-      if (acc === 'wa') G('nxCobroWA')(id);
+      if (acc === 'aviso') enviarAviso(id);
+      else if (acc === 'wa') G('nxCobroWA')(id);
       else if (acc === 'poliza') G('nxVencerWA')(id);
       else if (acc === 'ronda') rondaAgente(id);
       else if (acc === 'wa-tel' || acc === 'poliza-tel') G('editarCli')(id);
