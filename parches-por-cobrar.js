@@ -32,7 +32,7 @@
     case 'cicloDe': return typeof cicloDe === 'function' ? cicloDe : window.cicloDe;
     case 'nxCobroWA': return typeof nxCobroWA === 'function' ? nxCobroWA : window.nxCobroWA;
     case 'verCliente': return typeof verCliente === 'function' ? verCliente : window.verCliente;
-    case 'exportarCSV': return typeof exportarCSV === 'function' ? exportarCSV : window.exportarCSV;
+    case 'descCSV': return typeof descCSV === 'function' ? descCSV : window.descCSV;
     default: return window[n];
   } } catch (e) { return window[n]; } };
   const dinero = n => { const f = G('fmt'); return f ? f(n) : 'RD$ ' + Math.round(Number(n) || 0).toLocaleString('es-DO'); };
@@ -107,6 +107,7 @@
   :is(#panelPorCobrar,#pcHoja) .pc-op button b{display:block;font-variant-numeric:tabular-nums;white-space:nowrap}
   :is(#panelPorCobrar,#pcHoja) .pc-met{display:flex;flex-wrap:wrap;gap:6px}
   :is(#panelPorCobrar,#pcHoja) .pc-met button{min-height:44px;text-align:center}
+  :is(#panelPorCobrar,#pcHoja) .pc-ag button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   :is(#panelPorCobrar,#pcHoja) :is(.pc-op,.pc-met) button[aria-pressed="true"]{border:2px solid var(--pc-acc);background:var(--pc-sel)}
   :is(#panelPorCobrar,#pcHoja) .pc-nota{font-size:13px;line-height:1.45;color:var(--pc-tx2);background:rgba(148,163,184,.1);border-radius:10px;padding:10px 12px}
   :is(#panelPorCobrar,#pcHoja) .pc-reg{min-height:54px;border-radius:14px;border:0;background:var(--pc-acc);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 8px 22px rgba(37,99,235,.35)}
@@ -168,14 +169,18 @@
       if (typeof saldoDe !== 'function') return;
       const m = facs.length ? (saldoDe(c.id) || {}) : {};
       const deben = facs.map(f => ({ f, tot: Number(f.prima_base || 0) + Number(f.prima_deps || 0), saldo: Number(m[f.id] ?? 0) })).filter(x => x.saldo > 0.009);
+      /* Deuda de antes del sistema (clientes.deuda_anterior): bolsa aparte, no está en las facturas. Se suma al total del cliente
+         y a «Pendiente», y el cliente cuenta como atrasado (es deuda vieja). Se cobra con destino «deuda anterior» en la ventana de siempre. */
+      const da0 = Math.max(0, Number(c.deuda_anterior) || 0); const da = da0 > 0.009 ? da0 : 0;
       /* «Al día»: sin nada pendiente. No suma a las cifras; sirve para cobrar por adelantado, como en la vieja pestaña Cobros. */
-      if (!deben.length) { filas.push(Object.assign(base, { deben: [], total: 0, parcial: false, grupo: 'd', n: 0, cuota: 0, venceHoy: false, aviso: '', sinAviso: false })); return; }
-      const total = deben.reduce((s, x) => s + x.saldo, 0);
+      if (!deben.length && !da) { filas.push(Object.assign(base, { deben: [], totFac: 0, da: 0, total: 0, parcial: false, grupo: 'd', n: 0, cuota: 0, venceHoy: false, aviso: '', sinAviso: false })); return; }
+      const totFac = deben.reduce((s, x) => s + x.saldo, 0);
       const parcial = deben.some(x => x.saldo < x.tot - 0.009);
       const viejos = deben.filter(x => cur && periodoKey(x.f) < cur).length;
-      const grupo = (deben.length >= 2 || (viejos >= 1 && !parcial)) ? 'a' : parcial ? 'c' : 'b';
+      const grupo = (da || deben.length >= 2 || (viejos >= 1 && !parcial)) ? 'a' : parcial ? 'c' : 'b';
       const av = avisoTxt(c);
-      filas.push(Object.assign(base, { deben, total, parcial, grupo, n: deben.length, cuota: deben[0].saldo, cuotaCompleta: deben[0].saldo >= deben[0].tot - 0.009,
+      filas.push(Object.assign(base, { deben, totFac, da, total: totFac + da, parcial, grupo, n: deben.length,
+        cuota: deben.length ? deben[0].saldo : 0, cuotaCompleta: deben.length ? deben[0].saldo >= deben[0].tot - 0.009 : true,
         venceHoy: deben.some(x => periodoKey(x.f) === cur), aviso: av.txt, sinAviso: av.sin }));
     });
     cache = { cli: S.clientes, fac: S.facturas, nf: (S.facturas || []).length, filas };
@@ -219,7 +224,11 @@
     const q = st.q.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     return filas.filter(r => {
       if (st.agente && r.agenteId !== st.agente) return false;
-      if (q && !String(r.c.nom || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q)) return false;
+      if (q) {
+        const txt = [r.c.nom, r.c.numero_poliza].map(v => String(v || '')).join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const dig = q.replace(/\D/g, ''); const ced = String(r.c.cedula || '').replace(/\D/g, ''); const pol = String(r.c.numero_poliza || '').replace(/\D/g, '');
+        if (!txt.includes(q) && !(dig.length >= 3 && (ced.includes(dig) || pol.includes(dig)))) return false;
+      }
       if (st.chip === 'aldia') return r.grupo === 'd';
       if (r.grupo === 'd') return false;
       if (st.chip === 'atrasados') return r.grupo === 'a';
@@ -231,7 +240,7 @@
   }
   function filaHTML(r) {
     const on = st.sel === String(r.c.id); const nom = esc(r.c.nom || 'Cliente');
-    const meses = r.deben.map(x => '<span class="pc-mes">' + esc(mesTxt(x.f)) + '</span>').join('');
+    const meses = r.deben.map(x => '<span class="pc-mes">' + esc(mesTxt(x.f)) + '</span>').join('') + (r.da ? '<span class="pc-mes">Deuda anterior</span>' : '');
     const det = [r.plan && ('Plan ' + r.plan.replace(/^plan\s+/i, '')), r.agente].filter(Boolean).join(' · ');
     return '<div class="pc-fila' + (on ? ' sel' : '') + '" data-cid="' + esc(r.c.id) + '">' +
       '<button type="button" class="pc-nom" data-acc="ver" aria-label="Ver la ficha de ' + nom + '"><b>' + nom + '</b><small>' + esc(det) + '</small>' + (r.aviso ? '<small class="pc-aviso">' + esc(r.aviso) + '</small>' : '') + '</button>' +
@@ -244,19 +253,19 @@
     return '<section class="pc-grupo g-' + cls + '"><div class="pc-gt"><i class="pt" style="background:' + color + '" aria-hidden="true"></i>' + esc(titulo) + ' <span>' + filas.length + '</span></div>' + filas.map(filaHTML).join('') + '</section>';
   }
   function panelHTML(r) {
-    if (!r) return '<div class="t">Cobro rápido</div><div class="r">Toque «Cobrar» en un cliente</div>';
-    const monto = st.modo === 'cuota' ? r.cuota : r.total;
+    const monto = montoDe(r);
     const bancario = st.metodo !== 'Efectivo';
     const meses = r.deben.map(x => mesTxt(x.f)).join(', ');
     /* «Una parte»: lo que falta del mes más viejo. Si ese mes está entero es «Un mes»; si ya abonaron algo, «Completar …». */
     const viejo = r.deben[0] ? mesTxt(r.deben[0].f) : '';
     const unaParte = r.cuotaCompleta ? 'Solo ' + viejo : 'Completar ' + viejo;
-    const opciones = r.n > 1 || !r.cuotaCompleta
-      ? '<button type="button" data-acc="modo" data-v="todo" aria-pressed="' + (st.modo === 'todo') + '">Todo<b>' + esc(dinero(r.total)) + '</b></button>' +
-        '<button type="button" data-acc="modo" data-v="cuota" aria-pressed="' + (st.modo === 'cuota') + '">' + esc(unaParte) + '<b>' + esc(dinero(r.cuota)) + '</b></button>'
-      : '<button type="button" data-acc="modo" data-v="todo" aria-pressed="true">Todo<b>' + esc(dinero(r.total)) + '</b></button>';
+    const op = (v, txt, m) => '<button type="button" data-acc="modo" data-v="' + v + '" aria-pressed="' + (st.modo === v) + '">' + esc(txt) + '<b>' + esc(dinero(m)) + '</b></button>';
+    /* La deuda anterior se cobra aparte (la ventana de cobro la aplica a su propia bolsa), por eso va como opción propia. */
+    const opciones = (r.n ? op('todo', r.da ? 'Meses' : 'Todo', r.totFac) : '') +
+      (r.n > 1 ? op('cuota', unaParte, r.cuota) : '') + /* con un solo mes, «Completar» cobraría lo mismo que «Meses»/«Todo» */
+      (r.da ? op('ant', 'Deuda anterior', r.da) : '');
     return '<button type="button" class="pc-cerrar" data-acc="cerrar" aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button>' +
-      '<div><div class="t">Cobro rápido</div><h3>' + esc(r.c.nom || 'Cliente') + '</h3><div class="r">' + esc(r.n + (r.n > 1 ? ' meses' : ' mes') + ' · ' + meses) + '</div></div>' +
+      '<div><div class="t">Cobro rápido</div><h3>' + esc(r.c.nom || 'Cliente') + '</h3><div class="r">' + esc([r.n ? r.n + (r.n > 1 ? ' meses' : ' mes') + ' · ' + meses : '', r.da ? 'Deuda anterior ' + dinero(r.da) : ''].filter(Boolean).join(' · ')) + '</div></div>' +
       '<div><div class="q">Monto</div><div class="pc-op">' + opciones + '</div></div>' +
       '<div><div class="q">Método <button type="button" class="nxInfoI pc-i" data-acc="info" aria-label="Más información" aria-expanded="false"><span aria-hidden="true">i</span></button>' +
         '<span class="pc-nota-txt" hidden>' + (bancario
@@ -264,8 +273,12 @@
           : 'El efectivo queda en custodia de quien lo recibió hasta que lo entregue.') + ' El pago se aplica primero a los meses más viejos.</span></div>' +
         '<div class="pc-met">' + ['Efectivo', 'Transferencia', 'Depósito'].map(m =>
         '<button type="button" data-acc="met" data-v="' + m + '" aria-pressed="' + (st.metodo === m) + '">' + m + '</button>').join('') + '</div></div>' +
+      /* Efectivo: a quién se le entregó (queda en su custodia). Misma lista y mismo agente por defecto que la ventana de cobro. */
+      (bancario ? '' : '<div><div class="q">Recibido por</div><div class="pc-met pc-ag">' + ((G('ST') || {}).agentes || []).map(a =>
+        '<button type="button" data-acc="recibe" data-v="' + esc(a.id) + '" aria-pressed="' + (st.recibe === String(a.id)) + '">' + esc(a.nom || '') + '</button>').join('') + '</div></div>') +
       '<button type="button" class="pc-reg" data-acc="registrar">Cobrar ' + esc(dinero(monto)) + '</button>';
   }
+  function montoDe(r) { return st.modo === 'ant' ? r.da : st.modo === 'cuota' ? r.cuota : r.totFac; }
   /* Cabecera (título, buscador y Excel): se pinta UNA vez. Así el buscador no se reemplaza mientras se escribe
      (en el iPhone, cambiar un campo con el foco puede cerrar el teclado o romper las tildes). */
   function pintarCab() {
@@ -273,7 +286,7 @@
     const mc = G('mesCorte') ? G('mesCorte')() : null;
     let pm = mc ? mc.mes + 1 : 0; if (pm > 12) pm = 1;
     cab.innerHTML = '<div style="flex:1 1 200px"><h2>Cobrar</h2>' + (mc ? '<p>Ciclo 20 ' + MESL[mc.mes - 1].slice(0, 3) + ' – 20 ' + MESL[(pm || 1) - 1].slice(0, 3) + '</p>' : '') + '</div>' +
-      '<label class="pc-busca"><i class="ti ti-search" aria-hidden="true"></i><input id="pcQ" type="search" placeholder="Buscar cliente" aria-label="Buscar cliente" autocomplete="off"></label>' +
+      '<label class="pc-busca"><i class="ti ti-search" aria-hidden="true"></i><input id="pcQ" type="search" placeholder="Cliente, cédula o póliza" aria-label="Buscar por cliente, cédula o póliza" autocomplete="off"></label>' +
       '<button type="button" class="pc-excel" data-acc="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>';
   }
   function pintar() {
@@ -286,7 +299,7 @@
     const C = filas.filter(r => r.grupo === 'c').sort((x, y) => y.total - x.total);
     const D = filas.filter(r => r.grupo === 'd').sort((x, y) => String(x.c.nom || '').localeCompare(String(y.c.nom || '')));
     const falta = deben.reduce((s, r) => s + r.total, 0);
-    const atr2 = deben.filter(r => r.n >= 2); const vencen = deben.filter(r => r.venceHoy);
+    const atr = deben.filter(r => r.grupo === 'a'); const vencen = deben.filter(r => r.venceHoy);
     const dias = G('nxDiasParaCorte') ? G('nxDiasParaCorte')() : null;
     const cuenta = k => todas.filter(r => k === 'aldia' ? r.grupo === 'd' : r.grupo === 'd' ? false : k === 'todos' ? true : k === 'atrasados' ? r.grupo === 'a' : k === 'mes' ? r.grupo === 'b' : k === 'parciales' ? r.grupo === 'c' : r.sinAviso).length;
     const chips = [['todos', 'Todos'], ['atrasados', 'Atrasados'], ['mes', 'Este mes'], ['parciales', 'Parciales'], ['sinaviso', 'Sin aviso'], ['aldia', 'Al día']];
@@ -296,7 +309,7 @@
     w.innerHTML =
       '<div class="pc-kpis">' +
         '<div class="pc-kpi"><div class="l">Pendiente</div><div class="v">' + esc(dinero(falta)) + '</div><div class="s">' + deben.length + (deben.length === 1 ? ' cliente' : ' clientes') + '</div></div>' +
-        '<div class="pc-kpi mal"><div class="l">Atrasados 2+ meses</div><div class="v">' + atr2.length + '</div><div class="s">' + esc(dinero(atr2.reduce((s, r) => s + r.total, 0))) + '</div></div>' +
+        '<div class="pc-kpi mal"><div class="l">Atrasados</div><div class="v">' + atr.length + '</div><div class="s">' + esc(dinero(atr.reduce((s, r) => s + r.total, 0))) + '</div></div>' +
         '<div class="pc-kpi aviso"><div class="l">Vence el 20</div><div class="v">' + vencen.length + '</div><div class="s">' + (dias == null ? '' : dias === 0 ? 'Hoy' : dias === 1 ? 'Falta 1 día' : 'Faltan ' + dias + ' días') + '</div></div>' +
         '<div class="pc-kpi ok"><div class="l">Cobrado del ciclo</div><div class="v">' + (ciclo && ciclo.ok ? esc(dinero(ciclo.total)) : ciclo ? '—' : '…') + '</div><div class="s">' + (ciclo && ciclo.ok ? ciclo.n + (ciclo.n === 1 ? ' pago' : ' pagos') : ciclo ? 'No se pudo cargar' : 'Cargando') + '</div></div>' +
       '</div>' +
@@ -327,17 +340,34 @@
     if (acc === 'chip') { st.chip = b.getAttribute('data-v'); pintar(); }
     else if (acc === 'wa' && cid) { try { const f = G('nxCobroWA') || window.nxRecordarPago; if (typeof f === 'function') f(cid); } catch (e) {} }
     else if (acc === 'ver' && cid) { try { const f = G('verCliente'); if (typeof f === 'function') f(cid); } catch (e) {} }
-    else if (acc === 'excel') { try { const f = G('exportarCSV'); if (typeof f === 'function') f(); } catch (e) {} }
+    else if (acc === 'excel') excel();
     else if (acc === 'cobrar' && cid) {
       const r = calcular().find(x => String(x.c.id) === cid);
       if (r && r.grupo === 'd') { const ab = G('abrirAbono'); if (typeof ab === 'function') ab(r.c.id); return; } /* al día: la ventana de siempre, con «Adelantar» */
-      st.sel = cid; st.modo = 'todo'; pintar();
+      st.sel = cid; st.modo = r && !r.n && r.da ? 'ant' : 'todo'; st.recibe = r && r.c.agente_id ? String(r.c.agente_id) : ''; pintar();
     }
     else if (acc === 'modo') { st.modo = b.getAttribute('data-v'); pintar(); }
     else if (acc === 'met') { st.metodo = b.getAttribute('data-v'); pintar(); }
+    else if (acc === 'recibe') { st.recibe = b.getAttribute('data-v'); pintar(); }
     else if (acc === 'cerrar') { st.sel = null; pintar(); }
     else if (acc === 'registrar') registrar();
     else if (acc === 'info') info(b);
+  }
+  /* Excel de lo que se ve en la bandeja (mismo filtro, grupos y montos), con descCSV() del sistema. */
+  function excel() {
+    const dl = G('descCSV'); if (typeof dl !== 'function') return;
+    const GR = { a: 'Atrasados', b: 'Este mes', c: 'Parciales', d: 'Al día' };
+    const orden = { a: 0, b: 1, c: 2, d: 3 };
+    const filas = filtrar(calcular()).slice().sort((x, y) => orden[x.grupo] - orden[y.grupo] || y.total - x.total);
+    const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
+    const hoy = G('hoyRD') ? G('hoyRD')() : new Date().toISOString().slice(0, 10);
+    const rows = [['Cobrar — ' + hoy], ['Clientes: ' + filas.length], [],
+      ['GRUPO', 'CLIENTE', 'CÉDULA', 'PÓLIZA', 'AGENTE', 'PLAN', 'MESES', 'MESES RD$', 'DEUDA ANTERIOR RD$', 'TOTAL RD$', 'ÚLTIMO AVISO']];
+    filas.forEach(r => rows.push([GR[r.grupo] || '', r.c.nom || '', r.c.cedula || '', r.c.numero_poliza || '', r.agente || '', r.plan || '',
+      r.deben.map(x => mesTxt(x.f)).join(', '), r2(r.totFac), r2(r.da), r2(r.total), r.aviso || '']));
+    rows.push([], ['TOTAL', '', '', '', '', '', '', r2(filas.reduce((s, r) => s + r.totFac, 0)), r2(filas.reduce((s, r) => s + r.da, 0)), r2(filas.reduce((s, r) => s + r.total, 0)), '']);
+    dl(rows, 'NEXUS_Cobrar_' + hoy + '.csv');
+    try { window.toast && window.toast('ok', 'Excel listo', filas.length + (filas.length === 1 ? ' cliente' : ' clientes')); } catch (e) {}
   }
   /* ⓘ: misma burbuja (#nxInfoTip) y mismo botón (.nxInfoI) que el resto del sistema; el cierre al tocar fuera lo hace el sistema. */
   function info(b) {
@@ -360,15 +390,27 @@
   function registrar() {
     const r = calcular().find(x => String(x.c.id) === st.sel); if (!r) return;
     const abrir = G('abrirAbono'); if (typeof abrir !== 'function') { try { window.toast && window.toast('err', 'No se pudo abrir el cobro', ''); } catch (e) {} return; }
-    const monto = st.modo === 'cuota' ? r.cuota : r.total;
-    const metodo = st.metodo;
+    const monto = montoDe(r); const destino = st.modo === 'ant' ? 'deuda_anterior' : 'facturas';
+    const metodo = st.metodo; const recibe = metodo === 'Efectivo' ? st.recibe : '';
     const llenar = () => {
       try {
+        /* destino: a qué se aplica el pago (solo aparece si el cliente trae deuda anterior); se toca el mismo botón que tocaría la persona */
+        const sd = d.getElementById('aDestino');
+        if (sd && sd.value !== destino) {
+          const ch = d.querySelector('#aDestinoChips .nxOptChip[data-v="' + destino + '"]');
+          if (ch) ch.click(); else { sd.value = destino; sd.dispatchEvent(new Event('change', { bubbles: true })); }
+        }
         /* método: se toca el mismo botón que tocaría la persona (marca el botón y muestra los bancos) */
         const s = d.getElementById('aMet');
         if (s && s.value !== metodo) {
           const chip = d.querySelector('#aMetChips .nxOptChip[data-v="' + metodo + '"]');
           if (chip) chip.click(); else { s.value = metodo; s.dispatchEvent(new Event('change', { bubbles: true })); }
+        }
+        /* efectivo: quién lo recibió; se toca el mismo botón de «Recibido por» que tocaría la persona */
+        const sa = d.getElementById('aAgente');
+        if (recibe && sa && sa.value !== recibe) {
+          const ch = d.querySelector('#aAgenteChips .nxOptChip[data-v="' + recibe + '"]');
+          if (ch) ch.click(); else { sa.value = recibe; sa.dispatchEvent(new Event('change', { bubbles: true })); }
         }
         const m = d.getElementById('aMnt');
         if (m) { const v = Math.round(monto * 100) / 100; m.value = window.nxMoney ? window.nxMoney.format(String(v)) : String(v); m.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -388,7 +430,7 @@
   function envolverSwitchTab() {
     const orig = window.switchTab; if (typeof orig !== 'function' || orig.__nxPorCobrar) return !!(orig && orig.__nxPorCobrar);
     const nuevo = function (tab) {
-      if (tab === 'porcobrar' || tab === 'cob') return mostrar();
+      if (tab === 'porcobrar' || tab === 'cob' || (tab === 'fact' && st.navFact)) return mostrar(); /* al entrar a Facturas desde el menú abre «Cobrar» */
       const p = d.getElementById('panelPorCobrar'); if (p) p.style.display = 'none';
       const h = d.getElementById('pcHoja'); if (h) h.remove(); st.sel = null;
       const t = d.getElementById('tabPorCobrar'); if (t) t.classList.remove('is-active');
@@ -415,7 +457,9 @@
       const ok = !!d.querySelector('#v-facturas .nxft-tabs') && typeof window.switchTab === 'function';
       if (ok || i > 60) {
         ponerCSS(); html.classList.add('nx-porcobrar'); tabEl(); panelEl(); envolverSwitchTab(); envolverRefresco();
-        try { const n0 = window.nav; if (typeof n0 === 'function' && !n0.__nxPorCobrar) { const n1 = function () { const h = d.getElementById('pcHoja'); if (h) h.remove(); st.sel = null; return n0.apply(this, arguments); }; n1.__nxPorCobrar = true; Object.keys(n0).forEach(k => { try { n1[k] = n0[k]; } catch (e) {} }); window.nav = n1; } } catch (e) {}
+        try { const n0 = window.nav; if (typeof n0 === 'function' && !n0.__nxPorCobrar) { /* Solo el MENÚ abre «Cobrar»: el menú llama nav('facturas', this) con el botón tocado; los atajos (Inicio, ficha del cliente, búsqueda,
+           facturación automática, volver al último lugar) pasan null y siguen abriendo la lista de facturas, como antes. */
+        const n1 = function (view, el) { const h = d.getElementById('pcHoja'); if (h) h.remove(); st.sel = null; st.navFact = view === 'facturas' && !!el && el.nodeType === 1; try { return n0.apply(this, arguments); } finally { st.navFact = false; } }; n1.__nxPorCobrar = true; Object.keys(n0).forEach(k => { try { n1[k] = n0[k]; } catch (e) {} }); window.nav = n1; } } catch (e) {}
         setTimeout(envolverRegAbono, 1500);
         return;
       }

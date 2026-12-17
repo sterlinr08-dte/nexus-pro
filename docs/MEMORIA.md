@@ -55,6 +55,8 @@
 
 - 17-dic-2026: publicados #622 (2 decimales en todo el sistema) y #623 («Por cobrar»). El dueño pidió renombrarla «Cobrar»: rama `claude/cobrar-nombre`, sin publicar.
 
+- 17-dic-2026: «Cobrar», segunda revisión («Mándale todo»): deuda anterior en la bandeja, Excel propio, «Atrasados» = grupo, buscador por cédula y póliza, y Facturas abre en «Cobrar». Rama `claude/cobrar-revision-2`, SIN publicar. Bitácora 2026-12-17-0920.
+
 ## 3. Qué tenemos funcionando (producción = build **6084**, PR #594, 01-dic-2026; corregido 02-dic: el título decía 59.82/PR #449 del 06-nov)
 | Módulo | Estado / versión |
 |---|---|
