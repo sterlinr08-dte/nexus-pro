@@ -19,7 +19,7 @@ function esc(s){try{return escHtml(s);}catch(_){return String(s==null?'':s).repl
 function capa(){return document.documentElement.classList.contains('nx-pane');}
 function ancho(){return window.innerWidth>=1100;}
 function limpio(id){return String(id==null?'':id).replace(/[^\w-]/g,'');}
-function dinero(n){try{return fmt(n);}catch(_){return 'RD$ '+Math.round(n||0).toLocaleString('es-DO');}}
+function dinero(n){try{return fmt(n);}catch(_){return 'RD$ '+(Number(n)||0).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2});}}
 function fechaCorta(s){if(!s)return'';try{var d=new Date(String(s).length<=10?s+'T12:00:00':s);return d.toLocaleDateString('es-DO',{day:'numeric',month:'short',year:'numeric'});}catch(_){return String(s).slice(0,10);}}
 
 /* ── Qué se puede abrir en cada lista ── */

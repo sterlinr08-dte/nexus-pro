@@ -33,7 +33,7 @@ const STX=()=>{try{return window.ST||ST||{}}catch(e){return window.ST||{}}};
 const SES=()=>{try{return window.sesion||sesion||null}catch(e){return window.sesion||null}};
 const api=()=>{try{return window.API||API}catch(e){return window.API||null}};
 const esc=v=>{try{return escHtml(String(v??''))}catch(e){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}};
-const money=v=>{try{return fmt(Number(v)||0)}catch(e){return 'RD$ '+Math.round(Number(v)||0).toLocaleString('es-DO')}};
+const money=v=>{try{return fmt(Number(v)||0)}catch(e){return 'RD$ '+(Number(v)||0).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2})}};
 const deps=c=>Array.isArray(c&&c.deps)?c.deps:[];
 const balance=c=>{try{return Number(pendTot(c))||0}catch(e){return Math.max(0,Number(c&&c.deuda_total||0)-Number(c&&c.pagado||0)+Number(c&&c.deuda_anterior||0))}};
 const prima=c=>{try{return Number(getTot(c))||0}catch(e){return Number(c&&c.precio_titular||0)+deps(c).length*Number(c&&c.precio_dep||0)}};

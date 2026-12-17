@@ -26,7 +26,7 @@
   // window.toast recibe HTML: aquí se queda solo el texto, en una línea.
   const plano=v=>String(v??'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>')
     .replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
-  const dinero=n=>'RD$ '+Math.round(Number(n)||0).toLocaleString('es-DO');   // mismo formato que fmt() de index.html
+  const dinero=n=>'RD$ '+(Math.round((Number(n)||0)*100)/100).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2});   // mismo formato que fmt() de index.html
   const mayus=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
   let serie=0;
 

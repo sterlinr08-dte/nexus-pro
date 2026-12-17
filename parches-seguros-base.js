@@ -799,7 +799,7 @@
   function money(v) {
     if (typeof window.fmt === "function") return window.fmt(Number(v || 0));
     return "RD$ " + Number(v || 0).toLocaleString("es-DO", {
-      minimumFractionDigits: 0,
+      minimumFractionDigits: 2,
       maximumFractionDigits: 2
     });
   }
@@ -1340,7 +1340,7 @@
   function getFmt() {
     return (typeof fmt === 'function') ? fmt :
       (n => 'RD$ ' + Number(n||0).toLocaleString('en-US',
-        {minimumFractionDigits: 0, maximumFractionDigits: 0}));
+        {minimumFractionDigits: 2, maximumFractionDigits: 2}));
   }
   function fmtCorto(n) {
     n = Number(n || 0);
@@ -2658,7 +2658,7 @@
         }
       }
       const nombreAg = (st().agentes || []).find(a => String(a.id) === String(agente_id))?.nom || agente_id;
-      toastSafe('ok', 'Entrega registrada', `${nombreAg} entregó RD$ ${monto.toLocaleString()}`);
+      toastSafe('ok', 'Entrega registrada', `${nombreAg} entregó RD$ ${Number(monto || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
       window.nxCerrarEntregaAdmin();
       if (typeof window.nxRefrescarSolicitudes === 'function') await window.nxRefrescarSolicitudes();
       if (document.getElementById('nxDetallesCobroV1')?.style.display !== 'none' && typeof renderDetallesCobro === 'function') await renderDetallesCobro();
@@ -4756,7 +4756,7 @@
   }
   function getFmt() {
     return (typeof fmt === 'function') ? fmt :
-      (n => 'RD$ ' + Number(n||0).toLocaleString('en-US', {minimumFractionDigits:0, maximumFractionDigits:0}));
+      (n => 'RD$ ' + Number(n||0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}));
   }
   function esAdmin() {
     try { return (typeof sesion !== 'undefined') && sesion?.rol === 'admin'; }
@@ -8925,7 +8925,7 @@
   if (window.__NEXUS_CIERRE_MES__) return;
   window.__NEXUS_CIERRE_MES__ = true;
 
-  const F = n => 'RD$ ' + Math.round(n || 0).toLocaleString('es-DO');
+  const F = n => 'RD$ ' + (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const MESES_NOM = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
   function esAdminCierre() {
@@ -9321,7 +9321,7 @@
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]));
   }
   function fmt(n) {
-    return 'RD$ ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    return 'RD$ ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   function fmtFecha(iso) {
     if (!iso) return '—';

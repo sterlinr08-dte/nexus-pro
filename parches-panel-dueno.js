@@ -6,7 +6,7 @@
   'use strict';
   function getAPI() { try { return (typeof API !== 'undefined') ? API : window.API; } catch (e) { return window.API; } }
   function _esc(s) { try { return esc(s); } catch (e) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); } }
-  function _fmt(n) { try { return fmt(n); } catch (e) { return 'RD$ ' + (Number(n) || 0).toLocaleString('es-DO'); } }
+  function _fmt(n) { try { return fmt(n); } catch (e) { return 'RD$ ' + (Number(n) || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); } }
 
   async function esSuper() { try { var r = await getAPI().post('rpc/mi_es_superadmin', {}); return r === true || r === 'true'; } catch (e) { return false; } }
 
@@ -71,7 +71,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[c]; }); }
   // Buscador estándar (reglamento del dueño): respaldo por si index.html aún no trae
   // nxBuscaHTML en caché (mismo criterio que ya usa AGUAPRO/POS).
-  function fmt(n) { return 'RD$ ' + Math.round(Number(n || 0)).toLocaleString('en-US'); }
+  function fmt(n) { return 'RD$ ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function toast() { try { return window.toast.apply(null, arguments); } catch (e) {} }
   function val(id) { var e = document.getElementById(id); return e ? e.value : ''; }
   function moneyVal(id) { var e = document.getElementById(id); if (!e) return 0; try { if (window.nxMoney && window.nxMoney.parse) return Number(window.nxMoney.parse(e.value)) || 0; } catch (er) {} return Number(String(e.value).replace(/[^0-9.-]/g, '')) || 0; }
@@ -494,7 +494,7 @@
 (function () {
   function getAPI() { try { return (typeof API !== 'undefined') ? API : window.API; } catch (e) { return window.API; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[c]; }); }
-  function fmt(n) { return 'RD$ ' + Math.round(Number(n || 0)).toLocaleString('en-US'); }
+  function fmt(n) { return 'RD$ ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function toast() { try { return window.toast.apply(null, arguments); } catch (e) {} }
   function val(id) { var e = document.getElementById(id); return e ? e.value : ''; }
   function moneyVal(id) { var e = document.getElementById(id); if (!e) return 0; try { if (window.nxMoney && window.nxMoney.parse) return Number(window.nxMoney.parse(e.value)) || 0; } catch (er) {} return Number(String(e.value).replace(/[^0-9.-]/g, '')) || 0; }
