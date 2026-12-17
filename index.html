@@ -16226,6 +16226,9 @@ function _saldoFacturasCliente(cid){
 // saldo real (_saldoFacturasCliente), factura por factura — reemplaza la lógica vieja que
 // solo tocaba las facturas 'Pendiente' y por eso una que ya estaba 'Parcial' se quedaba
 // pegada así para siempre aunque un cobro posterior la terminara de pagar.
+// 17-dic-2026 (dueño, opción A): SOLO para la pantalla. Ya no escribe en la base: el estado lo guarda el servidor
+// (seguros_resync_estado_facturas) al facturar, cobrar y reversar, y nx_facturas_proteger no deja que un agente o
+// cajero lo cambie directo. Misma regla que el servidor; si algo difiere, al recargar manda la base.
 async function resyncEstadoFacturas(cid){
   const saldoMap=_saldoFacturasCliente(cid);
   const facs=ST.facturas.filter(f=>String(f.cliente_id)===String(cid)&&f.estado!=='Anulada');
@@ -16233,9 +16236,7 @@ async function resyncEstadoFacturas(cid){
     const tot=Number(f.prima_base||0)+Number(f.prima_deps||0);
     const saldo=saldoMap[f.id]??tot;
     const nuevoEstado=saldo<=0.009?'Pagado':(saldo<tot-0.009?'Parcial':'Pendiente');
-    if(nuevoEstado!==f.estado){
-      try{await API.patch('facturas',`id=eq.${f.id}`,{estado:nuevoEstado});f.estado=nuevoEstado;}catch(e){}
-    }
+    if(nuevoEstado!==f.estado)f.estado=nuevoEstado;
   }
 }
 // NPGS §4 y §10: Anular NUNCA va del mismo tamaño y pegado a Cobrar (en el celular el dedo
