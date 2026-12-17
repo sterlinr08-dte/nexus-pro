@@ -46,7 +46,6 @@
   #panelPorCobrar,#pcHoja{--pc-tx:#0f172a;--pc-tx2:#475569;--pc-bd:#e2e8f0;--pc-card:#fff;--pc-sel:#eff6ff;--pc-acc:#2563EB}
   :is(html.tema-glass-oscuro,body.tema-premium) :is(#panelPorCobrar,#pcHoja){--pc-tx:#f1f5f9;--pc-tx2:#94a3b8;--pc-bd:rgba(148,163,184,.22);--pc-card:rgba(15,23,42,.55);--pc-sel:rgba(37,99,235,.18)}
   :is(#panelPorCobrar,#pcHoja) :is(div,span,b,small,h2,h3,p,button,input,select,label,section){text-transform:none}
-  :is(#panelPorCobrar,#pcHoja) :is(.pc-kpi .l,.pc-panel .t){text-transform:uppercase;letter-spacing:.04em}
   #panelPorCobrar .pc-wrap{display:flex;flex-direction:column;gap:14px;color:var(--pc-tx)}
   #panelPorCobrar .pc-cab{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
   #panelPorCobrar .pc-cab h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--pc-tx)}
@@ -57,7 +56,7 @@
   #panelPorCobrar .pc-busca input#pcQ:not(#_a):not(#_b){flex:1;min-width:0;height:100%;border:0!important;outline:0;box-shadow:none!important;padding:0!important;margin:0;border-radius:0!important;background:transparent!important;color:var(--pc-tx);font:inherit;font-size:16px}
   #panelPorCobrar .pc-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
   #panelPorCobrar .pc-kpi{border-radius:14px;padding:12px 14px;border:1px solid var(--pc-bd);background:var(--pc-card);min-width:0}
-  #panelPorCobrar .pc-kpi .l{font-size:12.5px;color:var(--pc-tx2);font-weight:600}
+  #panelPorCobrar .pc-kpi .l{font-size:13px;color:var(--pc-tx2);font-weight:600}
   #panelPorCobrar .pc-kpi .v{font-size:21px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #panelPorCobrar .pc-kpi .s{font-size:12.5px;color:var(--pc-tx2);margin-top:2px}
   #panelPorCobrar .pc-kpi.mal .v{color:#b91c1c} #panelPorCobrar .pc-kpi.aviso .v{color:#b45309} #panelPorCobrar .pc-kpi.ok .v{color:#15803d}
@@ -97,7 +96,7 @@
   #panelPorCobrar .pc-cobrar{min-height:44px;padding:0 18px;flex:none;border-radius:12px;border:0;background:var(--pc-acc);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
   #panelPorCobrar .pc-vacio{padding:28px 16px;text-align:center;color:var(--pc-tx2);font-size:14px}
   :is(#panelPorCobrar,#pcHoja) .pc-panel{flex:1 1 300px;max-width:380px;box-sizing:border-box;border:1px solid var(--pc-acc);background:var(--pc-card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px}
-  :is(#panelPorCobrar,#pcHoja) .pc-panel .t{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--pc-acc)}
+  :is(#panelPorCobrar,#pcHoja) .pc-panel .t{font-size:13px;font-weight:700;color:var(--pc-acc)}
   :is(#panelPorCobrar,#pcHoja) .pc-panel h3{margin:2px 0 0;font-size:19px;font-weight:700}
   :is(#panelPorCobrar,#pcHoja) .pc-panel .r{font-size:13px;color:var(--pc-tx2)}
   :is(#panelPorCobrar,#pcHoja) .pc-panel .q{font-size:13.5px;font-weight:600;margin-bottom:6px}
@@ -110,6 +109,8 @@
   :is(#panelPorCobrar,#pcHoja) .pc-nota{font-size:13px;line-height:1.45;color:var(--pc-tx2);background:rgba(148,163,184,.1);border-radius:10px;padding:10px 12px}
   :is(#panelPorCobrar,#pcHoja) .pc-reg{min-height:54px;border-radius:14px;border:0;background:var(--pc-acc);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 8px 22px rgba(37,99,235,.35)}
   :is(#panelPorCobrar,#pcHoja) .pc-cerrar{display:none}
+  :is(#panelPorCobrar,#pcHoja) .pc-i{display:inline-grid;place-items:center;vertical-align:middle;width:44px;height:44px;margin:-12px -10px -12px -4px;padding:0;border:0;background:transparent;cursor:pointer;color:var(--pc-acc)}
+  :is(#panelPorCobrar,#pcHoja) .pc-i>span{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:italic 700 12px/1 Georgia,serif;box-shadow:inset 0 0 0 1.5px currentColor}
   #panelPorCobrar button:focus-visible,#panelPorCobrar select:focus-visible,#pcHoja button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(59,130,246,.45)}
   #panelPorCobrar button:active,#pcHoja button:active{transform:scale(.97)}
   @media (max-width:900px){
@@ -132,7 +133,7 @@
   function cicloKey() { const mc = G('mesCorte') ? G('mesCorte')() : null; return mc ? mc.anio + '-' + String(mc.mes).padStart(2, '0') : ''; }
   function avisoTxt(c) {
     const t = c && c.ultimo_aviso_atraso_en ? Date.parse(c.ultimo_aviso_atraso_en) : NaN;
-    if (!isFinite(t)) return { txt: 'Sin aviso enviado', sin: true };
+    if (!isFinite(t)) return { txt: 'Sin aviso', sin: true };
     const dias = Math.floor((Date.now() - t) / 86400000);
     return { txt: dias <= 0 ? 'Aviso hoy' : dias === 1 ? 'Aviso ayer' : 'Aviso hace ' + dias + ' días', sin: false };
   }
@@ -226,30 +227,30 @@
   }
   function grupoHTML(cls, titulo, sub, color, filas) {
     if (!filas.length) return '';
-    return '<section class="pc-grupo g-' + cls + '"><div class="pc-gt"><i class="pt" style="background:' + color + '" aria-hidden="true"></i>' + esc(titulo) + ' <span>' + esc(sub) + '</span></div>' + filas.map(filaHTML).join('') + '</section>';
+    return '<section class="pc-grupo g-' + cls + '"><div class="pc-gt"><i class="pt" style="background:' + color + '" aria-hidden="true"></i>' + esc(titulo) + ' <span>' + filas.length + '</span></div>' + filas.map(filaHTML).join('') + '</section>';
   }
   function panelHTML(r) {
-    if (!r) return '<div class="t">COBRO RÁPIDO</div><div class="r">Elija un cliente de la lista y toque <b>Cobrar</b>.</div>';
+    if (!r) return '<div class="t">Cobro rápido</div><div class="r">Toque «Cobrar» en un cliente</div>';
     const monto = st.modo === 'cuota' ? r.cuota : r.total;
     const bancario = st.metodo !== 'Efectivo';
     const meses = r.deben.map(x => mesTxt(x.f)).join(', ');
     /* «Una parte»: lo que falta del mes más viejo. Si ese mes está entero es «Un mes»; si ya abonaron algo, «Completar …». */
     const viejo = r.deben[0] ? mesTxt(r.deben[0].f) : '';
-    const unaParte = r.cuotaCompleta ? 'Un mes (' + viejo + ')' : 'Completar ' + viejo;
+    const unaParte = r.cuotaCompleta ? 'Solo ' + viejo : 'Completar ' + viejo;
     const opciones = r.n > 1 || !r.cuotaCompleta
-      ? '<button type="button" data-acc="modo" data-v="todo" aria-pressed="' + (st.modo === 'todo') + '">Todo lo que debe<b>' + esc(dinero(r.total)) + '</b></button>' +
+      ? '<button type="button" data-acc="modo" data-v="todo" aria-pressed="' + (st.modo === 'todo') + '">Todo<b>' + esc(dinero(r.total)) + '</b></button>' +
         '<button type="button" data-acc="modo" data-v="cuota" aria-pressed="' + (st.modo === 'cuota') + '">' + esc(unaParte) + '<b>' + esc(dinero(r.cuota)) + '</b></button>'
-      : '<button type="button" data-acc="modo" data-v="todo" aria-pressed="true">Todo lo que debe<b>' + esc(dinero(r.total)) + '</b></button>';
+      : '<button type="button" data-acc="modo" data-v="todo" aria-pressed="true">Todo<b>' + esc(dinero(r.total)) + '</b></button>';
     return '<button type="button" class="pc-cerrar" data-acc="cerrar" aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button>' +
-      '<div><div class="t">COBRO RÁPIDO</div><h3>' + esc(r.c.nom || 'Cliente') + '</h3><div class="r">' + esc(r.n + (r.n > 1 ? ' meses' : ' mes') + ' · ' + meses) + '</div></div>' +
-      '<div><div class="q">¿Cuánto?</div><div class="pc-op">' + opciones + '</div></div>' +
-      '<div><div class="q">¿Cómo pagó?</div><div class="pc-met">' + ['Efectivo', 'Transferencia', 'Depósito'].map(m =>
+      '<div><div class="t">Cobro rápido</div><h3>' + esc(r.c.nom || 'Cliente') + '</h3><div class="r">' + esc(r.n + (r.n > 1 ? ' meses' : ' mes') + ' · ' + meses) + '</div></div>' +
+      '<div><div class="q">Monto</div><div class="pc-op">' + opciones + '</div></div>' +
+      '<div><div class="q">Método <button type="button" class="nxInfoI pc-i" data-acc="info" aria-label="Más información" aria-expanded="false"><span aria-hidden="true">i</span></button>' +
+        '<span class="pc-nota-txt" hidden>' + (bancario
+          ? 'En la ventana de cobro elija la cuenta donde cayó y adjunte el comprobante. El dinero queda en custodia del dueño de esa cuenta.'
+          : 'El efectivo queda en custodia de quien lo recibió hasta que lo entregue.') + ' El pago se aplica primero a los meses más viejos.</span></div>' +
+        '<div class="pc-met">' + ['Efectivo', 'Transferencia', 'Depósito'].map(m =>
         '<button type="button" data-acc="met" data-v="' + m + '" aria-pressed="' + (st.metodo === m) + '">' + m + '</button>').join('') + '</div></div>' +
-      '<div class="pc-nota">' + (bancario
-        ? 'En la ventana de cobro elija <b>a qué cuenta cayó</b> y adjunte el comprobante. El dinero queda en poder del dueño de esa cuenta.'
-        : 'El efectivo queda en poder de quien lo recibió hasta que lo entregue.') +
-        ' El sistema aplica el pago a los meses más viejos primero.</div>' +
-      '<button type="button" class="pc-reg" data-acc="registrar">Registrar ' + esc(dinero(monto)) + '</button>';
+      '<button type="button" class="pc-reg" data-acc="registrar">Cobrar ' + esc(dinero(monto)) + '</button>';
   }
   /* Cabecera (título, buscador y Excel): se pinta UNA vez. Así el buscador no se reemplaza mientras se escribe
      (en el iPhone, cambiar un campo con el foco puede cerrar el teclado o romper las tildes). */
@@ -257,7 +258,7 @@
     const cab = d.getElementById('pcCab'); if (!cab || cab.firstChild) return;
     const mc = G('mesCorte') ? G('mesCorte')() : null;
     let pm = mc ? mc.mes + 1 : 0; if (pm > 12) pm = 1;
-    cab.innerHTML = '<div style="flex:1 1 260px"><h2>Por cobrar</h2><p>Facturas pendientes y cobros en una sola lista' + (mc ? ' · ciclo del 20 de ' + MESL[mc.mes - 1] + ' al 20 de ' + MESL[(pm || 1) - 1] : '') + '</p></div>' +
+    cab.innerHTML = '<div style="flex:1 1 200px"><h2>Por cobrar</h2>' + (mc ? '<p>Ciclo 20 ' + MESL[mc.mes - 1].slice(0, 3) + ' – 20 ' + MESL[(pm || 1) - 1].slice(0, 3) + '</p>' : '') + '</div>' +
       '<label class="pc-busca"><i class="ti ti-search" aria-hidden="true"></i><input id="pcQ" type="search" placeholder="Buscar cliente" aria-label="Buscar cliente" autocomplete="off"></label>' +
       '<button type="button" class="pc-excel" data-acc="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>';
   }
@@ -274,22 +275,22 @@
     const atr2 = deben.filter(r => r.n >= 2); const vencen = deben.filter(r => r.venceHoy);
     const dias = G('nxDiasParaCorte') ? G('nxDiasParaCorte')() : null;
     const cuenta = k => todas.filter(r => k === 'aldia' ? r.grupo === 'd' : r.grupo === 'd' ? false : k === 'todos' ? true : k === 'atrasados' ? r.grupo === 'a' : k === 'mes' ? r.grupo === 'b' : k === 'parciales' ? r.grupo === 'c' : r.sinAviso).length;
-    const chips = [['todos', 'Todos'], ['atrasados', 'Atrasados'], ['mes', 'Este mes'], ['parciales', 'Parciales'], ['sinaviso', 'Sin aviso enviado'], ['aldia', 'Al día']];
+    const chips = [['todos', 'Todos'], ['atrasados', 'Atrasados'], ['mes', 'Este mes'], ['parciales', 'Parciales'], ['sinaviso', 'Sin aviso'], ['aldia', 'Al día']];
     const ags = (G('ST') || {}).agentes || [];
-    const agOpts = '<option value="">Agente: todos</option>' + ags.filter(a => todas.some(r => r.agenteId === String(a.id))).map(a => '<option value="' + esc(a.id) + '"' + (st.agente === String(a.id) ? ' selected' : '') + '>' + esc(a.nom) + '</option>').join('');
+    const agOpts = '<option value="">Todos los agentes</option>' + ags.filter(a => todas.some(r => r.agenteId === String(a.id))).map(a => '<option value="' + esc(a.id) + '"' + (st.agente === String(a.id) ? ' selected' : '') + '>' + esc(a.nom) + '</option>').join('');
     const ciclo = st.ciclo; if ((!ciclo || st.cicloViejo) && !st.cicloCargando) setTimeout(cargarCiclo, 0);
     w.innerHTML =
       '<div class="pc-kpis">' +
-        '<div class="pc-kpi"><div class="l">Falta por cobrar</div><div class="v">' + esc(dinero(falta)) + '</div><div class="s">' + deben.length + (deben.length === 1 ? ' cliente' : ' clientes') + '</div></div>' +
-        '<div class="pc-kpi mal"><div class="l">Atrasados 2 meses o más</div><div class="v">' + atr2.length + '</div><div class="s">' + esc(dinero(atr2.reduce((s, r) => s + r.total, 0))) + '</div></div>' +
-        '<div class="pc-kpi aviso"><div class="l">Vencen el día 20</div><div class="v">' + vencen.length + '</div><div class="s">' + (dias == null ? '' : dias === 0 ? 'vence hoy' : dias === 1 ? 'falta 1 día' : 'faltan ' + dias + ' días') + '</div></div>' +
-        '<div class="pc-kpi ok"><div class="l">Cobrado en el ciclo</div><div class="v">' + (ciclo && ciclo.ok ? esc(dinero(ciclo.total)) : ciclo ? '—' : '…') + '</div><div class="s">' + (ciclo && ciclo.ok ? ciclo.n + (ciclo.n === 1 ? ' pago' : ' pagos') : ciclo ? 'No se pudo cargar' : 'cargando') + '</div></div>' +
+        '<div class="pc-kpi"><div class="l">Pendiente</div><div class="v">' + esc(dinero(falta)) + '</div><div class="s">' + deben.length + (deben.length === 1 ? ' cliente' : ' clientes') + '</div></div>' +
+        '<div class="pc-kpi mal"><div class="l">Atrasados 2+ meses</div><div class="v">' + atr2.length + '</div><div class="s">' + esc(dinero(atr2.reduce((s, r) => s + r.total, 0))) + '</div></div>' +
+        '<div class="pc-kpi aviso"><div class="l">Vence el 20</div><div class="v">' + vencen.length + '</div><div class="s">' + (dias == null ? '' : dias === 0 ? 'Hoy' : dias === 1 ? 'Falta 1 día' : 'Faltan ' + dias + ' días') + '</div></div>' +
+        '<div class="pc-kpi ok"><div class="l">Cobrado del ciclo</div><div class="v">' + (ciclo && ciclo.ok ? esc(dinero(ciclo.total)) : ciclo ? '—' : '…') + '</div><div class="s">' + (ciclo && ciclo.ok ? ciclo.n + (ciclo.n === 1 ? ' pago' : ' pagos') : ciclo ? 'No se pudo cargar' : 'Cargando') + '</div></div>' +
       '</div>' +
       '<div class="pc-chips" role="group" aria-label="Filtrar">' + chips.map(([k, t]) => '<button type="button" class="pc-chip" data-acc="chip" data-v="' + k + '" aria-pressed="' + (st.chip === k) + '">' + t + ' · ' + cuenta(k) + '</button>').join('') +
         '<select id="pcAg" aria-label="Agente">' + agOpts + '</select></div>' +
       '<div class="pc-cuerpo"><div class="pc-lista">' +
-        (filas.length ? grupoHTML('a', 'Atrasados', 'primero el que más meses debe', '#ef4444', A) + grupoHTML('b', 'Falta este mes', dias == null ? '' : 'vence el día 20', '#f59e0b', B) + grupoHTML('c', 'Abonaron una parte', 'les falta el resto', '#3b82f6', C) + grupoHTML('d', 'Al día', 'no deben nada; «Adelantar» abre el cobro para pagar meses por adelantado', '#22c55e', D)
-          : '<div class="pc-vacio">' + (deben.length ? 'Ningún cliente coincide con este filtro.' : 'Nadie debe nada ahora mismo.') + '</div>') +
+        (filas.length ? grupoHTML('a', 'Atrasados', '', '#ef4444', A) + grupoHTML('b', 'Este mes', '', '#f59e0b', B) + grupoHTML('c', 'Parciales', '', '#3b82f6', C) + grupoHTML('d', 'Al día', '', '#22c55e', D)
+          : '<div class="pc-vacio">' + (deben.length ? 'Sin resultados' : 'Nadie debe') + '</div>') +
       '</div>' +
       '<div class="pc-panel' + (sel ? ' abierto' : '') + '" role="complementary" aria-label="Cobro rápido">' + panelHTML(sel) + '</div></div>';
     hoja(sel);
@@ -318,6 +319,18 @@
     else if (acc === 'met') { st.metodo = b.getAttribute('data-v'); pintar(); }
     else if (acc === 'cerrar') { st.sel = null; pintar(); }
     else if (acc === 'registrar') registrar();
+    else if (acc === 'info') info(b);
+  }
+  /* ⓘ: misma burbuja (#nxInfoTip) y mismo botón (.nxInfoI) que el resto del sistema; el cierre al tocar fuera lo hace el sistema. */
+  function info(b) {
+    const ya = d.getElementById('nxInfoTip'); if (ya) { const mismo = ya._b === b; if (ya._b) ya._b.setAttribute('aria-expanded', 'false'); ya.remove(); if (mismo) return; }
+    const n = b.closest('.pc-panel') && b.closest('.pc-panel').querySelector('.pc-nota-txt'); if (!n) return;
+    const t = d.createElement('div'); t.id = 'nxInfoTip'; t.setAttribute('role', 'tooltip'); t.textContent = n.textContent; t._b = b;
+    d.body.appendChild(t); b.setAttribute('aria-expanded', 'true');
+    const br = b.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+    const x = Math.max(16, Math.min(innerWidth - w - 16, br.left + br.width / 2 - w / 2)); let y = br.bottom + 4;
+    if (y + h > innerHeight - 12 && br.top - h - 4 > 12) { y = br.top - h - 4; t.classList.add('arriba'); }
+    t.style.left = x + 'px'; t.style.top = y + 'px'; t.style.setProperty('--fx', (br.left + br.width / 2 - x) + 'px');
   }
   function onInput(ev) {
     if (ev.target.id === 'pcQ') { st.q = ev.target.value || ''; pintar(); }

@@ -14,6 +14,7 @@
 - **WhatsApp:** nada a clientes sin su OK; las pruebas solo a su número.
 - **Skills:** leer `HERRAMIENTAS.md` al empezar cada pedido y usar la que toque sin esperar a que la nombre. Diseño: primero `DESIGN.md` y `docs/REFERENCIAS-DISENO.md`.
 - **Puntos de control:** en cambios no triviales, 2–3 opciones sencillas con ventajas y desventajas; él decide; al final, informe de qué cambió y qué pruebas pasaron.
+- **Microcopy (30-oct-2026, `DESIGN.md`):** verbo + qué + dato («Cobrar RD$ 1,500»); avisos de 2–5 palabras; etiquetas de 1–2 palabras; ayudas detrás de la ⓘ; sin MAYÚSCULAS ni relleno; mismo nombre para lo mismo. Al entregar, tabla antes → después.
 - Botones ≥44×44 px; campos 48 px con letra 16 px; botón principal 54 px; medir a 390 y 1280 px.
 - Quiere **ver** el resultado (capturas a 390–430 px y en PC). Al empezar un pedido, decir en una línea si conviene el modelo normal o el más capaz.
 - **Asesor automático (dueño, 06-dic-2026):** con el asesor encendido (`/advisor`, hoy Fable 5.2), consultarlo SOLO, sin que el dueño lo pida: antes de empezar un cambio delicado (dinero, base de datos, publicar, borrar o algo difícil de deshacer) y al terminar, antes de decir «listo». Decir en una línea qué recomendó si cambia el plan.
