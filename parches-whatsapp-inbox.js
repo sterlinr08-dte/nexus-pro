@@ -1328,7 +1328,7 @@ html.tema-glass-oscuro #v-waInbox .nxWaBaucheIa{color:#6ee7b7}
     const ia = m && m.bauche_ia;
     return ia && ia.es_comprobante !== false && Number(ia.monto) > 0 ? ia : null;
   }
-  function fmtMontoBauche(n) { try { return typeof fmt === 'function' ? fmt(Number(n)) : 'RD$ ' + Number(n).toLocaleString('es-DO'); } catch (e) { return 'RD$ ' + n; } }
+  function fmtMontoBauche(n) { try { return typeof fmt === 'function' ? fmt(Number(n)) : 'RD$ ' + (Number(n) || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); } catch (e) { return 'RD$ ' + n; } }
   function fechaCorta(f) { const x = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(f || '')); return x ? x[3] + '/' + x[2] : String(f || ''); }
   // Chip bajo la foto en el chat: «Bauche RD$… · Cobrar». Si ya se aplicó a un pago, solo lo dice.
   function chipBauche(m) {

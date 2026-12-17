@@ -37,7 +37,7 @@
   function telefonoCliente(c){return String(c?.wa||c?.tel||'').replace(/\D/g,'');}
   // 59.21: lo que debe el cliente, para mostrarlo junto a «Cobrar»
   function deudaCliente(c){if(!c)return 0;try{return typeof pendTot==='function'?Number(pendTot(c))||0:(typeof pend==='function'?Number(pend(c))||0:0);}catch(e){return 0;}}
-  function fmtMonto(n){try{return typeof fmt==='function'?fmt(n):'RD$ '+Math.round(n).toLocaleString('es-DO');}catch(e){return 'RD$ '+n;}}
+  function fmtMonto(n){try{return typeof fmt==='function'?fmt(n):'RD$ '+(Number(n)||0).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2});}catch(e){return 'RD$ '+n;}}
 
   function css(){
     if($('#nxWaChatAccCss'))return;

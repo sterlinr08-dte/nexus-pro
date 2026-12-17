@@ -24,7 +24,7 @@
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function num(v){var n=Number(v);return isFinite(n)?n:0;}
   function money(v){
-    try{return 'RD$ '+Math.round(num(v)).toLocaleString('es-DO');}
+    try{return 'RD$ '+(Math.round(num(v)*100)/100).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2});}
     catch(_){return 'RD$ '+String(v==null?0:v);}
   }
   function fecha(v){
