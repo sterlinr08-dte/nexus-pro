@@ -262,4 +262,4 @@ Antes de entregar, revisar los 3 puntos y anotarlo en la bitácora. Si algo no p
 9. **Contexto sin palabras de más:** el dato o el ícono dan el contexto (precio en el botón, nombre del nivel debajo, ícono de camioncito), no una frase.
 
 Al entregar una pantalla se muestra al dueño la tabla **antes → después** de los textos que cambiaron.
-- **NEXUS:** el dinero sale con `fmt()` del sistema, que redondea a pesos (`RD$ 16,500`). Mientras el dueño no pida otra cosa, se usa `fmt()` para que todo el sistema se vea igual.
+- **NEXUS:** el dueño aprobó los 2 decimales en todo el sistema el 17-dic-2026 (`fmt()` → `RD$ 16,500.00`; rama `claude/dinero-2-decimales`). Usar siempre `fmt()`; no crear formatos propios que redondeen.
