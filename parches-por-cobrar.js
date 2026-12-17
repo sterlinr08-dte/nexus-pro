@@ -532,13 +532,36 @@
     if (!ok) return;
     const api = G('API'); if (!api || typeof api.post !== 'function') { toast('err', 'No se envió', 'Sin conexión con el sistema'); return; }
     enVuelo.add(String(id)); rAvisos();
+    /* El servidor acepta al instante y el WhatsApp sale unos segundos después (pg_net → Edge Function). El resultado real queda en
+       whatsapp_mensajes (tipo 'atrasado': 'enviado', 'error' o 'sin_configurar'). Se espera esa fila NUEVA (distinta de la última
+       que había antes de enviar) hasta 40 s; solo con 'enviado' se marca «Avisado hoy». */
+    const q = 'select=id,estado,error_detalle&cliente_id=eq.' + encodeURIComponent(String(r.c.id)) + '&tipo=eq.atrasado&order=created_at.desc&limit=1';
+    const ultima = async () => { try { const x = await api.get('whatsapp_mensajes', q); return (x && x[0]) || null; } catch (e) { return undefined; } };
     try {
-      const res = await api.post('rpc/whatsapp_recordatorio_manual', { p_cliente_id: r.c.id });
-      enviadosHoy[String(id)] = hoyIso();
-      toast('ok', 'Aviso enviado', (r.c.nom || '') + (res && res.monto ? ' · ' + dinero(res.monto) : ''));
+      const antes = await ultima();
+      await api.post('rpc/whatsapp_recordatorio_manual', { p_cliente_id: r.c.id });
+      let fila = null; const fin = Date.now() + 40000;
+      while (Date.now() < fin) {
+        await new Promise(ok => setTimeout(ok, 2000));
+        const u = await ultima();
+        if (u && (!antes || String(u.id) !== String(antes.id))) { fila = u; break; }
+      }
+      if (fila && fila.estado === 'enviado') {
+        enviadosHoy[String(id)] = hoyIso();
+        toast('ok', 'Aviso enviado', r.c.nom || '');
+      } else if (fila) {
+        const det = String(fila.error_detalle || '');
+        toast('err', 'No se envió', fila.estado === 'sin_configurar' ? 'WhatsApp sin configurar'
+          : /opt-out|optout/i.test(det) ? 'El cliente pidió no recibir WhatsApp'
+          : /sin whatsapp/i.test(det) ? 'El cliente no tiene WhatsApp' : 'WhatsApp rechazó el envío. Intente de nuevo');
+      } else {
+        toast('warn', 'Sin confirmación', 'Revise el Buzón en un momento');
+      }
     } catch (e) {
       const m = String((e && (e.message || e.msg)) || e || '');
-      toast('err', 'No se envió', /optout|no recibir/i.test(m) ? 'El cliente pidió no recibir WhatsApp' : /no tiene saldo/i.test(m) ? 'Sin facturas atrasadas' : (m.slice(0, 120) || 'Intente de nuevo'));
+      if (/ya se le envi/i.test(m)) { enviadosHoy[String(id)] = hoyIso(); toast('warn', 'Ya se avisó hoy', r.c.nom || ''); }
+      else if (/en camino/i.test(m)) toast('warn', 'Aviso en camino', 'Espere un momento');
+      else toast('err', 'No se envió', /optout|no recibir/i.test(m) ? 'El cliente pidió no recibir WhatsApp' : /no tiene saldo/i.test(m) ? 'Sin facturas atrasadas' : (m.slice(0, 120) || 'Intente de nuevo'));
     } finally {
       enVuelo.delete(String(id)); invalidar(); rAvisos(); if (visible()) pintar();
     }

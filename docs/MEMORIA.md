@@ -61,6 +61,8 @@
 
 - 17-dic-2026: «Avisos» opción B: «Enviar aviso» con confirmación manda la plantilla de recordatorio (rpc whatsapp_recordatorio_manual) y queda «Avisado hoy». Rama `claude/avisos-compacto`, SIN publicar. Bitácora 2026-12-17-1225.
 
+- 17-dic-2026: «Enviar aviso» espera el resultado real (whatsapp_mensajes) y migración `20261217170000_…un_aviso_por_dia` (un aviso de atraso por día en el servidor; afecta también al botón del Buzón). Rama `claude/avisos-compacto`. Migración SIN aplicar: con «Publícalo», base primero (2 partes) y pantalla después. Bitácora 2026-12-17-1300.
+
 ## 3. Qué tenemos funcionando (producción = build **6084**, PR #594, 01-dic-2026; corregido 02-dic: el título decía 59.82/PR #449 del 06-nov)
 | Módulo | Estado / versión |
 |---|---|
