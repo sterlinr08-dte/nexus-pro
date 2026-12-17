@@ -1,4 +1,4 @@
-/* NEXUS PRO · «Por cobrar» (dueño 17-dic-2026: Opción B de la muestra, con P1 y M2).
+/* NEXUS PRO · «Cobrar» (antes «Por cobrar»; renombrada por el dueño el 17-dic-2026) (dueño 17-dic-2026: Opción B de la muestra, con P1 y M2).
    Una sola bandeja dentro de Facturas, como PRIMERA pestaña, en lugar de «Cobros» y «Pendientes» (esas dos pestañas se
    ocultan; su código sigue igual y switchTab('cob') trae aquí). Facturas, Historial de pagos y Avisos quedan igual.
    · Arriba 4 cifras: falta por cobrar, atrasados 2 meses o más, vencen el día 20 y cobrado en el ciclo (mismos abonos que
@@ -208,7 +208,7 @@
     let t = d.getElementById('tabPorCobrar'); if (t) return t;
     const tabs = d.querySelector('#v-facturas .nxft-tabs'); if (!tabs) return null;
     t = d.createElement('button'); t.type = 'button'; t.id = 'tabPorCobrar'; t.className = 'nxft-tab';
-    t.innerHTML = '<i class="ti ti-cash"></i> Por cobrar';
+    t.innerHTML = '<i class="ti ti-cash"></i> Cobrar';
     t.addEventListener('click', () => { try { window.switchTab('porcobrar'); } catch (e) {} });
     tabs.insertBefore(t, tabs.firstChild);
     return t;
@@ -272,7 +272,7 @@
     const cab = d.getElementById('pcCab'); if (!cab || cab.firstChild) return;
     const mc = G('mesCorte') ? G('mesCorte')() : null;
     let pm = mc ? mc.mes + 1 : 0; if (pm > 12) pm = 1;
-    cab.innerHTML = '<div style="flex:1 1 200px"><h2>Por cobrar</h2>' + (mc ? '<p>Ciclo 20 ' + MESL[mc.mes - 1].slice(0, 3) + ' – 20 ' + MESL[(pm || 1) - 1].slice(0, 3) + '</p>' : '') + '</div>' +
+    cab.innerHTML = '<div style="flex:1 1 200px"><h2>Cobrar</h2>' + (mc ? '<p>Ciclo 20 ' + MESL[mc.mes - 1].slice(0, 3) + ' – 20 ' + MESL[(pm || 1) - 1].slice(0, 3) + '</p>' : '') + '</div>' +
       '<label class="pc-busca"><i class="ti ti-search" aria-hidden="true"></i><input id="pcQ" type="search" placeholder="Buscar cliente" aria-label="Buscar cliente" autocomplete="off"></label>' +
       '<button type="button" class="pc-excel" data-acc="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>';
   }
