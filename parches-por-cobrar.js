@@ -57,7 +57,9 @@
   #panelPorCobrar .pc-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
   #panelPorCobrar .pc-kpi{border-radius:14px;padding:12px 14px;border:1px solid var(--pc-bd);background:var(--pc-card);min-width:0}
   #panelPorCobrar .pc-kpi .l{font-size:13px;color:var(--pc-tx2);font-weight:600}
-  #panelPorCobrar .pc-kpi .v{font-size:21px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #panelPorCobrar .pc-kpi{container-type:inline-size}
+  /* el monto nunca se corta con «…»: la letra baja con el ancho de la tarjeta (montos de millones con .00) */
+  #panelPorCobrar .pc-kpi .v{font-size:clamp(15px,11cqi,21px);font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-wrap:normal}
   #panelPorCobrar .pc-kpi .s{font-size:12.5px;color:var(--pc-tx2);margin-top:2px}
   #panelPorCobrar .pc-kpi.mal .v{color:#b91c1c} #panelPorCobrar .pc-kpi.aviso .v{color:#b45309} #panelPorCobrar .pc-kpi.ok .v{color:#15803d}
   :is(html.tema-glass-oscuro,body.tema-premium) #panelPorCobrar .pc-kpi.mal .v{color:#f87171} :is(html.tema-glass-oscuro,body.tema-premium) #panelPorCobrar .pc-kpi.aviso .v{color:#fbbf24} :is(html.tema-glass-oscuro,body.tema-premium) #panelPorCobrar .pc-kpi.ok .v{color:#4ade80}
@@ -90,7 +92,7 @@
   :is(html.tema-glass-oscuro,body.tema-premium) #panelPorCobrar .pc-grupo.g-b .pc-mes{background:rgba(245,158,11,.16);color:#fcd34d}
   :is(html.tema-glass-oscuro,body.tema-premium) #panelPorCobrar .pc-grupo.g-c .pc-mes{background:rgba(59,130,246,.16);color:#93c5fd}
   #panelPorCobrar .pc-aviso{opacity:.85}
-  #panelPorCobrar .pc-monto{flex:0 0 96px;text-align:right;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+  #panelPorCobrar .pc-monto{flex:0 0 auto;min-width:96px;text-align:right;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
   #panelPorCobrar .pc-wa{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--pc-bd);background:transparent;color:#15803d;display:inline-flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
   :is(html.tema-glass-oscuro,body.tema-premium) #panelPorCobrar .pc-wa{color:#4ade80}
   #panelPorCobrar .pc-cobrar{min-height:44px;padding:0 18px;flex:none;border-radius:12px;border:0;background:var(--pc-acc);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
@@ -102,7 +104,7 @@
   :is(#panelPorCobrar,#pcHoja) .pc-panel .q{font-size:13.5px;font-weight:600;margin-bottom:6px}
   :is(#panelPorCobrar,#pcHoja) .pc-op{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   :is(#panelPorCobrar,#pcHoja) .pc-op button,:is(#panelPorCobrar,#pcHoja) .pc-met button{min-height:48px;padding:6px 10px;border-radius:12px;border:1px solid var(--pc-bd);background:transparent;color:var(--pc-tx);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
-  :is(#panelPorCobrar,#pcHoja) .pc-op button b{display:block;font-variant-numeric:tabular-nums}
+  :is(#panelPorCobrar,#pcHoja) .pc-op button b{display:block;font-variant-numeric:tabular-nums;white-space:nowrap}
   :is(#panelPorCobrar,#pcHoja) .pc-met{display:flex;flex-wrap:wrap;gap:6px}
   :is(#panelPorCobrar,#pcHoja) .pc-met button{min-height:44px;text-align:center}
   :is(#panelPorCobrar,#pcHoja) :is(.pc-op,.pc-met) button[aria-pressed="true"]{border:2px solid var(--pc-acc);background:var(--pc-sel)}
@@ -128,7 +130,7 @@
     /* lista en una sola línea por cliente */
     #panelPorCobrar .pc-fila{flex-wrap:nowrap}
     #panelPorCobrar .pc-meses{max-width:none;justify-content:flex-end}
-    #panelPorCobrar .pc-monto{flex:0 0 120px}
+    #panelPorCobrar .pc-monto{min-width:140px}
   }
   @media (max-width:900px){
     #panelPorCobrar .pc-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
