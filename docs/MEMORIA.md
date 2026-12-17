@@ -54,6 +54,8 @@
 
 - 17-dic-2026: PUBLICADO #625 «Cobrar» (deuda anterior, Excel propio, buscador por cédula y póliza, solo el menú abre Cobrar, «Recibido por» en efectivo). Bitácora 2026-12-17-1035.
 
+- 17-dic-2026: PUBLICADO #626 «Avisos» (cifras de Cobrar, filas compactas, «Enviar aviso» con un toque) + migración un aviso de atraso por día APLICADA (`clientes.recordatorio_manual_en`, `whatsapp_recordatorio_manual` md5 052dc3aa…). Pendiente: primer envío real elegido por el dueño. Bitácora 2026-12-17-1330.
+
 ## 3. Qué tenemos funcionando (producción = build **6084**, PR #594, 01-dic-2026; corregido 02-dic: el título decía 59.82/PR #449 del 06-nov)
 | Módulo | Estado / versión |
 |---|---|
