@@ -9894,7 +9894,7 @@
   function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c])); }
   // Buscador estándar (reglamento del dueño): respaldo por si index.html aún no trae
   // nxBuscaHTML en caché.
-  function fmt(n) { return 'RD$ ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }); }
+  function fmt(n) { return 'RD$ ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function notify(t, ti, m) { if (typeof window.toast === 'function') window.toast(t, ti, m || ''); }
 
   function periodoNum(f) { return (Number(f.anio) || 0) * 12 + (Number(f.mes) || 0); }
@@ -10996,7 +10996,7 @@
       const lista = (arr || []).map(p => {
         const clic = p.ced ? ' onclick="window.nxTssFicha(\'' + esc(p.ced) + '\')"' : '';
         const cur = p.ced ? 'cursor:pointer;' : '';
-        return '<div' + clic + ' style="' + cur + 'display:flex;justify-content:space-between;gap:8px;padding:6px 12px;border-bottom:1px solid #f1f5f9;font-size:12px"><div style="min-width:0"><div style="font-weight:600">' + esc(p.nom || '') + '</div><div style="font-size:10px;color:#475569;font-family:var(--mono,monospace)">' + esc(p.ced || '') + '</div></div>' + (deuda ? '<div style="font-weight:800;color:#b91c1c;flex-shrink:0">RD$ ' + Number(p.deuda || 0).toLocaleString('es-DO') + '</div>' : (p.extra ? '<div style="font-size:10px;color:#475569;flex-shrink:0">' + esc(p.extra) + '</div>' : '')) + (p.ced ? '<i class="ti ti-chevron-right" style="color:#cbd5e1;flex-shrink:0;font-size:15px"></i>' : '') + '</div>';
+        return '<div' + clic + ' style="' + cur + 'display:flex;justify-content:space-between;gap:8px;padding:6px 12px;border-bottom:1px solid #f1f5f9;font-size:12px"><div style="min-width:0"><div style="font-weight:600">' + esc(p.nom || '') + '</div><div style="font-size:10px;color:#475569;font-family:var(--mono,monospace)">' + esc(p.ced || '') + '</div></div>' + (deuda ? '<div style="font-weight:800;color:#b91c1c;flex-shrink:0">RD$ ' + Number(p.deuda || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</div>' : (p.extra ? '<div style="font-size:10px;color:#475569;flex-shrink:0">' + esc(p.extra) + '</div>' : '')) + (p.ced ? '<i class="ti ti-chevron-right" style="color:#cbd5e1;flex-shrink:0;font-size:15px"></i>' : '') + '</div>';
       }).join('') || '<div style="padding:10px 12px;color:#475569;font-size:11px">—</div>';
       return '<div style="border:1px solid ' + color + '33;border-radius:10px;margin-bottom:8px;overflow:hidden"><div style="background:' + bg + ';padding:8px 12px;font-size:11px;font-weight:800;color:' + color + '">' + titulo + ' (' + (arr || []).length + ')</div><div style="max-height:180px;overflow-y:auto">' + lista + '</div></div>';
     };
@@ -11143,7 +11143,7 @@
       if (ver) { try { ver(c.id); return; } catch (e) {} }
     }
     const nomEmp = id => empresas.find(e => String(e.id) === String(id))?.nom || '—';
-    const fmtRD = (x) => 'RD$ ' + Number(x || 0).toLocaleString('es-DO', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    const fmtRD = (x) => 'RD$ ' + Number(x || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const pendDe = (cl) => (typeof window.pend === 'function' ? Number(window.pend(cl) || 0) : Math.max(0, Number(cl.deuda_total || 0) - Number(cl.pagado || 0)));
 
     let ov = document.getElementById('nxTssFichaOv');
@@ -11254,7 +11254,7 @@
       .filter(c => c.deuda > 0)
       .sort((a, b) => b.deuda - a.deuda);
     const totalDeuda = conDeuda.reduce((s, c) => s + c.deuda, 0);
-    const fmtRD = (x) => 'RD$ ' + Number(x || 0).toLocaleString('es-DO', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    const fmtRD = (x) => 'RD$ ' + Number(x || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const coincidenList = sysCed.filter(c => c.ced && fileSet.has(c.ced));
     _ultimoCuadre = { empresaNom: empId === '__TODAS__' ? 'Todas las empresas' : (nomEmpresa(empId) || ''), coincidenList, faltanEnTSS, extras, inhabEnTSS, conDeuda, totalDeuda };
 
@@ -11327,7 +11327,7 @@
     const clientes = Array.isArray(ST_.clientes) ? ST_.clientes : [];
     const empresas = Array.isArray(ST_.empresas) ? ST_.empresas : [];
     const nomEmpresa = id => empresas.find(e => String(e.id) === String(id))?.nom || '';
-    const fmtRD = (x) => 'RD$ ' + Number(x || 0).toLocaleString('es-DO', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    const fmtRD = (x) => 'RD$ ' + Number(x || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const pendDe = (cl) => (typeof window.pend === 'function' ? Number(window.pend(cl) || 0) : Math.max(0, Number(cl.deuda_total || 0) - Number(cl.pagado || 0)));
     const sysCli = (empId === '__TODAS__' ? clientes.slice() : clientes.filter(c => String(c.empresa_id) === String(empId))).map(c => ({ nom: c.nom, tok: tokensNom(c.nom), c }));
     const tit = _titulares.map(n => ({ nom: n, tok: tokensNom(n) }));
@@ -12076,8 +12076,8 @@
 
   const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c])); }
-  function fmt(n) { return 'RD$ ' + Math.round(Number(n || 0)).toLocaleString('en-US'); }
-  function fmtN(n) { return Math.round(Number(n || 0)).toLocaleString('en-US'); }
+  function fmt(n) { return 'RD$ ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function fmtN(n) { return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function toast(t, m, s) { try { if (window.toast) window.toast(t, m, s); } catch (e) {} }
   function val(id) { const e = document.getElementById(id); return e ? e.value : ''; }
   function parseMoney(v) { try { if (window.nxMoney && window.nxMoney.parse) return Number(window.nxMoney.parse(v)) || 0; } catch (e) {} return Number(String(v == null ? '' : v).replace(/,/g, '')) || 0; }

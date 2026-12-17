@@ -14741,7 +14741,7 @@ async function rChartCobros(){
   const cobCiclo=meses[meses.length-1].total;
   // El "RD$" va chiquito: en la columna del mini un monto de 6 cifras con el
   // prefijo a tamaño completo se parte en dos líneas y descuadra la fila.
-  const fmtMini=n=>'<span style="font-size:9px;opacity:.75">RD$ </span>'+Math.round(n||0).toLocaleString('es-DO');
+  const fmtMini=n=>'<span style="white-space:nowrap"><span style="font-size:9px;opacity:.75">RD$ </span>'+(Math.round((Number(n)||0)*100)/100).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2})+'</span>';
   const _kcm=document.getElementById('kpiCobMes');
   if(_kcm)_kcm.innerHTML=fmtMini(cobCiclo);
   const _kcs=document.getElementById('kpiCobSub');

@@ -246,7 +246,7 @@ html.tema-glass-oscuro .nxWaConfirmBody{color:#CBD5E1}html.tema-glass-oscuro .nx
     const foto=String(m.direccion)==='in'&&/^(imagen|image|foto)$/i.test(String(m.tipo_contenido||''))&&!!m.media_path;
     return {c,monto,foto};
   }
-  function fmtMonto(n){try{return typeof fmt==='function'?fmt(n):'RD$ '+Math.round(n).toLocaleString('es-DO');}catch(e){return 'RD$ '+n;}}
+  function fmtMonto(n){try{return typeof fmt==='function'?fmt(n):'RD$ '+(Number(n)||0).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2});}catch(e){return 'RD$ '+n;}}
   function cobrarHtml(m){
     const cb=cobroDeMensaje(m);if(!cb)return '';
     /* 59.25: un comprobante ya aplicado a un pago no se vuelve a cobrar desde el chat. */
