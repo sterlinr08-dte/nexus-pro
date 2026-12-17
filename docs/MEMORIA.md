@@ -133,6 +133,7 @@
 - **Regla firme:** no se construye nada para ocultar ventas, vender sin factura ni usar la proforma o la «venta interna» para descontar inventario sin facturar (evasión fiscal). Se ofrecen alternativas legales.
 
 ## 7. Pendientes y esperas
+- **Estado de facturas en el servidor (17-dic-2026, PUBLICADO, PR #621):** cobro y reversa recalculan el estado; guardián cerrado a quien no es admin; la pantalla solo muestra. Desfases = 0.
 - **Recepcionista con IA para Amatista Dental (17-dic-2026, GUARDADO, no empezado):** ver `docs/proyectos/amatista-recepcionista-ia.md`. Amatista tiene 102 pacientes pero solo 2 citas en su sistema y no tiene WhatsApp. El dueño debe elegir A/B/C. «AUBELLE» sigue sin aclarar (bit. 2026-10-20-1330).
 - **Aubelle = centro de estética y spa, cliente del dueño (17-dic-2026, GUARDADO, no empezado):** sin sistema y con WhatsApp Business. Plan en `docs/proyectos/aubelle-recepcionista-ia.md` (agenda clonada de Deluxe + recepcionista IA). Falta que el dueño elija A/B, mande servicios y precios y apruebe los US$ 10 al mes de la base.
 - **Parpadeo cada 30 s (15-dic-2026, PUBLICADO en PR #619 / `409b794` tras «Publícalo»):** el refresco automático rearmaba filas y tarjetas y su animación de entrada las hacía desaparecer y volver (Clientes, Pólizas). `nxRefrescoSinEntrada` termina esas entradas solo al refrescar; las animaciones al cambiar de pantalla siguen. Apagar: `localStorage.nx_refresco_anima='1'`.
