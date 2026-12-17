@@ -20367,7 +20367,7 @@ function exportarCSV(){
     ['Generado: '+hoy(),'Total registros: '+lista.length],
     ['Filtros: Plan='+( fp||'Todos')+' | Estado='+(fe||'Todos')],
     [],
-    ['N° PÓLIZA','NOMBRE COMPLETO','CÉDULA','WHATSAPP','PLAN','ARS','EMPRESA','AGENTE','DEPENDIENTES','PRIMA TITULAR','PRIMA DEPS','PRIMA TOTAL/MES','DEUDA TOTAL','COBRADO','PENDIENTE','ESTADO','INICIO PÓLIZA','FIN PÓLIZA','ESTADO PÓLIZA','TIPO NCF']
+    ['N° PÓLIZA','NOMBRE COMPLETO','CÉDULA','WHATSAPP','PLAN','ARS','EMPRESA','AGENTE','DEPENDIENTES','PRIMA TITULAR','PRIMA DEPS','PRIMA TOTAL/MES','DEUDA TOTAL','COBRADO','PENDIENTE','ESTADO','INICIO PÓLIZA','FIN PÓLIZA','ESTADO PÓLIZA']
   ];
   lista.forEach(c=>{
     const emp=gEmp(c.empresa_id)?.nom||'Particular';
@@ -20378,7 +20378,7 @@ function exportarCSV(){
       emp,agt,(c.deps||[]).length,
       getPTReal(c),((c.deps||[]).length)*getPDReal(c),getTot(c),
       c.deuda_total||0,c.pagado||0,pend(c),getEst(c),
-      c.fecha_inicio||'',c.fecha_fin||'',ep.lbl,c.tipo_ncf||'B02'
+      c.fecha_inicio||'',c.fecha_fin||'',ep.lbl
     ]);
   });
   // Totales
@@ -20412,7 +20412,7 @@ function exportarCSVFacturas(){
   ];
   lista.forEach(f=>{
     const emp=gEmp(f.empresa_id)?.nom||'Particular';
-    rows.push([f.ncf||'Sin NCF',f.cliente_nom,f.plan,emp,f.prima_base,f.prima_deps,f.deuda_ant,f.total,f.estado,f.fecha_emision||'',f.wa_sent?'Sí':'No']);
+    rows.push([f.ncf||'',f.cliente_nom,f.plan,emp,f.prima_base,f.prima_deps,f.deuda_ant,f.total,f.estado,f.fecha_emision||'',f.wa_sent?'Sí':'No']);
   });
   rows.push([]);
   rows.push(['','','','','TOTALES','','',lista.reduce((s,f)=>s+f.total,0)]);
