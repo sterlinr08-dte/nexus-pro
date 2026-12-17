@@ -446,7 +446,9 @@
       const ok = !!d.querySelector('#v-facturas .nxft-tabs') && typeof window.switchTab === 'function';
       if (ok || i > 60) {
         ponerCSS(); html.classList.add('nx-porcobrar'); tabEl(); panelEl(); envolverSwitchTab(); envolverRefresco();
-        try { const n0 = window.nav; if (typeof n0 === 'function' && !n0.__nxPorCobrar) { const n1 = function (view) { const h = d.getElementById('pcHoja'); if (h) h.remove(); st.sel = null; st.navFact = view === 'facturas'; try { return n0.apply(this, arguments); } finally { st.navFact = false; } }; n1.__nxPorCobrar = true; Object.keys(n0).forEach(k => { try { n1[k] = n0[k]; } catch (e) {} }); window.nav = n1; } } catch (e) {}
+        try { const n0 = window.nav; if (typeof n0 === 'function' && !n0.__nxPorCobrar) { /* Solo el MENÚ abre «Cobrar»: el menú llama nav('facturas', this) con el botón tocado; los atajos (Inicio, ficha del cliente, búsqueda,
+           facturación automática, volver al último lugar) pasan null y siguen abriendo la lista de facturas, como antes. */
+        const n1 = function (view, el) { const h = d.getElementById('pcHoja'); if (h) h.remove(); st.sel = null; st.navFact = view === 'facturas' && !!el && el.nodeType === 1; try { return n0.apply(this, arguments); } finally { st.navFact = false; } }; n1.__nxPorCobrar = true; Object.keys(n0).forEach(k => { try { n1[k] = n0[k]; } catch (e) {} }); window.nav = n1; } } catch (e) {}
         setTimeout(envolverRegAbono, 1500);
         return;
       }

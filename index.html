@@ -20408,7 +20408,7 @@ function exportarCSVFacturas(){
     ['Correduría: '+CFG.empNom,'RNC: '+CFG.empRNC],
     ['Período: '+MESES[mes-1]+' '+anio,'Generado: '+hoy(),'Total: '+lista.length+' facturas'],
     [],
-    ['NCF','CLIENTE','PLAN','EMPRESA','PRIMA BASE','PRIMA DEPS','DEUDA ANT.','TOTAL','ESTADO','FECHA EMISIÓN','WA ENVIADO']
+    ['NÚMERO','CLIENTE','PLAN','EMPRESA','PRIMA BASE','PRIMA DEPS','DEUDA ANT.','TOTAL','ESTADO','FECHA EMISIÓN','WA ENVIADO']
   ];
   lista.forEach(f=>{
     const emp=gEmp(f.empresa_id)?.nom||'Particular';
