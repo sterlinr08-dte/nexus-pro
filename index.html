@@ -7145,6 +7145,9 @@ html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cli-main{min-
   html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cr-field:nth-child(4) .lb{display:none!important}
   html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cr-field .badge,html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cr-field .sf-pill,html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cr-field > span{font-size:12px!important;padding:3px 9px!important}
   html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cr-mid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px!important;align-items:center}
+  /* 17-dic-2026 (2 decimales): las columnas de dinero (Prima, Pendiente) un poco más anchas que la del agente, para que «RD$ 66,500.00» quepa sin «…» a 390 px */
+  html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cr-mid{grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.1fr)}
+  html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cr-field .v{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
   html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cr-field{min-width:0!important;flex:none!important}
   html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cr-field .lb{font-size:11px!important;text-transform:none!important;letter-spacing:0!important;margin-bottom:1px!important}
   html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cr-field .v{font-size:13.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
