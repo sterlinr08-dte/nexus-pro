@@ -30,11 +30,15 @@
     case 'hoyRD': return typeof hoyRD === 'function' ? hoyRD : window.hoyRD;
     case 'fechaRD': return typeof fechaRD === 'function' ? fechaRD : window.fechaRD;
     case 'cicloDe': return typeof cicloDe === 'function' ? cicloDe : window.cicloDe;
+    case 'nxCobroWA': return typeof nxCobroWA === 'function' ? nxCobroWA : window.nxCobroWA;
+    case 'verCliente': return typeof verCliente === 'function' ? verCliente : window.verCliente;
+    case 'exportarCSV': return typeof exportarCSV === 'function' ? exportarCSV : window.exportarCSV;
     default: return window[n];
   } } catch (e) { return window[n]; } };
   const dinero = n => { const f = G('fmt'); return f ? f(n) : 'RD$ ' + Math.round(Number(n) || 0).toLocaleString('es-DO'); };
 
-  const st = { chip: 'todos', agente: '', q: '', sel: null, modo: 'todo', metodo: 'Efectivo', ciclo: null, cicloCargando: false };
+  const st = { chip: 'todos', agente: '', q: '', sel: null, modo: 'todo', metodo: 'Efectivo', ciclo: null, cicloCargando: false, cicloViejo: false };
+  let cache = null; /* resultado de calcular(): se reusa al escribir en el buscador o tocar un filtro; se borra al refrescar o cobrar */
 
   /* ── estilos: tema oscuro por defecto y claro; toques ≥44 px, campos 48 px/16 px, botón principal 54 px ── */
   const css = `
@@ -70,7 +74,12 @@
   #panelPorCobrar .pc-gt span{font-size:13px;font-weight:500;color:var(--pc-tx2)}
   #panelPorCobrar .pc-fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px;border-radius:12px;border:1px solid transparent}
   #panelPorCobrar .pc-fila.sel{border-color:var(--pc-acc);background:var(--pc-sel)}
-  #panelPorCobrar .pc-nom{flex:1 1 200px;min-width:0}
+  #panelPorCobrar .pc-nom{flex:1 1 200px;min-width:0;min-height:44px;text-align:left;background:transparent;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+  #panelPorCobrar .pc-nom:hover b{text-decoration:underline}
+  #panelPorCobrar .pc-fila button.pc-nom:not(#_a):not(#_b){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:8px!important;backdrop-filter:none!important;color:inherit!important;text-transform:none!important}
+  #panelPorCobrar .pc-excel{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--pc-bd);background:var(--pc-card);color:var(--pc-tx);font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  #panelPorCobrar .pc-mes.ok{background:#f0fdf4;color:#15803d}
+  :is(html.tema-glass-oscuro,body.tema-premium) #panelPorCobrar .pc-mes.ok{background:rgba(34,197,94,.16);color:#86efac}
   #panelPorCobrar .pc-nom b{display:block;font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #panelPorCobrar .pc-nom small{display:block;font-size:13px;color:var(--pc-tx2)}
   #panelPorCobrar .pc-meses{display:flex;flex-wrap:wrap;gap:4px;flex:0 1 auto;max-width:200px}
@@ -127,8 +136,11 @@
     const dias = Math.floor((Date.now() - t) / 86400000);
     return { txt: dias <= 0 ? 'Aviso hoy' : dias === 1 ? 'Aviso ayer' : 'Aviso hace ' + dias + ' días', sin: false };
   }
+  function invalidar() { cache = null; }
   function calcular() {
-    const S = G('ST') || {}; const saldoDe = G('_saldoFacturasCliente');
+    const S = G('ST') || {};
+    if (cache && cache.cli === S.clientes && cache.fac === S.facturas && cache.nf === (S.facturas || []).length) return cache.filas;
+    const saldoDe = G('_saldoFacturasCliente');
     const clientes = (S.clientes || []).filter(c => c && c.activo !== false);
     const agentes = S.agentes || [];
     const porCli = {};
@@ -136,19 +148,22 @@
     const cur = cicloKey(); const filas = [];
     clientes.forEach(c => {
       const facs = (porCli[String(c.id)] || []).slice().sort((a, b) => periodoKey(a) < periodoKey(b) ? -1 : periodoKey(a) > periodoKey(b) ? 1 : 0);
-      if (!facs.length || typeof saldoDe !== 'function') return;
-      const m = saldoDe(c.id) || {};
+      const ag = agentes.find(a => String(a.id) === String(c.agente_id));
+      const base = { c, agenteId: c.agente_id ? String(c.agente_id) : '', agente: ag ? ag.nom : 'Oficina', plan: c.plan || '' };
+      if (typeof saldoDe !== 'function') return;
+      const m = facs.length ? (saldoDe(c.id) || {}) : {};
       const deben = facs.map(f => ({ f, tot: Number(f.prima_base || 0) + Number(f.prima_deps || 0), saldo: Number(m[f.id] ?? 0) })).filter(x => x.saldo > 0.009);
-      if (!deben.length) return;
+      /* «Al día»: sin nada pendiente. No suma a las cifras; sirve para cobrar por adelantado, como en la vieja pestaña Cobros. */
+      if (!deben.length) { filas.push(Object.assign(base, { deben: [], total: 0, parcial: false, grupo: 'd', n: 0, cuota: 0, venceHoy: false, aviso: '', sinAviso: false })); return; }
       const total = deben.reduce((s, x) => s + x.saldo, 0);
       const parcial = deben.some(x => x.saldo < x.tot - 0.009);
       const viejos = deben.filter(x => cur && periodoKey(x.f) < cur).length;
       const grupo = (deben.length >= 2 || (viejos >= 1 && !parcial)) ? 'a' : parcial ? 'c' : 'b';
-      const ag = agentes.find(a => String(a.id) === String(c.agente_id));
       const av = avisoTxt(c);
-      filas.push({ c, deben, total, parcial, grupo, n: deben.length, cuota: deben[0].saldo, venceHoy: deben.some(x => periodoKey(x.f) === cur),
-        agenteId: c.agente_id ? String(c.agente_id) : '', agente: ag ? ag.nom : 'Oficina', plan: c.plan || '', aviso: av.txt, sinAviso: av.sin });
+      filas.push(Object.assign(base, { deben, total, parcial, grupo, n: deben.length, cuota: deben[0].saldo, cuotaCompleta: deben[0].saldo >= deben[0].tot - 0.009,
+        venceHoy: deben.some(x => periodoKey(x.f) === cur), aviso: av.txt, sinAviso: av.sin }));
     });
+    cache = { cli: S.clientes, fac: S.facturas, nf: (S.facturas || []).length, filas };
     return filas;
   }
   async function cargarCiclo() {
@@ -160,8 +175,8 @@
       let total = 0, n = 0;
       abonos.forEach(a => { if (!a.fecha) return; const iso = fRD(a.fecha); if (!iso) return; const c = cDe(iso); if (c.mes === mc.mes && c.anio === mc.anio) { total += Number(a.monto) || 0; n += (a._n || 1); } });
       st.ciclo = { total, n, ok: true };
-    } catch (e) { st.ciclo = { ok: false }; }
-    st.cicloCargando = false; pintar();
+    } catch (e) { if (!(st.ciclo && st.ciclo.ok)) st.ciclo = { ok: false }; }
+    st.cicloCargando = false; st.cicloViejo = false; pintar();
   }
 
   /* ── pantalla ─────────────────────────────────────────────────────────────── */
@@ -169,7 +184,7 @@
     let p = d.getElementById('panelPorCobrar'); if (p) return p;
     const tabs = d.querySelector('#v-facturas .nxft-tabs'); if (!tabs) return null;
     p = d.createElement('div'); p.id = 'panelPorCobrar'; p.className = 'nxSf'; p.style.display = 'none';
-    p.innerHTML = '<div class="nc"><div class="pc-wrap" id="pcWrap"></div></div>';
+    p.innerHTML = '<div class="nc"><div class="pc-wrap" id="pcWrap"><div class="pc-cab" id="pcCab"></div><div id="pcCuerpo" style="display:flex;flex-direction:column;gap:14px"></div></div></div>';
     tabs.insertAdjacentElement('afterend', p);
     p.addEventListener('click', onClick); p.addEventListener('input', onInput); p.addEventListener('change', onInput);
     return p;
@@ -190,6 +205,8 @@
     return filas.filter(r => {
       if (st.agente && r.agenteId !== st.agente) return false;
       if (q && !String(r.c.nom || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q)) return false;
+      if (st.chip === 'aldia') return r.grupo === 'd';
+      if (r.grupo === 'd') return false;
       if (st.chip === 'atrasados') return r.grupo === 'a';
       if (st.chip === 'mes') return r.grupo === 'b';
       if (st.chip === 'parciales') return r.grupo === 'c';
@@ -198,15 +215,14 @@
     });
   }
   function filaHTML(r) {
-    const on = st.sel === String(r.c.id);
+    const on = st.sel === String(r.c.id); const nom = esc(r.c.nom || 'Cliente');
     const meses = r.deben.map(x => '<span class="pc-mes">' + esc(mesTxt(x.f)) + '</span>').join('');
     const det = [r.plan && ('Plan ' + r.plan.replace(/^plan\s+/i, '')), r.agente].filter(Boolean).join(' · ');
     return '<div class="pc-fila' + (on ? ' sel' : '') + '" data-cid="' + esc(r.c.id) + '">' +
-      '<span class="pc-nom"><b>' + esc(r.c.nom || 'Cliente') + '</b><small>' + esc(det) + '</small><small class="pc-aviso">' + esc(r.aviso) + '</small></span>' +
-      '<span class="pc-meses" aria-label="Meses que debe">' + meses + '</span>' +
-      '<span class="pc-monto">' + esc(dinero(r.total)) + '</span>' +
-      '<button type="button" class="pc-wa" data-acc="wa" aria-label="WhatsApp a ' + esc(r.c.nom || 'cliente') + '"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i></button>' +
-      '<button type="button" class="pc-cobrar" data-acc="cobrar">Cobrar</button></div>';
+      '<button type="button" class="pc-nom" data-acc="ver" aria-label="Ver la ficha de ' + nom + '"><b>' + nom + '</b><small>' + esc(det) + '</small>' + (r.aviso ? '<small class="pc-aviso">' + esc(r.aviso) + '</small>' : '') + '</button>' +
+      (r.grupo === 'd' ? '<span class="pc-meses"><span class="pc-mes ok">Al día</span></span>' : '<span class="pc-meses" aria-label="Meses que debe">' + meses + '</span><span class="pc-monto">' + esc(dinero(r.total)) + '</span>') +
+      '<button type="button" class="pc-wa" data-acc="wa" aria-label="WhatsApp a ' + nom + '"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i></button>' +
+      '<button type="button" class="pc-cobrar" data-acc="cobrar">' + (r.grupo === 'd' ? 'Adelantar' : 'Cobrar') + '</button></div>';
   }
   function grupoHTML(cls, titulo, sub, color, filas) {
     if (!filas.length) return '';
@@ -217,11 +233,16 @@
     const monto = st.modo === 'cuota' ? r.cuota : r.total;
     const bancario = st.metodo !== 'Efectivo';
     const meses = r.deben.map(x => mesTxt(x.f)).join(', ');
+    /* «Una parte»: lo que falta del mes más viejo. Si ese mes está entero es «Un mes»; si ya abonaron algo, «Completar …». */
+    const viejo = r.deben[0] ? mesTxt(r.deben[0].f) : '';
+    const unaParte = r.cuotaCompleta ? 'Un mes (' + viejo + ')' : 'Completar ' + viejo;
+    const opciones = r.n > 1 || !r.cuotaCompleta
+      ? '<button type="button" data-acc="modo" data-v="todo" aria-pressed="' + (st.modo === 'todo') + '">Todo lo que debe<b>' + esc(dinero(r.total)) + '</b></button>' +
+        '<button type="button" data-acc="modo" data-v="cuota" aria-pressed="' + (st.modo === 'cuota') + '">' + esc(unaParte) + '<b>' + esc(dinero(r.cuota)) + '</b></button>'
+      : '<button type="button" data-acc="modo" data-v="todo" aria-pressed="true">Todo lo que debe<b>' + esc(dinero(r.total)) + '</b></button>';
     return '<button type="button" class="pc-cerrar" data-acc="cerrar" aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button>' +
       '<div><div class="t">COBRO RÁPIDO</div><h3>' + esc(r.c.nom || 'Cliente') + '</h3><div class="r">' + esc(r.n + (r.n > 1 ? ' meses' : ' mes') + ' · ' + meses) + '</div></div>' +
-      '<div><div class="q">¿Cuánto?</div><div class="pc-op">' +
-        '<button type="button" data-acc="modo" data-v="todo" aria-pressed="' + (st.modo === 'todo') + '">Todo lo que debe<b>' + esc(dinero(r.total)) + '</b></button>' +
-        '<button type="button" data-acc="modo" data-v="cuota" aria-pressed="' + (st.modo === 'cuota') + '">Un mes<b>' + esc(dinero(r.cuota)) + '</b></button></div></div>' +
+      '<div><div class="q">¿Cuánto?</div><div class="pc-op">' + opciones + '</div></div>' +
       '<div><div class="q">¿Cómo pagó?</div><div class="pc-met">' + ['Efectivo', 'Transferencia', 'Depósito'].map(m =>
         '<button type="button" data-acc="met" data-v="' + m + '" aria-pressed="' + (st.metodo === m) + '">' + m + '</button>').join('') + '</div></div>' +
       '<div class="pc-nota">' + (bancario
@@ -230,29 +251,36 @@
         ' El sistema aplica el pago a los meses más viejos primero.</div>' +
       '<button type="button" class="pc-reg" data-acc="registrar">Registrar ' + esc(dinero(monto)) + '</button>';
   }
+  /* Cabecera (título, buscador y Excel): se pinta UNA vez. Así el buscador no se reemplaza mientras se escribe
+     (en el iPhone, cambiar un campo con el foco puede cerrar el teclado o romper las tildes). */
+  function pintarCab() {
+    const cab = d.getElementById('pcCab'); if (!cab || cab.firstChild) return;
+    const mc = G('mesCorte') ? G('mesCorte')() : null;
+    let pm = mc ? mc.mes + 1 : 0; if (pm > 12) pm = 1;
+    cab.innerHTML = '<div style="flex:1 1 260px"><h2>Por cobrar</h2><p>Facturas pendientes y cobros en una sola lista' + (mc ? ' · ciclo del 20 de ' + MESL[mc.mes - 1] + ' al 20 de ' + MESL[(pm || 1) - 1] : '') + '</p></div>' +
+      '<label class="pc-busca"><i class="ti ti-search" aria-hidden="true"></i><input id="pcQ" type="search" placeholder="Buscar cliente" aria-label="Buscar cliente" autocomplete="off"></label>' +
+      '<button type="button" class="pc-excel" data-acc="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>';
+  }
   function pintar() {
-    const p = panelEl(); if (!p) return; const w = d.getElementById('pcWrap'); if (!w) return;
-    const todas = calcular(); const filas = filtrar(todas);
-    const sel = todas.find(r => String(r.c.id) === st.sel) || null; if (!sel) st.sel = null;
+    const p = panelEl(); if (!p) return; const w = d.getElementById('pcCuerpo'); if (!w) return;
+    pintarCab();
+    const todas = calcular(); const filas = filtrar(todas); const deben = todas.filter(r => r.grupo !== 'd');
+    const sel = todas.find(r => String(r.c.id) === st.sel && r.grupo !== 'd') || null; if (!sel) st.sel = null;
     const A = filas.filter(r => r.grupo === 'a').sort((x, y) => y.n - x.n || y.total - x.total);
     const B = filas.filter(r => r.grupo === 'b').sort((x, y) => y.total - x.total);
     const C = filas.filter(r => r.grupo === 'c').sort((x, y) => y.total - x.total);
-    const falta = todas.reduce((s, r) => s + r.total, 0);
-    const atr2 = todas.filter(r => r.n >= 2); const vencen = todas.filter(r => r.venceHoy);
+    const D = filas.filter(r => r.grupo === 'd').sort((x, y) => String(x.c.nom || '').localeCompare(String(y.c.nom || '')));
+    const falta = deben.reduce((s, r) => s + r.total, 0);
+    const atr2 = deben.filter(r => r.n >= 2); const vencen = deben.filter(r => r.venceHoy);
     const dias = G('nxDiasParaCorte') ? G('nxDiasParaCorte')() : null;
-    const mc = G('mesCorte') ? G('mesCorte')() : null;
-    let pm = mc ? mc.mes + 1 : 0; if (pm > 12) pm = 1;
-    const cuenta = k => todas.filter(r => k === 'todos' ? true : k === 'atrasados' ? r.grupo === 'a' : k === 'mes' ? r.grupo === 'b' : k === 'parciales' ? r.grupo === 'c' : r.sinAviso).length;
-    const chips = [['todos', 'Todos'], ['atrasados', 'Atrasados'], ['mes', 'Este mes'], ['parciales', 'Parciales'], ['sinaviso', 'Sin aviso enviado']];
+    const cuenta = k => todas.filter(r => k === 'aldia' ? r.grupo === 'd' : r.grupo === 'd' ? false : k === 'todos' ? true : k === 'atrasados' ? r.grupo === 'a' : k === 'mes' ? r.grupo === 'b' : k === 'parciales' ? r.grupo === 'c' : r.sinAviso).length;
+    const chips = [['todos', 'Todos'], ['atrasados', 'Atrasados'], ['mes', 'Este mes'], ['parciales', 'Parciales'], ['sinaviso', 'Sin aviso enviado'], ['aldia', 'Al día']];
     const ags = (G('ST') || {}).agentes || [];
     const agOpts = '<option value="">Agente: todos</option>' + ags.filter(a => todas.some(r => r.agenteId === String(a.id))).map(a => '<option value="' + esc(a.id) + '"' + (st.agente === String(a.id) ? ' selected' : '') + '>' + esc(a.nom) + '</option>').join('');
-    const ciclo = st.ciclo; if (!ciclo && !st.cicloCargando) setTimeout(cargarCiclo, 0);
-    const foco = d.activeElement && d.activeElement.id === 'pcQ';
+    const ciclo = st.ciclo; if ((!ciclo || st.cicloViejo) && !st.cicloCargando) setTimeout(cargarCiclo, 0);
     w.innerHTML =
-      '<div class="pc-cab"><div style="flex:1 1 260px"><h2>Por cobrar</h2><p>Facturas pendientes y cobros en una sola lista' + (mc ? ' · ciclo del 20 de ' + MESL[mc.mes - 1] + ' al 20 de ' + MESL[(pm || 1) - 1] : '') + '</p></div>' +
-        '<label class="pc-busca"><i class="ti ti-search" aria-hidden="true"></i><input id="pcQ" type="search" placeholder="Buscar cliente" aria-label="Buscar cliente" value="' + esc(st.q) + '"></label></div>' +
       '<div class="pc-kpis">' +
-        '<div class="pc-kpi"><div class="l">Falta por cobrar</div><div class="v">' + esc(dinero(falta)) + '</div><div class="s">' + todas.length + (todas.length === 1 ? ' cliente' : ' clientes') + '</div></div>' +
+        '<div class="pc-kpi"><div class="l">Falta por cobrar</div><div class="v">' + esc(dinero(falta)) + '</div><div class="s">' + deben.length + (deben.length === 1 ? ' cliente' : ' clientes') + '</div></div>' +
         '<div class="pc-kpi mal"><div class="l">Atrasados 2 meses o más</div><div class="v">' + atr2.length + '</div><div class="s">' + esc(dinero(atr2.reduce((s, r) => s + r.total, 0))) + '</div></div>' +
         '<div class="pc-kpi aviso"><div class="l">Vencen el día 20</div><div class="v">' + vencen.length + '</div><div class="s">' + (dias == null ? '' : dias === 0 ? 'vence hoy' : dias === 1 ? 'falta 1 día' : 'faltan ' + dias + ' días') + '</div></div>' +
         '<div class="pc-kpi ok"><div class="l">Cobrado en el ciclo</div><div class="v">' + (ciclo && ciclo.ok ? esc(dinero(ciclo.total)) : ciclo ? '—' : '…') + '</div><div class="s">' + (ciclo && ciclo.ok ? ciclo.n + (ciclo.n === 1 ? ' pago' : ' pagos') : ciclo ? 'No se pudo cargar' : 'cargando') + '</div></div>' +
@@ -260,12 +288,11 @@
       '<div class="pc-chips" role="group" aria-label="Filtrar">' + chips.map(([k, t]) => '<button type="button" class="pc-chip" data-acc="chip" data-v="' + k + '" aria-pressed="' + (st.chip === k) + '">' + t + ' · ' + cuenta(k) + '</button>').join('') +
         '<select id="pcAg" aria-label="Agente">' + agOpts + '</select></div>' +
       '<div class="pc-cuerpo"><div class="pc-lista">' +
-        (filas.length ? grupoHTML('a', 'Atrasados', 'primero el que más meses debe', '#ef4444', A) + grupoHTML('b', 'Falta este mes', dias == null ? '' : 'vence el día 20', '#f59e0b', B) + grupoHTML('c', 'Abonaron una parte', 'les falta el resto', '#3b82f6', C)
-          : '<div class="pc-vacio">' + (todas.length ? 'Ningún cliente coincide con este filtro.' : 'Nadie debe nada ahora mismo.') + '</div>') +
+        (filas.length ? grupoHTML('a', 'Atrasados', 'primero el que más meses debe', '#ef4444', A) + grupoHTML('b', 'Falta este mes', dias == null ? '' : 'vence el día 20', '#f59e0b', B) + grupoHTML('c', 'Abonaron una parte', 'les falta el resto', '#3b82f6', C) + grupoHTML('d', 'Al día', 'no deben nada; «Adelantar» abre el cobro para pagar meses por adelantado', '#22c55e', D)
+          : '<div class="pc-vacio">' + (deben.length ? 'Ningún cliente coincide con este filtro.' : 'Nadie debe nada ahora mismo.') + '</div>') +
       '</div>' +
       '<div class="pc-panel' + (sel ? ' abierto' : '') + '" role="complementary" aria-label="Cobro rápido">' + panelHTML(sel) + '</div></div>';
     hoja(sel);
-    if (foco) { const q = d.getElementById('pcQ'); if (q) { q.focus(); try { q.setSelectionRange(q.value.length, q.value.length); } catch (e) {} } }
   }
 
   /* En el celular la hoja va colgada del <body>: dentro del panel, un contenedor con transform/blur la dejaba fuera de la pantalla. */
@@ -279,8 +306,14 @@
     const b = ev.target.closest('[data-acc]'); if (!b) return;
     const acc = b.getAttribute('data-acc'); const fila = b.closest('.pc-fila'); const cid = fila ? fila.getAttribute('data-cid') : null;
     if (acc === 'chip') { st.chip = b.getAttribute('data-v'); pintar(); }
-    else if (acc === 'wa' && cid) { try { if (typeof window.nxRecordarPago === 'function') window.nxRecordarPago(cid); } catch (e) {} }
-    else if (acc === 'cobrar' && cid) { st.sel = cid; st.modo = 'todo'; pintar(); }
+    else if (acc === 'wa' && cid) { try { const f = G('nxCobroWA') || window.nxRecordarPago; if (typeof f === 'function') f(cid); } catch (e) {} }
+    else if (acc === 'ver' && cid) { try { const f = G('verCliente'); if (typeof f === 'function') f(cid); } catch (e) {} }
+    else if (acc === 'excel') { try { const f = G('exportarCSV'); if (typeof f === 'function') f(); } catch (e) {} }
+    else if (acc === 'cobrar' && cid) {
+      const r = calcular().find(x => String(x.c.id) === cid);
+      if (r && r.grupo === 'd') { const ab = G('abrirAbono'); if (typeof ab === 'function') ab(r.c.id); return; } /* al día: la ventana de siempre, con «Adelantar» */
+      st.sel = cid; st.modo = 'todo'; pintar();
+    }
     else if (acc === 'modo') { st.modo = b.getAttribute('data-v'); pintar(); }
     else if (acc === 'met') { st.metodo = b.getAttribute('data-v'); pintar(); }
     else if (acc === 'cerrar') { st.sel = null; pintar(); }
@@ -318,7 +351,7 @@
     const p = panelEl(), t = tabEl(); if (!p || !t) return;
     ['panelFact', 'panelCob', 'panelPagos', 'panelAvisos', 'panelPend'].forEach(id => { const e = d.getElementById(id); if (e) e.style.display = 'none'; });
     d.querySelectorAll('#v-facturas .nxft-tabs .nxft-tab').forEach(e => e.classList.remove('is-active'));
-    p.style.display = ''; t.classList.add('is-active'); pintar();
+    p.style.display = ''; t.classList.add('is-active'); invalidar(); st.cicloViejo = !!st.ciclo; pintar();
   }
   function envolverSwitchTab() {
     const orig = window.switchTab; if (typeof orig !== 'function' || orig.__nxPorCobrar) return !!(orig && orig.__nxPorCobrar);
@@ -334,12 +367,12 @@
   /* El refresco de 30 s y los cobros repintan con los datos nuevos; si la bandeja está a la vista, se vuelve a pintar. */
   function envolverRefresco() {
     const o = window.refrescarVistaActual; if (typeof o !== 'function' || o.__nxPorCobrar) return;
-    const n = function () { const r = o.apply(this, arguments); try { if (visible()) { st.ciclo = null; pintar(); } } catch (e) {} return r; };
+    const n = function () { const r = o.apply(this, arguments); try { invalidar(); if (visible()) { st.cicloViejo = true; pintar(); } } catch (e) {} return r; };
     n.__nxPorCobrar = true; window.refrescarVistaActual = n;
   }
   function envolverRegAbono() {
     const o = window.regAbono; if (typeof o !== 'function' || o.__nxPorCobrar) return;
-    const n = async function () { const r = await o.apply(this, arguments); try { if (visible()) { st.ciclo = null; pintar(); } } catch (e) {} return r; };
+    const n = async function () { const r = await o.apply(this, arguments); try { invalidar(); if (visible()) { st.cicloViejo = true; pintar(); } } catch (e) {} return r; };
     n.__nxPorCobrar = true; Object.keys(o).forEach(k => { try { n[k] = o[k]; } catch (e) {} }); window.regAbono = n;
   }
 
@@ -347,7 +380,7 @@
     let i = 0;
     (function intentar() {
       i++;
-      const ok = !!d.querySelector('#v-facturas .nxft-tabs') && typeof window.switchTab === 'function' && !!d.getElementById('nxBtnPendPrev');
+      const ok = !!d.querySelector('#v-facturas .nxft-tabs') && typeof window.switchTab === 'function';
       if (ok || i > 60) {
         ponerCSS(); html.classList.add('nx-porcobrar'); tabEl(); panelEl(); envolverSwitchTab(); envolverRefresco();
         try { const n0 = window.nav; if (typeof n0 === 'function' && !n0.__nxPorCobrar) { const n1 = function () { const h = d.getElementById('pcHoja'); if (h) h.remove(); st.sel = null; return n0.apply(this, arguments); }; n1.__nxPorCobrar = true; Object.keys(n0).forEach(k => { try { n1[k] = n0[k]; } catch (e) {} }); window.nav = n1; } } catch (e) {}
@@ -358,5 +391,5 @@
     })();
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init, { once: true }); else init();
-  window.nxPorCobrar = { pintar, mostrar, calcular };
+  window.nxPorCobrar = { pintar, mostrar, calcular, invalidar };
 })();
