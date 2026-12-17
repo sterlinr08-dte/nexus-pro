@@ -66,7 +66,7 @@
   #panelPorCobrar .pc-chip[aria-pressed="true"]{border-color:var(--pc-acc);background:var(--pc-sel);color:var(--pc-tx)}
   #panelPorCobrar .pc-chips select{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--pc-bd);background:var(--pc-card);color:var(--pc-tx);font:inherit;font-size:14px;margin-left:auto}
   #panelPorCobrar .pc-cuerpo{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
-  #panelPorCobrar .pc-lista{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:12px}
+  #panelPorCobrar .pc-lista{flex:1 1 100%;min-width:0;display:flex;flex-direction:column;gap:12px}
   #panelPorCobrar .pc-grupo{border:1px solid var(--pc-bd);background:var(--pc-card);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
   #panelPorCobrar .pc-gt{display:flex;align-items:center;gap:8px;padding:4px 4px 6px;font-size:14px;font-weight:700}
   #panelPorCobrar .pc-gt i.pt{width:10px;height:10px;border-radius:50%;display:inline-block}
@@ -113,17 +113,29 @@
   :is(#panelPorCobrar,#pcHoja) .pc-i>span{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:italic 700 12px/1 Georgia,serif;box-shadow:inset 0 0 0 1.5px currentColor}
   #panelPorCobrar button:focus-visible,#panelPorCobrar select:focus-visible,#pcHoja button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(59,130,246,.45)}
   #panelPorCobrar button:active,#pcHoja button:active{transform:scale(.97)}
+  /* «Cobro rápido» = ventana flotante colgada del <body> (dueño 17-dic: que la lista quede completa y en línea).
+     PC: centrada. Celular: hoja desde abajo. Se cierra con la ×, tocando fuera o con Escape. */
+  #pcHoja .pc-fondo{position:fixed;inset:0;background:rgba(2,6,23,.5);z-index:10599;animation:pcFondo .18s ease-out}
+  #pcHoja .pc-panel{position:fixed;z-index:10600;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px));max-width:none;max-height:calc(100vh - 48px);overflow:auto;border-radius:20px;padding:20px;box-shadow:0 24px 60px -12px rgba(0,0,0,.45);background:#fff;color:var(--pc-tx);border:1px solid var(--pc-bd);animation:pcVentana .2s cubic-bezier(.22,.8,.24,1)}
+  :is(html.tema-glass-oscuro,body.tema-premium) #pcHoja .pc-panel{background:#0f172a}
+  #pcHoja .pc-panel:focus{outline:none}
+  #pcHoja .pc-cerrar{display:inline-flex;position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:12px;border:1px solid var(--pc-bd);background:transparent;color:var(--pc-tx);align-items:center;justify-content:center;font-size:20px;cursor:pointer}
+  #pcHoja .pc-panel h3{padding-right:48px}
+  @keyframes pcFondo{from{opacity:0}}
+  @keyframes pcVentana{from{opacity:0;transform:translate(-50%,-48%) scale(.98)}}
+  @keyframes pcHojaSube{from{transform:translateY(100%)}}
+  @media (min-width:901px){
+    /* lista en una sola línea por cliente */
+    #panelPorCobrar .pc-fila{flex-wrap:nowrap}
+    #panelPorCobrar .pc-meses{max-width:none;justify-content:flex-end}
+    #panelPorCobrar .pc-monto{flex:0 0 120px}
+  }
   @media (max-width:900px){
     #panelPorCobrar .pc-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
     #panelPorCobrar .pc-chips select{margin-left:0}
-    #panelPorCobrar .pc-panel{display:none}
-    #pcHoja .pc-panel{display:flex;position:fixed;left:0;right:0;bottom:0;top:auto;max-width:none;max-height:86vh;overflow:auto;border-radius:20px 20px 0 0;z-index:10600;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.35);background:#fff;color:var(--pc-tx)}
-    :is(html.tema-glass-oscuro,body.tema-premium) #pcHoja .pc-panel{background:#0f172a}
-    #pcHoja .pc-cerrar{display:inline-flex;align-self:flex-end;width:44px;height:44px;border-radius:12px;border:1px solid var(--pc-bd);background:transparent;color:var(--pc-tx);align-items:center;justify-content:center;font-size:20px;cursor:pointer}
-    #pcHoja .pc-fondo{position:fixed;inset:0;background:rgba(2,6,23,.5);z-index:10599}
+    #pcHoja .pc-panel{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-height:86vh;border-radius:20px 20px 0 0;border-width:1px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.35);animation:pcHojaSube .22s cubic-bezier(.22,.8,.24,1)}
   }
-  @media (min-width:901px){#pcHoja{display:none}}
-  @media (prefers-reduced-motion:reduce){#panelPorCobrar button:active,#pcHoja button:active{transform:none}}
+  @media (prefers-reduced-motion:reduce){#panelPorCobrar button:active,#pcHoja button:active{transform:none}#pcHoja .pc-panel,#pcHoja .pc-fondo{animation:none}}
   `;
   function ponerCSS() { if (d.getElementById('nxPorCobrarCSS')) return; const s = d.createElement('style'); s.id = 'nxPorCobrarCSS'; s.textContent = css; (d.head || html).appendChild(s); }
 
@@ -291,17 +303,21 @@
       '<div class="pc-cuerpo"><div class="pc-lista">' +
         (filas.length ? grupoHTML('a', 'Atrasados', '', '#ef4444', A) + grupoHTML('b', 'Este mes', '', '#f59e0b', B) + grupoHTML('c', 'Parciales', '', '#3b82f6', C) + grupoHTML('d', 'Al día', '', '#22c55e', D)
           : '<div class="pc-vacio">' + (deben.length ? 'Sin resultados' : 'Nadie debe') + '</div>') +
-      '</div>' +
-      '<div class="pc-panel' + (sel ? ' abierto' : '') + '" role="complementary" aria-label="Cobro rápido">' + panelHTML(sel) + '</div></div>';
+      '</div></div>';
     hoja(sel);
   }
 
-  /* En el celular la hoja va colgada del <body>: dentro del panel, un contenedor con transform/blur la dejaba fuera de la pantalla. */
+  /* Ventana flotante colgada del <body>: dentro del panel, un contenedor con transform/blur la dejaba fuera de la pantalla. */
   function hoja(sel) {
     let h = d.getElementById('pcHoja');
     if (!sel || !visible()) { if (h) h.remove(); return; }
+    const nueva = !h;
     if (!h) { h = d.createElement('div'); h.id = 'pcHoja'; h.addEventListener('click', onClick); d.body.appendChild(h); }
-    h.innerHTML = '<div class="pc-fondo" data-acc="cerrar"></div><div class="pc-panel" role="dialog" aria-modal="true" aria-label="Cobro rápido">' + panelHTML(sel) + '</div>';
+    const foco = d.activeElement && h.contains(d.activeElement) ? (d.activeElement.getAttribute('data-acc') || '') + '|' + (d.activeElement.getAttribute('data-v') || '') : '';
+    h.innerHTML = '<div class="pc-fondo" data-acc="cerrar"' + (nueva ? '' : ' style="animation:none"') + '></div><div class="pc-panel" role="dialog" aria-modal="true" aria-label="Cobro rápido" tabindex="-1"' + (nueva ? '' : ' style="animation:none"') + '>' + panelHTML(sel) + '</div>';
+    const pnl = h.querySelector('.pc-panel');
+    if (nueva) { try { pnl.focus({ preventScroll: true }); } catch (e) {} }
+    else if (foco) { const [a, v] = foco.split('|'); const el = h.querySelector('[data-acc="' + a + '"]' + (v ? '[data-v="' + v + '"]' : '')); if (el) try { el.focus({ preventScroll: true }); } catch (e) {} }
   }
   function onClick(ev) {
     const b = ev.target.closest('[data-acc]'); if (!b) return;
@@ -332,6 +348,7 @@
     if (y + h > innerHeight - 12 && br.top - h - 4 > 12) { y = br.top - h - 4; t.classList.add('arriba'); }
     t.style.left = x + 'px'; t.style.top = y + 'px'; t.style.setProperty('--fx', (br.left + br.width / 2 - x) + 'px');
   }
+  d.addEventListener('keydown', ev => { if (ev.key === 'Escape' && st.sel && d.getElementById('pcHoja') && !d.getElementById('nxInfoTip')) { st.sel = null; pintar(); } });
   function onInput(ev) {
     if (ev.target.id === 'pcQ') { st.q = ev.target.value || ''; pintar(); }
     else if (ev.target.id === 'pcAg' && ev.type === 'change') { st.agente = ev.target.value || ''; pintar(); }
