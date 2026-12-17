@@ -539,12 +539,15 @@
     const ultima = async () => { try { const x = await api.get('whatsapp_mensajes', q); return (x && x[0]) || null; } catch (e) { return undefined; } };
     try {
       const antes = await ultima();
+      /* Si no se pudo leer el último resultado, no se envía: sin esa referencia, un aviso viejo podría parecer el nuevo. */
+      if (antes === undefined) { toast('err', 'No se envió', 'Sin conexión. Intente de nuevo'); return; }
       await api.post('rpc/whatsapp_recordatorio_manual', { p_cliente_id: r.c.id });
       let fila = null; const fin = Date.now() + 40000;
       while (Date.now() < fin) {
         await new Promise(ok => setTimeout(ok, 2000));
         const u = await ultima();
-        if (u && (!antes || String(u.id) !== String(antes.id))) { fila = u; break; }
+        /* solo cuenta una fila NUEVA con resultado final; cualquier otro estado se sigue esperando */
+        if (u && (!antes || String(u.id) !== String(antes.id)) && /^(enviado|error|sin_configurar)$/.test(String(u.estado))) { fila = u; break; }
       }
       if (fila && fila.estado === 'enviado') {
         enviadosHoy[String(id)] = hoyIso();
