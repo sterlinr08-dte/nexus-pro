@@ -19,12 +19,32 @@
   const dig = s => String(s || '').replace(/\D/g, '');
   // ST es «let» en index.html: no cuelga de window (por eso el aviso de cédula repetida de la capa base nunca salía)
   const clientes = () => { try { return (typeof ST !== 'undefined' && ST && ST.clientes) || []; } catch (e) { return []; } };
+  // Distancia de edición (Levenshtein) con tope: true si a y b difieren en ≤1 letra (≤2 si a tiene 7+).
+  const casi = (a, b) => {
+    const tope = a.length >= 7 ? 2 : 1;
+    if (!b || Math.abs(a.length - b.length) > tope) return false;
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i]; let min = i;
+      for (let j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (cur[j] < min) min = cur[j];
+      }
+      if (min > tope) return false;
+      prev = cur;
+    }
+    return prev[b.length] <= tope;
+  };
   window.nxCliCoincide = function (c, q) {
     if (!c) return false;
     const qn = norm(q); if (!qn) return true;
     // Palabras: todas deben estar en el nombre, el apodo, la póliza o el correo (en cualquier orden)
     const texto = norm([c.nom, c.referencia, c.numero_poliza, c.email].join(' '));
     if (qn.split(' ').every(p => texto.includes(p))) return true;
+    // 18-dic-2026 (dueño: «que sea smart»): perdona un error pequeño al escribir («jimenes» → Jiménez,
+    // «rodrigez» → Rodríguez). Cada palabra de 4+ letras puede tener 1 letra distinta (2 si tiene 7+).
+    const pals = texto.split(' ');
+    if (qn.split(' ').every(p => texto.includes(p) || (p.length >= 4 && pals.some(w => casi(p, w) || casi(p, w.slice(0, p.length)))))) return true;
     // Números: cédula, teléfonos y póliza comparados solo por sus dígitos
     const qd = dig(q), qsin = String(q).replace(/\s/g, '');
     if (qd.length >= 4 && qd.length >= qsin.length * 0.6) {
