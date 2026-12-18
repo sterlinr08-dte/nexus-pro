@@ -7119,6 +7119,10 @@ html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .nxft-tabs.nxft-flex .
 html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .nc > .frow :is(button,select,[role=button]){min-height:44px!important}
 html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .nc > .frow .nxVistaTog button{min-height:44px!important}
 html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .nc > .frow #cliQLupa :is(button,.nxBusca-lupa){min-width:44px!important;min-height:44px!important}
+html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .nc > .frow #cliQLupa{flex:1 1 100%!important;min-width:0!important;order:-1}
+html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .nc > .frow #cliQLupa .nxBusca{width:100%!important;max-width:none!important;min-height:48px!important}
+html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .nc > .frow #cliQLupa .nxBusca-in,html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .nc > .frow #cliQLupa .nxBusca-in::placeholder{font-size:16px!important;text-transform:none!important;letter-spacing:normal!important}
+html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .nc > .frow #cliQLupa .nxBusca-in{min-height:44px!important}
 html.nx-clis #v-clientes#v-clientes#v-clientes#v-clientes .clirow .cli-main{min-height:44px;align-items:center}
 @media(max-width:720px){
   /* cabecera: título y las 3 cifras del CRM en una franja baja */
@@ -10871,7 +10875,7 @@ function nxBuscaInlineHTML(o){
   const prev=window.__nbiReg[id]||{};
   window.__nbiReg[id]={onterm:typeof o.onterm==='function'?o.onterm:null,term:(o.value!=null?o.value:(prev.term||''))};
   return nxBuscaHTML({
-    id:'nbiIn_'+id, compact:true, placeholder:o.placeholder, inputmode:o.inputmode,
+    id:'nbiIn_'+id, compact:!o.abierta, placeholder:o.placeholder, inputmode:o.inputmode,
     value:window.__nbiReg[id].term,
     oninput:"nxBuscaInlineEscribe('"+id+"',this.value)",
     onenter:"nxBuscaInlineEscribe('"+id+"',this.value,true)"
@@ -15626,9 +15630,12 @@ function pintarLupaCli(){
   // (incluido el que dispara la propia búsqueda al escribir) y reemplazar el nodo
   // le quita el foco/cierra el teclado y la vuelve a encoger a mitad de escritura.
   if(document.getElementById('nbiIn_cliQ'))return;
+  // 18-dic-2026 (dueño, opción B): barra abierta en su mismo sitio, no lupita. data-nxbp-no deja fuera la capa
+  // que la vuelve lupa plegable (parches-busqueda-premium.js); el filtrado sigue igual (escribe en #cliQ).
+  box.setAttribute('data-nxbp-no','');
   box.innerHTML=nxBuscaInlineHTML({
-    id:'cliQ',
-    placeholder:'Nombre, apodo, cédula, póliza...',
+    id:'cliQ', abierta:true,
+    placeholder:'Buscar cliente, cédula o póliza',
     value:(document.getElementById('cliQ')||{}).value||'',
     onterm:function(v){const i=document.getElementById('cliQ');if(i)i.value=v;rCliBuscar();}
   });
