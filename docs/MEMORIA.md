@@ -268,3 +268,4 @@
 - **Clientes, buscador smart (18-dic-2026, A+B, rama sin publicar):** lupa que abre y cierra con la palabra «Buscar» al lado, y búsqueda que perdona 1–2 letras mal escritas («jimenes» → Jiménez). Rama `claude/clientes-buscador-lupa`. Bitácora `2026-12-18-1415-claude-clientes-buscador-smart.md`.
 - 20-dic-2026: login según el clima de Santiago (sol/lluvia/noche, Opción 1) en rama claude/login-clima, sin publicar; Edge Function clima-santiago escrita, no desplegada; Open-Meteo comercial requiere plan de pago. Bitácora 2026-12-20-1755.
 - 20-dic-2026: login según el clima cambiado a MET Norway (gratis comercial, crédito CC BY 4.0); el dueño dijo «Publícala». Bitácora 2026-12-20-1820.
+- 20-dic-2026: login clima realista (opción 3: fotos Unsplash por clima, rayos/polvo, relámpago, luces, tarjeta de vidrio, sol amarillo) en rama claude/login-clima-realista, sin publicar. Bitácora 2026-12-20-1915.
