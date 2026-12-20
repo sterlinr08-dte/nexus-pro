@@ -179,6 +179,34 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 body:has(#nxSplash) #loginScreen{opacity:0;transition:none}
 #loginScreen::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(4,9,20,.58) 0%,rgba(4,9,20,.74) 100%)}
 #loginScreen::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 1500px 950px at 50% 48%,transparent 30%,rgba(2,6,15,.7) 100%)}
+/* Login según el clima de Santiago (20-dic-2026, pedido del dueño, «Opción 1»).
+   Sin clase = el login de siempre. El script junto al markup pone clima-sol / clima-noche /
+   clima-lluvia desde el primer pintado (por la hora de RD) y luego, si llega, el clima real.
+   Capas propias (.lclima-*) con fundido de 1 s; la lluvia animada es un <canvas>. */
+#loginScreen::before{transition:opacity 1s ease}
+#loginScreen.clima-sol::before{opacity:.12}
+#loginScreen.clima-sol::after{opacity:.35;transition:opacity 1s ease}
+#loginScreen.clima-lluvia::before{opacity:.92}
+.lclima{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1s ease}
+.lclima-sol{background:radial-gradient(ellipse 1100px 760px at 85% -10%,rgba(255,226,150,.85) 0%,rgba(255,200,110,.35) 35%,transparent 70%),linear-gradient(180deg,rgba(150,205,255,.55) 0%,rgba(205,230,255,.28) 55%,rgba(255,244,220,.18) 100%);mix-blend-mode:screen}
+.lclima-noche{background:radial-gradient(ellipse 1000px 620px at 50% 112%,rgba(255,165,80,.50) 0%,rgba(255,140,60,.18) 42%,transparent 72%),radial-gradient(ellipse 420px 300px at 12% 18%,rgba(255,190,120,.16) 0%,transparent 70%),linear-gradient(180deg,rgba(6,5,22,.62) 0%,rgba(22,12,8,.40) 100%)}
+.lclima-lluvia{background:linear-gradient(180deg,rgba(70,92,120,.62) 0%,rgba(28,40,58,.62) 100%)}
+#loginScreen.clima-sol .lclima-sol,#loginScreen.clima-noche .lclima-noche,#loginScreen.clima-lluvia .lclima-lluvia{opacity:1}
+#lclimaLluvia{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1s ease}
+#loginScreen.clima-lluvia #lclimaLluvia{opacity:1}
+.lclima-chip{position:relative;z-index:2;display:none;width:max-content;margin:0 0 10px auto;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;background:rgba(13,17,23,.62);border:1px solid rgba(148,163,184,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f1f5f9;font-size:15px;font-weight:700;line-height:1}
+.lclima-chip.lc-on{display:flex}
+.lclima-cred{position:relative;z-index:2;display:none;width:max-content;margin:4px auto 0;justify-content:center;align-items:center;min-height:44px;padding:0 4px;font-size:13px;color:#94a3b8;text-decoration:none;text-transform:none!important}
+.lclima-cred.lc-on{display:flex}
+:is(.lclima-chip,.lclima-cred)::before,:is(.lclima-chip,.lclima-cred)::after{content:none!important;display:none!important}
+/* PC: fuera de la tarjeta, a su derecha (arriba la temperatura, abajo el crédito), sin añadir alto. */
+@media (min-width:1000px){.lclima-chip{position:absolute;top:0;left:100%;margin:0 0 0 16px}.lclima-cred{position:absolute;bottom:0;left:100%;margin:0 0 0 12px;white-space:nowrap}}
+.lclima-chip i{font-size:19px;color:#fbbf24}
+#loginScreen.clima-lluvia .lclima-chip i{color:#93c5fd}
+#loginScreen.clima-noche .lclima-chip i{color:#fcd34d}
+.lclima-chip,.lclima-chip *{text-transform:none!important;letter-spacing:0}
+.lclima-chip .lcc-l{font-weight:500;color:#cbd5e1;font-size:13px}
+@media (prefers-reduced-motion:reduce){#loginScreen::before,.lclima,#lclimaLluvia{transition:none}}
 /* Tilt 3D hacia el cursor (mockup "Lunara" del dueño, 3-ago-2026, ver CLAUDE.md):
    --lx-ry/--lx-rx los mueve nxLoginTiltInit() (script junto al markup del login).
    El transform vive en .lwrap (el envoltorio), NUNCA en .lbox — .lbox ya tiene su
@@ -8170,7 +8198,9 @@ else if(t==='glass-oscuro'||document.documentElement.classList.contains('tema-cl
 
 <!-- ═══════════════ LOGIN ═══════════════ -->
 <div id="loginScreen">
+<div class="lclima lclima-sol"></div><div class="lclima lclima-noche"></div><div class="lclima lclima-lluvia"></div><canvas id="lclimaLluvia" aria-hidden="true"></canvas>
 <div class="lwrap">
+<div class="lclima-chip" id="lclimaChip" aria-label="Clima en Santiago"><i class="ti ti-sun" id="lclimaIco"></i><span id="lclimaTemp"></span><span class="lcc-l">Santiago</span></div>
 <div class="lbox">
   <img class="llogomark" src="logo-nexus-pro-mark.webp" alt="NEXUS PRO — Multiempresa · POS · ERP" width="756" height="224" loading="eager"/>
   <div class="lshield"><i class="ti ti-shield-check"></i></div>
@@ -8187,8 +8217,80 @@ else if(t==='glass-oscuro'||document.documentElement.classList.contains('tema-cl
   <nav aria-label="Páginas legales" style="display:flex;justify-content:center;gap:4px;margin-top:8px;font-size:13px"><a href="/privacidad.html" style="color:#94a3b8;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 8px">Privacidad</a><a href="/terminos.html" style="color:#94a3b8;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 8px">Términos</a></nav>
   <div style="text-align:center;margin-top:10px;display:none"><a id="authToggleLink" onclick="nxToggleAuthMode()" style="cursor:pointer;font-size:11px;color:#94a3b8;text-decoration:none" tabindex="0" onkeydown="if(event.keyCode==13||event.keyCode==32){event.preventDefault();this.click()}" role="button">🔒 Probar inicio de sesión seguro (beta)</a></div>
 </div>
+<a class="lclima-cred" id="lclimaCred" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Clima: MET Norway · CC BY 4.0</a>
 </div>
 </div>
+<script>
+/* Login según el clima de Santiago (20-dic-2026). El formulario NUNCA espera al clima:
+   1) al instante: ?clima=sol|lluvia|noche (demos) o día/noche por la hora de RD;
+   2) después, sin bloquear: clima real desde la Edge Function clima-santiago (caché 15 min).
+   Sin ubicación del navegador: coordenadas fijas de Santiago de los Caballeros. */
+(function(){
+  var ls=document.getElementById('loginScreen'); if(!ls)return;
+  var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var URL_CLIMA='https://tnwsgcxurfyuszxsewsn.supabase.co/functions/v1/clima-santiago';
+  var ICO={sol:'ti-sun',noche:'ti-moon-stars',lluvia:'ti-cloud-rain'};
+  function horaRD(){try{return +new Intl.DateTimeFormat('en-US',{timeZone:'America/Santo_Domingo',hour:'numeric',hour12:false}).format(new Date())%24;}catch(e){return new Date().getHours();}}
+  function porHora(){var h=horaRD();return(h>=6&&h<18)?'sol':'noche';}
+  var lluviaOn=false,raf=0;
+  function poner(est){
+    ls.classList.remove('clima-sol','clima-noche','clima-lluvia');
+    ls.classList.add('clima-'+est);
+    var ic=document.getElementById('lclimaIco'); if(ic)ic.className='ti '+ICO[est];
+    if(est==='lluvia')lluvia(); else lluviaOn=false;
+  }
+  function temp(t){
+    var c=document.getElementById('lclimaChip'),el=document.getElementById('lclimaTemp');
+    if(!c||!el||typeof t!=='number'||!isFinite(t))return;
+    el.textContent=Math.round(t)+' °C'; c.classList.add('lc-on'); var cr=document.getElementById('lclimaCred'); if(cr)cr.classList.add('lc-on');
+  }
+  function estadoDe(d){
+    if(d.estado==='sol'||d.estado==='noche'||d.estado==='lluvia')return d.estado;
+    var w=+d.weather_code;
+    if((w>=51&&w<=67)||(w>=80&&w<=82)||(w>=95&&w<=99))return 'lluvia';
+    return (+d.is_day===0)?'noche':'sol';
+  }
+  /* Lluvia: rayas que caen + gotas que bajan por el cristal. Se detiene sola
+     cuando el login se oculta o la pestaña no se ve. Nada si reduce movimiento. */
+  function lluvia(){
+    if(RM||lluviaOn)return; var cv=document.getElementById('lclimaLluvia'); if(!cv||!cv.getContext)return;
+    lluviaOn=true; var cx=cv.getContext('2d'),W=0,H=0,dpr=Math.min(window.devicePixelRatio||1,1.5),rayas=[],gotas=[];
+    function medir(){W=ls.clientWidth;H=ls.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+      var n=Math.min(220,Math.round(W*H/7000));rayas=[];for(var i=0;i<n;i++)rayas.push({x:Math.random()*W,y:Math.random()*H,l:10+Math.random()*16,v:9+Math.random()*7});
+      var g=Math.min(40,Math.round(W*H/22000));gotas=[];for(var j=0;j<g;j++)gotas.push(nueva(true));}
+    function nueva(ini){return{x:Math.random()*W,y:ini?Math.random()*H:-10,r:3+Math.random()*4.5,v:0,pausa:Math.random()*120};}
+    medir(); window.addEventListener('resize',medir);
+    function cuadro(){
+      if(!lluviaOn||ls.offsetParent===null||document.hidden){lluviaOn=false;cx.clearRect(0,0,W,H);window.removeEventListener('resize',medir);return;}
+      cx.clearRect(0,0,W,H);
+      cx.strokeStyle='rgba(210,228,255,.45)';cx.lineWidth=1.2;cx.beginPath();
+      for(var i=0;i<rayas.length;i++){var r=rayas[i];cx.moveTo(r.x,r.y);cx.lineTo(r.x-r.l*.18,r.y+r.l);r.y+=r.v;r.x-=r.v*.18;if(r.y>H){r.y=-r.l;r.x=Math.random()*(W+60);}}
+      cx.stroke();
+      for(var j=0;j<gotas.length;j++){var g=gotas[j];
+        if(g.pausa>0){g.pausa--;}else{g.v=Math.min(g.v+.03,1.6+g.r*.25);g.y+=g.v;g.x+=Math.sin(g.y*.05)*.15;}
+        cx.fillStyle='rgba(220,235,255,.16)';cx.fillRect(g.x-g.r*.35,g.y-g.r*8,g.r*.7,g.r*8);
+        cx.beginPath();cx.arc(g.x,g.y,g.r,0,6.283);cx.fillStyle='rgba(225,238,255,.38)';cx.fill();cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=1;cx.stroke();
+        cx.beginPath();cx.arc(g.x-g.r*.3,g.y-g.r*.3,g.r*.35,0,6.283);cx.fillStyle='rgba(255,255,255,.55)';cx.fill();
+        if(g.y>H+20)gotas[j]=nueva(false);}
+      raf=requestAnimationFrame(cuadro);
+    }
+    raf=requestAnimationFrame(cuadro);
+    document.addEventListener('visibilitychange',function vc(){if(!document.hidden&&!lluviaOn&&ls.classList.contains('clima-lluvia')&&ls.offsetParent!==null){document.removeEventListener('visibilitychange',vc);lluvia();}});
+  }
+  var forz=null; try{forz=new URLSearchParams(location.search).get('clima');}catch(e){}
+  var fijo=(forz==='sol'||forz==='noche'||forz==='lluvia');
+  poner(fijo?forz:porHora());
+  var CK='nx_clima_v1';
+  try{var c=JSON.parse(sessionStorage.getItem(CK)||'null');if(c&&Date.now()-c.t<15*60e3&&c.d){if(!fijo)poner(estadoDe(c.d));temp(c.d.temperature_2m);return;}}catch(e){}
+  if(!window.fetch)return;
+  var ac=window.AbortController?new AbortController():null; var to=setTimeout(function(){try{ac&&ac.abort();}catch(e){}},4000);
+  fetch(URL_CLIMA,{method:'GET',signal:ac?ac.signal:undefined,credentials:'omit'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+    clearTimeout(to); if(!j||!j.ok||!j.actual)return;
+    try{sessionStorage.setItem(CK,JSON.stringify({t:Date.now(),d:j.actual}));}catch(e){}
+    if(!fijo)poner(estadoDe(j.actual)); temp(j.actual.temperature_2m);
+  }).catch(function(){clearTimeout(to);});
+})();
+</script>
 <script>
 (function(){
   // Tilt 3D hacia el cursor (mockup "Lunara" del dueño, 3-ago-2026, ver CLAUDE.md).
