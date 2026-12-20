@@ -198,7 +198,7 @@ body:has(#nxSplash) #loginScreen{opacity:0;transition:none}
 .lclima-chip.lc-on{display:flex}
 .lclima-cred{position:relative;z-index:2;display:none;width:max-content;margin:4px auto 0;justify-content:center;align-items:center;min-height:44px;padding:0 4px;font-size:13px;color:#94a3b8;text-decoration:none;text-transform:none!important}
 .lclima-cred.lc-on{display:flex}
-#loginScreen.lc-con-foto .lclima-cred{background:rgba(13,17,23,.55);border-radius:999px;padding:0 12px;color:#cbd5e1;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#loginScreen .lclima-cred{background:rgba(13,17,23,.55);border-radius:999px;padding:0 12px;color:#cbd5e1;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 :is(.lclima-chip,.lclima-cred)::before,:is(.lclima-chip,.lclima-cred)::after{content:none!important;display:none!important}
 /* PC: fuera de la tarjeta, a su derecha (arriba la temperatura, abajo el crédito), sin añadir alto. */
 @media (min-width:1000px){.lclima-chip{position:absolute;top:0;left:100%;margin:0 0 0 16px}.lclima-cred{position:absolute;bottom:0;left:100%;margin:0 0 0 12px;white-space:nowrap}}
@@ -234,6 +234,14 @@ body:has(#nxSplash) #loginScreen{opacity:0;transition:none}
 /* Tarjeta de vidrio: deja ver el clima detrás, sin perder lectura (texto claro sobre vidrio oscuro). */
 html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lbox{background:rgba(14,18,26,.6)!important;backdrop-filter:blur(22px) saturate(140%)!important;-webkit-backdrop-filter:blur(22px) saturate(140%)!important;border-color:rgba(255,255,255,.16)!important;box-shadow:0 24px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)!important}
 html body #loginScreen.clima-sol .lbox{background:rgba(14,18,26,.66)!important}
+/* Lectura sobre el vidrio en TODOS los temas (claro, Stripe, Apple, Linear): textos claros. */
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) :is(.lfr label,.lchk label){color:#eef2f7!important}
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lver{color:#dfe5ee!important}
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lforgot{color:#bfdbfe!important}
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) nav a{color:#dfe5ee!important}
+html body #loginScreen .lclima-chip{background:rgba(13,17,23,.78)}
+html body #loginScreen .lclima-chip .lcc-l{color:#eef2f7!important}
+html body #loginScreen .lclima-cred{background:rgba(13,17,23,.7);color:#eef2f7!important}
 html body #loginScreen .lclima-chip i.ti{color:#fbbf24!important}
 html body #loginScreen.clima-lluvia .lclima-chip i.ti{color:#93c5fd!important}
 html body #loginScreen.clima-noche .lclima-chip i.ti{color:#fcd34d!important}

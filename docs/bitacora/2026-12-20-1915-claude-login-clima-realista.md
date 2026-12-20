@@ -41,3 +41,20 @@
 | Teléfonos 360–390 px | Botones 54 px y enlaces 44 px responden al toque |
 | PC 1000–1440 px | La temperatura y el crédito no tapan la tarjeta |
 | Errores de página | 0 |
+
+## Ajustes antes de publicar (revisión del asesor, misma entrega)
+
+**Contraste en todos los temas** (Claro, Stripe, Apple, Linear y Glass oscuro, más el caso sin foto)
+- En el tema Claro las etiquetas salían gris oscuro sobre el vidrio oscuro. Ya se veían apagadas antes y con el vidrio quedaban ilegibles (contraste 1.1).
+- Ahora, mientras el clima está activo, los textos de la tarjeta son claros en cualquier tema.
+- Se usan tonos (`#eef2f7`, `#dfe5ee`) que la paleta Linear no reescribe; esa paleta cambiaba `#cbd5e1` por un gris más bajo.
+- La pastilla de temperatura y el crédito llevan fondo oscuro propio.
+- El mínimo medido es **5.7**, frente a 4.5 de AA.
+
+**Rendimiento** con la CPU 4 veces más lenta a 390 px: sol 51 cuadros/s, noche 61, lluvia 60.
+
+**Versión de la foto:** en la vista previa la foto pidió `login-sol-m.webp?v=adc74ecd`, así que lleva el número de publicación.
+
+**No verificado:** iPhone Safari (solo se probó Chromium).
+
+**Nota de licencia:** la foto de noche muestra a una persona identificable. La Licencia de Unsplash no cubre los derechos de imagen de esa persona. El dueño la aceptó tal cual; si se usa en publicidad, conviene cambiarla por una oficina vacía.
