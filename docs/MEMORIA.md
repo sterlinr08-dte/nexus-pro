@@ -260,3 +260,4 @@
 - **Publicado 18-dic-2026:** buscador abierto en Clientes (PR #628), comprobado en vivo. Bitácora `2026-12-18-1320-claude-publicado-clientes-buscador.md`.
 - **Publicado 18-dic-2026:** buscador smart de Clientes (PR #629): lupa con «Buscar» y búsqueda que perdona errores; comprobado en vivo. Bitácora `2026-12-18-1425-claude-publicado-buscador-smart.md`.
 - 20-dic-2026: PUBLICADO login según el clima (PR #630, commit 0cbbaaa7; función clima-santiago desplegada, MET Norway). Video Vizzion espera voz humana grabada. Bitácora 2026-12-20-1835.
+- 20-dic-2026: PUBLICADO login clima realista (PR #631, 2f5e83bd): fotos Unsplash, efectos, vidrio legible en todos los temas. Falta verlo en iPhone. Bitácora 2026-12-20-1935.
