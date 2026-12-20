@@ -198,6 +198,7 @@ body:has(#nxSplash) #loginScreen{opacity:0;transition:none}
 .lclima-chip.lc-on{display:flex}
 .lclima-cred{position:relative;z-index:2;display:none;width:max-content;margin:4px auto 0;justify-content:center;align-items:center;min-height:44px;padding:0 4px;font-size:13px;color:#94a3b8;text-decoration:none;text-transform:none!important}
 .lclima-cred.lc-on{display:flex}
+#loginScreen.lc-con-foto .lclima-cred{background:rgba(13,17,23,.55);border-radius:999px;padding:0 12px;color:#cbd5e1;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 :is(.lclima-chip,.lclima-cred)::before,:is(.lclima-chip,.lclima-cred)::after{content:none!important;display:none!important}
 /* PC: fuera de la tarjeta, a su derecha (arriba la temperatura, abajo el crédito), sin añadir alto. */
 @media (min-width:1000px){.lclima-chip{position:absolute;top:0;left:100%;margin:0 0 0 16px}.lclima-cred{position:absolute;bottom:0;left:100%;margin:0 0 0 12px;white-space:nowrap}}
@@ -207,6 +208,36 @@ body:has(#nxSplash) #loginScreen{opacity:0;transition:none}
 .lclima-chip,.lclima-chip *{text-transform:none!important;letter-spacing:0}
 .lclima-chip .lcc-l{font-weight:500;color:#cbd5e1;font-size:13px}
 @media (prefers-reduced-motion:reduce){#loginScreen::before,.lclima,#lclimaLluvia{transition:none}}
+/* Más realista (20-dic-2026, «opción 3»): foto real por clima (Unsplash, licencia de Unsplash),
+   efectos suaves y tarjeta de vidrio. Solo se baja la foto del clima que toca; si no llega,
+   queda el fondo de siempre (login-bg.jpg). */
+.lclima-foto{position:absolute;inset:0;z-index:0;pointer-events:none;background:#08101c center/cover no-repeat;opacity:0;transition:opacity 1s ease}
+.lclima-foto.lc-on{opacity:1}
+#loginScreen.lc-con-foto.clima-sol::before{opacity:0}
+#loginScreen.lc-con-foto.clima-sol::after{opacity:.18}
+#loginScreen.lc-con-foto .lclima-sol{background:radial-gradient(ellipse 1000px 700px at 92% -12%,rgba(255,214,130,.55) 0%,rgba(255,196,100,.18) 40%,transparent 72%);mix-blend-mode:screen}
+#loginScreen.lc-con-foto .lclima-noche{background:radial-gradient(ellipse 900px 560px at 50% 115%,rgba(255,160,70,.32) 0%,transparent 70%),linear-gradient(180deg,rgba(6,5,22,.42) 0%,rgba(10,8,14,.30) 100%)}
+#loginScreen.lc-con-foto .lclima-lluvia{background:linear-gradient(180deg,rgba(40,58,82,.42) 0%,rgba(18,26,40,.50) 100%)}
+#loginScreen.lc-con-foto.clima-lluvia::before{opacity:.22}
+#loginScreen.lc-con-foto.clima-noche::before{opacity:0}
+#loginScreen.lc-con-foto.clima-noche::after{opacity:.35}
+.lclima-rayos{position:absolute;inset:-20%;z-index:0;pointer-events:none;opacity:0;transition:opacity 1s ease;
+  background:repeating-conic-gradient(from 198deg at 92% 4%,rgba(255,238,190,0) 0deg,rgba(255,238,190,.20) 2.5deg,rgba(255,238,190,0) 6deg,rgba(255,238,190,0) 11deg);
+  -webkit-mask:radial-gradient(ellipse 85% 85% at 92% 4%,#000 0%,rgba(0,0,0,.5) 45%,transparent 80%);mask:radial-gradient(ellipse 85% 85% at 92% 4%,#000 0%,rgba(0,0,0,.5) 45%,transparent 80%);
+  transform-origin:92% 4%;animation:lcRayos 16s ease-in-out infinite alternate;mix-blend-mode:screen}
+#loginScreen.clima-sol .lclima-rayos{opacity:1}
+@keyframes lcRayos{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+#lclimaLluvia{opacity:1}
+.lclima-rayo{position:absolute;inset:0;z-index:0;pointer-events:none;background:rgba(220,232,255,.9);opacity:0}
+.lclima-rayo.lc-flash{animation:lcFlash .9s ease-out}
+@keyframes lcFlash{0%{opacity:0}6%{opacity:.55}14%{opacity:.05}22%{opacity:.4}100%{opacity:0}}
+/* Tarjeta de vidrio: deja ver el clima detrás, sin perder lectura (texto claro sobre vidrio oscuro). */
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lbox{background:rgba(14,18,26,.6)!important;backdrop-filter:blur(22px) saturate(140%)!important;-webkit-backdrop-filter:blur(22px) saturate(140%)!important;border-color:rgba(255,255,255,.16)!important;box-shadow:0 24px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)!important}
+html body #loginScreen.clima-sol .lbox{background:rgba(14,18,26,.66)!important}
+html body #loginScreen .lclima-chip i.ti{color:#fbbf24!important}
+html body #loginScreen.clima-lluvia .lclima-chip i.ti{color:#93c5fd!important}
+html body #loginScreen.clima-noche .lclima-chip i.ti{color:#fcd34d!important}
+@media (prefers-reduced-motion:reduce){.lclima-rayos{animation:none}.lclima-foto,.lclima-rayos{transition:none}.lclima-rayo{display:none}}
 /* Tilt 3D hacia el cursor (mockup "Lunara" del dueño, 3-ago-2026, ver CLAUDE.md):
    --lx-ry/--lx-rx los mueve nxLoginTiltInit() (script junto al markup del login).
    El transform vive en .lwrap (el envoltorio), NUNCA en .lbox — .lbox ya tiene su
@@ -8198,7 +8229,7 @@ else if(t==='glass-oscuro'||document.documentElement.classList.contains('tema-cl
 
 <!-- ═══════════════ LOGIN ═══════════════ -->
 <div id="loginScreen">
-<div class="lclima lclima-sol"></div><div class="lclima lclima-noche"></div><div class="lclima lclima-lluvia"></div><canvas id="lclimaLluvia" aria-hidden="true"></canvas>
+<div class="lclima-foto" id="lclimaFoto"></div><div class="lclima lclima-sol"></div><div class="lclima-rayos"></div><div class="lclima lclima-noche"></div><div class="lclima lclima-lluvia"></div><canvas id="lclimaLluvia" aria-hidden="true"></canvas><div class="lclima-rayo" id="lclimaRayo"></div>
 <div class="lwrap">
 <div class="lclima-chip" id="lclimaChip" aria-label="Clima en Santiago"><i class="ti ti-sun" id="lclimaIco"></i><span id="lclimaTemp"></span><span class="lcc-l">Santiago</span></div>
 <div class="lbox">
@@ -8232,12 +8263,22 @@ else if(t==='glass-oscuro'||document.documentElement.classList.contains('tema-cl
   var ICO={sol:'ti-sun',noche:'ti-moon-stars',lluvia:'ti-cloud-rain'};
   function horaRD(){try{return +new Intl.DateTimeFormat('en-US',{timeZone:'America/Santo_Domingo',hour:'numeric',hour12:false}).format(new Date())%24;}catch(e){return new Date().getHours();}}
   function porHora(){var h=horaRD();return(h>=6&&h<18)?'sol':'noche';}
-  var lluviaOn=false,raf=0;
   function poner(est){
     ls.classList.remove('clima-sol','clima-noche','clima-lluvia');
     ls.classList.add('clima-'+est);
     var ic=document.getElementById('lclimaIco'); if(ic)ic.className='ti '+ICO[est];
-    if(est==='lluvia')lluvia(); else lluviaOn=false;
+    foto(est); efectos(est);
+  }
+  /* Foto real del clima: solo la que toca; versión liviana en celular. Nunca bloquea. */
+  var fotoAct='';
+  function foto(est){
+    var cel=window.matchMedia&&matchMedia('(max-width:700px)').matches;
+    var src='login-'+est+(cel?'-m':'')+'.webp'+(window.NX_DEPLOY?'?v='+window.NX_DEPLOY:'');
+    if(src===fotoAct)return; fotoAct=src;
+    var el=document.getElementById('lclimaFoto'); if(!el)return;
+    var im=new Image(); im.decoding='async';
+    im.onload=function(){ if(fotoAct!==src)return; el.style.backgroundImage='url("'+src+'")'; el.classList.add('lc-on'); ls.classList.add('lc-con-foto'); };
+    im.src=src;
   }
   function temp(t){
     var c=document.getElementById('lclimaChip'),el=document.getElementById('lclimaTemp');
@@ -8250,32 +8291,50 @@ else if(t==='glass-oscuro'||document.documentElement.classList.contains('tema-cl
     if((w>=51&&w<=67)||(w>=80&&w<=82)||(w>=95&&w<=99))return 'lluvia';
     return (+d.is_day===0)?'noche':'sol';
   }
-  /* Lluvia: rayas que caen + gotas que bajan por el cristal. Se detiene sola
-     cuando el login se oculta o la pestaña no se ve. Nada si reduce movimiento. */
-  function lluvia(){
-    if(RM||lluviaOn)return; var cv=document.getElementById('lclimaLluvia'); if(!cv||!cv.getContext)return;
-    lluviaOn=true; var cx=cv.getContext('2d'),W=0,H=0,dpr=Math.min(window.devicePixelRatio||1,1.5),rayas=[],gotas=[];
-    function medir(){W=ls.clientWidth;H=ls.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
-      var n=Math.min(220,Math.round(W*H/7000));rayas=[];for(var i=0;i<n;i++)rayas.push({x:Math.random()*W,y:Math.random()*H,l:10+Math.random()*16,v:9+Math.random()*7});
-      var g=Math.min(40,Math.round(W*H/22000));gotas=[];for(var j=0;j<g;j++)gotas.push(nueva(true));}
-    function nueva(ini){return{x:Math.random()*W,y:ini?Math.random()*H:-10,r:3+Math.random()*4.5,v:0,pausa:Math.random()*120};}
-    medir(); window.addEventListener('resize',medir);
+  /* Efectos en un solo <canvas>: lluvia (rayas, gotas en el vidrio y relámpago de vez en cuando),
+     sol (polvo flotando en la luz) y noche (luces que titilan). Se detiene sola cuando el login
+     se oculta o la pestaña no se ve. Nada si reduce movimiento. */
+  var efModo='',efOn=false;
+  function efectos(modo){
+    efModo=modo; if(RM)return;
+    var cv=document.getElementById('lclimaLluvia'); if(!cv||!cv.getContext)return;
+    if(efOn){cv._armar&&cv._armar();return;}
+    efOn=true; var cx=cv.getContext('2d'),W=0,H=0,dpr=Math.min(window.devicePixelRatio||1,1.5),P=[],G=[],t=0,prox=0;
+    var rayo=document.getElementById('lclimaRayo');
+    function armar(){W=ls.clientWidth;H=ls.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);P=[];G=[];var i;
+      if(efModo==='lluvia'){var n=Math.min(220,Math.round(W*H/7000));for(i=0;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,l:10+Math.random()*16,v:9+Math.random()*7});
+        var g=Math.min(40,Math.round(W*H/22000));for(i=0;i<g;i++)G.push(gota(true));prox=t+240+Math.random()*480;}
+      else if(efModo==='sol'){var d=Math.min(70,Math.round(W*H/16000));for(i=0;i<d;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*1.8,vx:.08+Math.random()*.22,vy:-.05-Math.random()*.18,f:Math.random()*6.28,a:.25+Math.random()*.45});}
+      else{var k=Math.min(26,Math.round(W*H/30000)+8);for(i=0;i<k;i++)P.push({x:Math.random()*W,y:Math.random()*H*.75,r:1.2+Math.random()*3.2,f:Math.random()*6.28,s:.01+Math.random()*.03,c:Math.random()<.7?'255,196,120':'200,220,255'});}}
+    function gota(ini){return{x:Math.random()*W,y:ini?Math.random()*H:-10,r:3+Math.random()*4.5,v:0,pausa:Math.random()*120};}
+    cv._armar=armar; armar(); window.addEventListener('resize',armar);
     function cuadro(){
-      if(!lluviaOn||ls.offsetParent===null||document.hidden){lluviaOn=false;cx.clearRect(0,0,W,H);window.removeEventListener('resize',medir);return;}
-      cx.clearRect(0,0,W,H);
-      cx.strokeStyle='rgba(210,228,255,.45)';cx.lineWidth=1.2;cx.beginPath();
-      for(var i=0;i<rayas.length;i++){var r=rayas[i];cx.moveTo(r.x,r.y);cx.lineTo(r.x-r.l*.18,r.y+r.l);r.y+=r.v;r.x-=r.v*.18;if(r.y>H){r.y=-r.l;r.x=Math.random()*(W+60);}}
-      cx.stroke();
-      for(var j=0;j<gotas.length;j++){var g=gotas[j];
-        if(g.pausa>0){g.pausa--;}else{g.v=Math.min(g.v+.03,1.6+g.r*.25);g.y+=g.v;g.x+=Math.sin(g.y*.05)*.15;}
-        cx.fillStyle='rgba(220,235,255,.16)';cx.fillRect(g.x-g.r*.35,g.y-g.r*8,g.r*.7,g.r*8);
-        cx.beginPath();cx.arc(g.x,g.y,g.r,0,6.283);cx.fillStyle='rgba(225,238,255,.38)';cx.fill();cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=1;cx.stroke();
-        cx.beginPath();cx.arc(g.x-g.r*.3,g.y-g.r*.3,g.r*.35,0,6.283);cx.fillStyle='rgba(255,255,255,.55)';cx.fill();
-        if(g.y>H+20)gotas[j]=nueva(false);}
-      raf=requestAnimationFrame(cuadro);
+      if(ls.offsetParent===null||document.hidden){efOn=false;cx.clearRect(0,0,W,H);window.removeEventListener('resize',armar);return;}
+      t++; cx.clearRect(0,0,W,H); var i,p;
+      if(efModo==='lluvia'){
+        cx.strokeStyle='rgba(210,228,255,.45)';cx.lineWidth=1.2;cx.beginPath();
+        for(i=0;i<P.length;i++){p=P[i];cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.l*.18,p.y+p.l);p.y+=p.v;p.x-=p.v*.18;if(p.y>H){p.y=-p.l;p.x=Math.random()*(W+60);}}
+        cx.stroke();
+        for(i=0;i<G.length;i++){var g=G[i];
+          if(g.pausa>0){g.pausa--;}else{g.v=Math.min(g.v+.03,1.6+g.r*.25);g.y+=g.v;g.x+=Math.sin(g.y*.05)*.15;}
+          cx.fillStyle='rgba(220,235,255,.16)';cx.fillRect(g.x-g.r*.35,g.y-g.r*8,g.r*.7,g.r*8);
+          cx.beginPath();cx.arc(g.x,g.y,g.r,0,6.283);cx.fillStyle='rgba(225,238,255,.38)';cx.fill();cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=1;cx.stroke();
+          cx.beginPath();cx.arc(g.x-g.r*.3,g.y-g.r*.3,g.r*.35,0,6.283);cx.fillStyle='rgba(255,255,255,.55)';cx.fill();
+          if(g.y>H+20)G[i]=gota(false);}
+        if(rayo&&t>=prox){rayo.classList.remove('lc-flash');void rayo.offsetWidth;rayo.classList.add('lc-flash');prox=t+480+Math.random()*720;}
+      }else if(efModo==='sol'){
+        for(i=0;i<P.length;i++){p=P[i];p.x+=p.vx+Math.sin(t*.01+p.f)*.15;p.y+=p.vy;if(p.y<-5){p.y=H+5;p.x=Math.random()*W;}if(p.x>W+5)p.x=-5;
+          var luz=Math.max(0,1-Math.hypot(p.x-W*.92,p.y)/Math.max(W,H)*1.1);
+          cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fillStyle='rgba(255,240,205,'+(p.a*(.25+luz)).toFixed(3)+')';cx.fill();}
+      }else{
+        for(i=0;i<P.length;i++){p=P[i];var al=.12+.55*(.5+.5*Math.sin(t*p.s+p.f));
+          var gr=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);gr.addColorStop(0,'rgba('+p.c+','+al.toFixed(3)+')');gr.addColorStop(1,'rgba('+p.c+',0)');
+          cx.fillStyle=gr;cx.beginPath();cx.arc(p.x,p.y,p.r*4,0,6.283);cx.fill();}
+      }
+      requestAnimationFrame(cuadro);
     }
-    raf=requestAnimationFrame(cuadro);
-    document.addEventListener('visibilitychange',function vc(){if(!document.hidden&&!lluviaOn&&ls.classList.contains('clima-lluvia')&&ls.offsetParent!==null){document.removeEventListener('visibilitychange',vc);lluvia();}});
+    requestAnimationFrame(cuadro);
+    document.addEventListener('visibilitychange',function vc(){if(!document.hidden&&!efOn&&ls.offsetParent!==null){document.removeEventListener('visibilitychange',vc);efectos(efModo);}});
   }
   var forz=null; try{forz=new URLSearchParams(location.search).get('clima');}catch(e){}
   var fijo=(forz==='sol'||forz==='noche'||forz==='lluvia');
