@@ -196,6 +196,8 @@ body:has(#nxSplash) #loginScreen{opacity:0;transition:none}
 #loginScreen.clima-lluvia #lclimaLluvia{opacity:1}
 .lclima-chip{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:2;display:none;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;background:rgba(13,17,23,.62);border:1px solid rgba(148,163,184,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f1f5f9;font-size:15px;font-weight:700;line-height:1}
 .lclima-chip.on{display:inline-flex}
+.lclima-cred{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));z-index:2;display:none;align-items:center;min-height:44px;padding:0 4px;font-size:13px;color:#94a3b8;text-decoration:none;text-transform:none!important}
+.lclima-cred.on{display:inline-flex}
 .lclima-chip i{font-size:19px;color:#fbbf24}
 #loginScreen.clima-lluvia .lclima-chip i{color:#93c5fd}
 #loginScreen.clima-noche .lclima-chip i{color:#fcd34d}
@@ -8195,6 +8197,7 @@ else if(t==='glass-oscuro'||document.documentElement.classList.contains('tema-cl
 <div id="loginScreen">
 <div class="lclima lclima-sol"></div><div class="lclima lclima-noche"></div><div class="lclima lclima-lluvia"></div><canvas id="lclimaLluvia" aria-hidden="true"></canvas>
 <div class="lclima-chip" id="lclimaChip" aria-label="Clima en Santiago"><i class="ti ti-sun" id="lclimaIco"></i><span id="lclimaTemp"></span><span class="lcc-l">Santiago</span></div>
+<a class="lclima-cred" id="lclimaCred" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Clima: MET Norway · CC BY 4.0</a>
 <div class="lwrap">
 <div class="lbox">
   <img class="llogomark" src="logo-nexus-pro-mark.webp" alt="NEXUS PRO — Multiempresa · POS · ERP" width="756" height="224" loading="eager"/>
@@ -8236,9 +8239,10 @@ else if(t==='glass-oscuro'||document.documentElement.classList.contains('tema-cl
   function temp(t){
     var c=document.getElementById('lclimaChip'),el=document.getElementById('lclimaTemp');
     if(!c||!el||typeof t!=='number'||!isFinite(t))return;
-    el.textContent=Math.round(t)+' °C'; c.classList.add('on');
+    el.textContent=Math.round(t)+' °C'; c.classList.add('on'); var cr=document.getElementById('lclimaCred'); if(cr)cr.classList.add('on');
   }
   function estadoDe(d){
+    if(d.estado==='sol'||d.estado==='noche'||d.estado==='lluvia')return d.estado;
     var w=+d.weather_code;
     if((w>=51&&w<=67)||(w>=80&&w<=82)||(w>=95&&w<=99))return 'lluvia';
     return (+d.is_day===0)?'noche':'sol';

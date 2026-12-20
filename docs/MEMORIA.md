@@ -267,3 +267,4 @@
 - **Clientes, buscador (18-dic-2026):** el dueño pidió volver a la lupa que abre y cierra («como antes»). Rama `claude/clientes-buscador-lupa` con `index.html` igual que antes del PR #628; sin publicar. Bitácora `2026-12-18-1345-claude-clientes-buscador-vuelve-lupa.md`.
 - **Clientes, buscador smart (18-dic-2026, A+B, rama sin publicar):** lupa que abre y cierra con la palabra «Buscar» al lado, y búsqueda que perdona 1–2 letras mal escritas («jimenes» → Jiménez). Rama `claude/clientes-buscador-lupa`. Bitácora `2026-12-18-1415-claude-clientes-buscador-smart.md`.
 - 20-dic-2026: login según el clima de Santiago (sol/lluvia/noche, Opción 1) en rama claude/login-clima, sin publicar; Edge Function clima-santiago escrita, no desplegada; Open-Meteo comercial requiere plan de pago. Bitácora 2026-12-20-1755.
+- 20-dic-2026: login según el clima cambiado a MET Norway (gratis comercial, crédito CC BY 4.0); el dueño dijo «Publícala». Bitácora 2026-12-20-1820.
