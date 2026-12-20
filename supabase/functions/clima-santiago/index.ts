@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
   if (cache && ahora < cache.hasta) return resp(cache.body, Math.round((cache.hasta - ahora) / 1000));
 
   try {
-    const h: Record<string, string> = { "User-Agent": UA, "Accept-Encoding": "gzip" };
+    const h: Record<string, string> = { "User-Agent": UA }; // gzip lo negocia el runtime solo
     if (cache?.lastMod) h["If-Modified-Since"] = cache.lastMod;
     const ac = new AbortController();
     const to = setTimeout(() => ac.abort(), 3000);
