@@ -237,11 +237,46 @@ html body #loginScreen.clima-sol .lbox{background:rgba(14,18,26,.66)!important}
 /* Lectura sobre el vidrio en TODOS los temas (claro, Stripe, Apple, Linear): textos claros. */
 html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) :is(.lfr label,.lchk label){color:#eef2f7!important}
 html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lver{color:#dfe5ee!important}
-html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lforgot{color:#bfdbfe!important}
-html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) nav a{color:#dfe5ee!important}
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lforgot{color:#d3e4ff!important}
+html body #loginScreen#loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) nav a{color:#f3f6fa!important;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 html body #loginScreen .lclima-chip{background:rgba(13,17,23,.78)}
 html body #loginScreen .lclima-chip .lcc-l{color:#eef2f7!important}
+html body #loginScreen #lclimaTemp{color:#f6f8fb!important}
 html body #loginScreen .lclima-cred{background:rgba(13,17,23,.7);color:#eef2f7!important}
+/* Liquid Glass (20-dic-2026, pedido del dueño: «Pon el login Liquid Glass»). Vidrio más claro y vivo al estilo
+   Apple: fondo casi transparente que deja ver el clima, desenfoque fuerte con saturación, borde de luz, brillo
+   especular arriba y un velo interior que mantiene la lectura (los textos siguen claros, contraste medido ≥4.5).
+   Solo con el clima activo; se apaga con «reducir transparencia». */
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lbox{
+  background:linear-gradient(160deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.05) 38%,rgba(255,255,255,.03) 62%,rgba(255,255,255,.09) 100%),rgba(12,16,24,.42)!important;
+  backdrop-filter:blur(30px) saturate(185%) brightness(.82)!important;-webkit-backdrop-filter:blur(30px) saturate(185%) brightness(.82)!important;
+  border:1px solid rgba(255,255,255,.26)!important;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 1px 0 0 rgba(255,255,255,.14),inset -1px 0 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(255,255,255,.12),inset 0 0 40px rgba(255,255,255,.05),0 30px 80px rgba(0,0,0,.38),0 2px 8px rgba(0,0,0,.18)!important;
+  overflow:hidden}
+html body #loginScreen.clima-sol .lbox{background:linear-gradient(160deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,.05) 38%,rgba(255,255,255,.03) 62%,rgba(255,255,255,.10) 100%),rgba(12,16,24,.5)!important;backdrop-filter:blur(30px) saturate(185%) brightness(.7)!important;-webkit-backdrop-filter:blur(30px) saturate(185%) brightness(.7)!important}
+/* Brillo especular: una curva de luz arriba, como el borde de una gota. */
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lbox::after{content:'';position:absolute;left:0;right:0;top:0;height:46%;border-radius:inherit;pointer-events:none;z-index:0;
+  background:radial-gradient(120% 70% at 50% -18%,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 45%,transparent 70%)}
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lbox>*{position:relative;z-index:1}
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lfr input{background:rgba(8,12,20,.5)!important;border:1px solid rgba(255,255,255,.2)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lfr input:focus{border-color:rgba(147,197,253,.85)!important;box-shadow:0 0 0 3px rgba(96,165,250,.3),inset 0 1px 0 rgba(255,255,255,.1)!important}
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lfi i{color:#c3ccd9!important;opacity:1!important}
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lfr input::placeholder{color:#a9b4c4!important;opacity:1!important}
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lshield{background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)!important}
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lbtn{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 26px rgba(37,99,235,.35)!important}
+html body #loginScreen :is(.lclima-chip,.lclima-cred){background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03)),rgba(12,16,24,.74)!important;border:1px solid rgba(255,255,255,.26)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 22px rgba(0,0,0,.25)!important;backdrop-filter:blur(18px) saturate(180%)!important;-webkit-backdrop-filter:blur(18px) saturate(180%)!important}
+/* Guías de Apple (skill apple-design): vibrancia (texto algo más pesado sobre vidrio), material que «se
+   materializa» (entra desenfocándose y creciendo, no solo con opacidad), respuesta al presionar y
+   accesibilidad (más contraste → casi sólido; reducir movimiento → sin animación de entrada). */
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lfr label{font-weight:600!important;letter-spacing:.01em}
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lver{font-weight:500!important;letter-spacing:.02em}
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lbox{animation:lgMaterial .6s cubic-bezier(.2,.8,.3,1) both}
+@keyframes lgMaterial{from{opacity:0;transform:translateY(10px) scale(.97);-webkit-backdrop-filter:blur(0) saturate(100%);backdrop-filter:blur(0) saturate(100%)}to{opacity:1;transform:none}}
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lbtn{transition:transform .1s ease-out,box-shadow .2s ease}
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lbtn:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lbox{animation:none}html body #loginScreen .lbtn:active{transform:none}}
+@media (prefers-contrast:more){html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lbox{background:rgba(10,13,20,.96)!important;border:1.5px solid rgba(255,255,255,.6)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media (prefers-reduced-transparency:reduce){html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lbox{background:rgba(14,18,26,.94)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 html body #loginScreen .lclima-chip i.ti{color:#fbbf24!important}
 html body #loginScreen.clima-lluvia .lclima-chip i.ti{color:#93c5fd!important}
 html body #loginScreen.clima-noche .lclima-chip i.ti{color:#fcd34d!important}
