@@ -262,3 +262,4 @@
 - 20-dic-2026: PUBLICADO login según el clima (PR #630, commit 0cbbaaa7; función clima-santiago desplegada, MET Norway). Video Vizzion espera voz humana grabada. Bitácora 2026-12-20-1835.
 - 20-dic-2026: PUBLICADO login clima realista (PR #631, 2f5e83bd): fotos Unsplash, efectos, vidrio legible en todos los temas. Falta verlo en iPhone. Bitácora 2026-12-20-1935.
 - 21-dic-2026: PUBLICADO login Liquid Glass (PR #632, 6004e713). Falta verlo en iPhone. Bitácora 2026-12-21-1940.
+- 20/21-dic-2026: CLI-Anything revisado e instalado solo su pieza de Blender en el scratchpad (sin cli-hub ni plugin); funciona pero no aporta frente a Blender directo. Bitácora 2026-12-20-2130.
