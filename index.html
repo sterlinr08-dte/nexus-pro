@@ -268,7 +268,7 @@ html body #loginScreen :is(.lclima-chip,.lclima-cred){background:linear-gradient
 /* Guías de Apple (skill apple-design): vibrancia (texto algo más pesado sobre vidrio), material que «se
    materializa» (entra desenfocándose y creciendo, no solo con opacidad), respuesta al presionar y
    accesibilidad (más contraste → casi sólido; reducir movimiento → sin animación de entrada). */
-html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) :is(.lfr label,.lchk label){font-weight:600!important;letter-spacing:.01em}
+html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lfr label{font-weight:600!important;letter-spacing:.01em}
 html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lver{font-weight:500!important;letter-spacing:.02em}
 html body #loginScreen:is(.clima-sol,.clima-noche,.clima-lluvia) .lbox{animation:lgMaterial .6s cubic-bezier(.2,.8,.3,1) both}
 @keyframes lgMaterial{from{opacity:0;transform:translateY(10px) scale(.97);-webkit-backdrop-filter:blur(0) saturate(100%);backdrop-filter:blur(0) saturate(100%)}to{opacity:1;transform:none}}
