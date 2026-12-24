@@ -245,3 +245,6 @@ Toda pantalla, ventana o función nueva, y toda la que se toque, se entrega **sm
 3. **Que funcione igual de bien en iPhone y en PC.** Diseñado primero para el celular, sin nada cortado ni que se salga, y aprovechando el ancho de la PC.
 
 Antes de entregar, revisar los 3 puntos y anotarlo en la bitácora. Si algo no puede ser smart, decirlo y por qué.
+
+## Nombres cortos (dueño, 24-dic-2026) — igual en los 3 proyectos
+Cuando el dueño da una idea, su frase larga no se copia como título. La IA busca el nombre corto, como diseñador y programador dominicano, con las palabras que ya usa el negocio. Ej.: «historial de prefactura cobrada» → «Cobradas»; «pendientes» → «Por cobrar».
