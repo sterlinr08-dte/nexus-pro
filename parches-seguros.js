@@ -182,7 +182,11 @@
     /* 17-dic-2026 (dueño: P1 y M2): «Por cobrar», primera pestaña de Facturas en lugar de «Cobros» y «Pendientes».
        Lista por urgencia + «Cobro rápido» que abre la ventana de cobro de siempre ya llena. Solo pantalla.
        Apagar: localStorage.nx_por_cobrar_off='1'. */
-    ['js','parches-por-cobrar.js']
+    ['js','parches-por-cobrar.js'],
+    /* 27-dic-2026 (dueño: reel «6 formas de elegir una fecha», «la opción 3» y «C»): en el celular, tocar una fecha abre una
+       rueda de día, mes y año. En la PC se sigue escribiendo; los «Desde / Hasta» no cambian. Mismo archivo que
+       bc-rueda-fecha.js del taller: cambiar los dos. Apagar: localStorage.rueda_fecha_off='1'. */
+    ['js','parches-rueda-fecha.js']
   ];
 
   /* Descarga por adelantado una ventana pequeña. Mantiene la ejecución
