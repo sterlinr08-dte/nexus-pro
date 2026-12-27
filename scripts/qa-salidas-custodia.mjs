@@ -139,7 +139,11 @@ const pequenos = page => page.evaluate(() => [...document.querySelectorAll('.nxS
     await page.click('.nxSalDet summary'); await sleep(150);
     const rf = await caja(page, '#nxSalRef'), fe = await caja(page, '#nxSalFecha');
     ok(rf.h === 48 && rf.fs === 16 && fe.h === 48 && fe.fs === 16, `${w}px referencia y fecha: 48 px con letra de 16 px`, { rf, fe });
-    await page.fill('#nxSalRef', 'TRF-9981'); await page.fill('#nxSalFecha', '2026-11-08');
+    await page.fill('#nxSalRef', 'TRF-9981'); if (w < 500) {   // 27-dic-2026: en el celular la fecha se pone con la rueda
+      await page.locator('#nxSalFecha').tap(); await sleep(600); ok(await page.locator('#ruedaFecha').count() === 1, `${w}: la fecha abre la rueda`);
+      for (const [c, v] of [['a', 2026], ['m', 11], ['d', 8]]) { await page.locator(`#ruedaFecha [data-c=${c}]`).evaluate((e, v) => { e.dispatchEvent(new WheelEvent('wheel')); e.scrollTop = [...e.children].findIndex((x) => Number(x.dataset.n) === v) * 44; }, v); await sleep(450); }
+      const dice = await page.locator('#ruedaFecha .dice').innerText(); await page.locator('#ruedaFecha .listo').tap(); await sleep(400); ok(/8 de noviembre de 2026/.test(dice) && await page.inputValue('#nxSalFecha') === '2026-11-08', `${w}: queda la fecha que se vio`, dice);
+    } else await page.fill('#nxSalFecha', '2026-11-08');
     ok(await sinScrollH(page), `${w}px ventana sin desplazamiento horizontal`);
     ok((await pequenos(page)).length === 0, `${w}px con todo abierto, todo sigue ≥44×44`, await pequenos(page));
     await page.screenshot({ path: OUT + `${w}-ventana.png` });
