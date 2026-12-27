@@ -13,4 +13,4 @@
 **Pruebas:** taller `rueda-fecha.cjs`, 105 comprobaciones a 390, 820 y 1280; NEXUS PRO `qa-rueda-fecha.mjs`, 22 a 390 y 1280 (administrador y agente). Botones de 44 px o más, «Listo» 54.
 **No verificado:** iPhone y Android reales, en especial que el teléfono no abra además su propio calendario.
 
-**NEXUS PRO, después de la revisión:** `qa-salidas-custodia` pone la fecha con la rueda a 390 px y la salida guarda la fecha que se vio. Quedan 2 fallas de la columna «Salidas» del reporte del ciclo, en comparación con `main`.
+**NEXUS PRO, después de la revisión:** `qa-salidas-custodia` pone la fecha con la rueda a 390 px y la salida guarda la fecha que se vio. Se corrieron una por una, en la rama y en `main`: `qa-salidas-custodia` (2 fallas), `qa-registrar-pago` (3), `qa-cobros` (24), `qa-iphone` (1 y se corta a medias) y `qa-clientes-ficha`. Las fallas son las mismas en las dos versiones; están sin corregir y no son de esta entrega.
