@@ -8207,6 +8207,56 @@ window.nxTemaPaletaProcesar=function(){
 window.nxStripeProcesar=window.nxTemaPaletaProcesar; // nombre anterior (27-nov)
 try{window.nxTemaPaletaProcesar();}catch(e){}
 })();</script>
+<!-- Inicio «Lo primero, primero» (dueño, 29-dic-2026: «B»): lo cobrado hoy arriba, «Lo próximo» sube, sin cifras repetidas, cinco tamaños de
+     letra (12·14·16·20·32) y espacios de 8. Solo orden y tamaños: no toca datos. Va en el <head> para pintar bien desde el primer cuadro.
+     Apagar: NX_INICIO_B=false, o en un equipo localStorage.nx_inicio_b_off='1'. Quitar: borrar este script y style#nxInicioB. -->
+<script id="nxInicioBOn">var NX_INICIO_B=true;try{if(NX_INICIO_B&&localStorage.getItem('nx_inicio_b_off')!=='1')document.documentElement.classList.add('nx-ib');}catch(e){if(NX_INICIO_B)document.documentElement.classList.add('nx-ib');}</script>
+<style id="nxInicioB">
+/* espacios */
+html.nx-ig.nx-ib #nxIG .nxIG-grid,html.nx-ig.nx-ib #nxIG .nxIG-main,html.nx-ig.nx-ib #nxIG .nxIG-side{gap:24px!important}
+html.nx-ig.nx-ib #nxIG .nxIG-kpis{gap:16px!important}
+html.nx-ig.nx-ib #nxIG :is(.nxIG-pros,.nxIG-agts,.nxIG-agenda,.nxIG-acc){gap:8px!important}
+html.nx-ig.nx-ib #nxIG :is(.nxIG-card,.nxIG-cyc,.nxIG-prox,.nxIG-cal){padding:16px!important;border-radius:16px!important}
+html.nx-ig.nx-ib #nxIG .nxIG-it{border-radius:16px!important}
+html.nx-ig.nx-ib #nxIG .nxIG-sec{margin:0 0 -8px!important;padding:0!important}
+html.nx-ig.nx-ib #nxIG .nxIG-head{padding:0!important;margin:0!important;gap:16px!important}
+html.nx-ig.nx-ib #nxIG .nxIG-h{margin:0!important}
+/* letra */
+html.nx-ig.nx-ib #nxIG :is(small,p,time,.nxIG-chip,.nxIG-ks,.nxIG-ax,.nxIG-ax *,.nxCV-ax *,.nxCV-meta,.nxCV-cmp,.nxCV-cmp *,.nxIG-leg *,.nxIG-days *,.nxIG-bt,.nxIG-lb,.nxCV-live *,.nxIG-prima,.nxIG-prima *,.nxIG-split span,.nxIG-av){font-size:12px!important;line-height:16px!important}
+html.nx-ig.nx-ib #nxIG .nxIG-ptb b,html.nx-ig.nx-ib #nxIG :is(.nxIG-kt,.nxIG-kt>span:first-child,.nxIG-ag b,.nxIG-pc h4,.nxIG-pc h4 *,button,button span,.nxCV-tit b,.nxIG-ani span,.nxIG-ani b,.nxIG-calh span,.nxIG-fecha,.nxIG-fecha *,#nxIGSub,#nxIGSub *){font-size:14px!important;line-height:20px!important}
+html.nx-ig.nx-ib #nxIG .nxIG-acc button,html.nx-ig.nx-ib #nxIG .nxIG-acc button span:not(:has(i,svg)),html.nx-ig.nx-ib #nxIG .nxIG-kt>.nxIG-chip,html.nx-ig.nx-ib #nxIG .nxIG-amt small,html.nx-ig.nx-ib #nxIG .nxIG-stats button small{font-size:12px!important;line-height:16px!important}
+html.nx-ig.nx-ib #nxIG :is(.nxIG-sec>span,.nxIG-amt,.nxIG-prox b,.nxIG-stats button b){font-size:16px!important;line-height:24px!important}
+html.nx-ig.nx-ib #nxIG :is(.nxIG-kv,.nxIG-kv *,.nxIG-split b,.nxIG-split b *,.nxIG-h){font-size:20px!important;line-height:28px!important;letter-spacing:-.01em!important}
+html.nx-ig.nx-ib #nxIG .nxCV-total,html.nx-ig.nx-ib #nxIG .nxCV-total *{font-size:32px!important;line-height:40px!important;letter-spacing:-.02em!important}
+/* el dinero y los nombres no se cortan */
+html.nx-ig.nx-ib #nxIG .nxIG-kv{margin:4px 0!important;overflow:visible!important;text-overflow:clip!important}
+html.nx-ig.nx-ib #nxIG .nxIG-kt,html.nx-ig.nx-ib #nxIG .nxIG-kt>span:first-child,html.nx-ig.nx-ib #nxIG .nxIG-ag b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+/* lo repetido: «Cobrado hoy» y lo cobrado del ciclo ya salen en grande; la etiqueta repite el título; el perfil está en el menú */
+html.nx-ig.nx-ib #nxIG #nxIGk1,html.nx-ig.nx-ib #nxIG #nxIGch,html.nx-ig.nx-ib #nxIG .nxIG-tag,html.nx-ig.nx-ib #nxIG .nxIG-prof,html.nx-ig.nx-ib #nxIG .nxIG-kpis .nxIG-viz{display:none!important}
+/* orden */
+html.nx-ig.nx-ib #nxIG .nxIG-row2{grid-template-columns:minmax(0,1fr)!important}
+html.nx-ig.nx-ib #nxIG .nxIG-main,html.nx-ig.nx-ib #nxIG .nxIG-side{display:flex!important;flex-direction:column}
+html.nx-ig.nx-ib #nxIG .nxIG-main>*{order:9;min-width:0;flex-shrink:0}
+html.nx-ig.nx-ib #nxIG .nxIG-main>.nxIG-head{order:1}html.nx-ig.nx-ib #nxIG .nxIG-main>#nxCV{order:2}html.nx-ig.nx-ib #nxIG .nxIG-main>.nxIG-kpis{order:3}html.nx-ig.nx-ib #nxIG .nxIG-main>.nxIG-row2{order:5}html.nx-ig.nx-ib #nxIG .nxIG-main>.nxIG-sec.nxIG-adm,html.nx-ig.nx-ib #nxIG .nxIG-main>#nxIGagts{order:6}
+html.nx-ig.nx-ib #nxIG .nxIG-side>*{order:3;min-width:0;flex-shrink:0}
+html.nx-ig.nx-ib #nxIG .nxIG-side>.nxIG-sec,html.nx-ig.nx-ib #nxIG .nxIG-side>#nxIGagenda{order:1}html.nx-ig.nx-ib #nxIG .nxIG-side>.nxIG-stats{order:2}
+html.nx-ig.nx-ib #nxIG .nxIG-split{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(176px,1fr))!important;gap:8px 16px!important}
+html.nx-ig.nx-ib #nxIG .nxIG-kpis .nxIG-card{min-height:0!important;height:auto!important}
+/* «Por cobrar»: con menos de 500 px toma el renglón entero; si no, van las tres juntas */
+html.nx-ig.nx-ib #nxIG .nxIG-kpis{display:flex!important;flex-wrap:wrap}
+html.nx-ig.nx-ib #nxIG .nxIG-kpis>.nxIG-card{flex:1 1 120px;min-width:0}
+html.nx-ig.nx-ib #nxIG .nxIG-kpis>#nxIGk3{order:1}
+html.nx-ig.nx-ib #nxIG .nxIG-kpis>#nxIGk2{flex:1.6 1 calc((500px - 100%)*999);min-width:min(100%,214px);max-width:100%;order:-1}
+/* alto fijo en PC: que nada salte cuando llegan los datos */
+@media (min-width:1100px){html.nx-ig.nx-ib #nxIG .nxIG-kpis .nxIG-card{min-height:148px!important}}
+/* una sola columna: las dos partes se mezclan para que «Lo próximo» quede tras las cifras */
+@media (max-width:1099.98px){
+html.nx-ig.nx-ib #nxIG .nxIG-grid{display:flex!important;flex-direction:column;padding:0 2px}
+html.nx-ig.nx-ib #nxIG .nxIG-main,html.nx-ig.nx-ib #nxIG .nxIG-side{display:contents!important}
+html.nx-ig.nx-ib #nxIG .nxIG-side>*{order:12}html.nx-ig.nx-ib #nxIG .nxIG-side>.nxIG-stats{order:11}
+html.nx-ig.nx-ib #nxIG .nxIG-side>.nxIG-sec,html.nx-ig.nx-ib #nxIG .nxIG-side>#nxIGagenda{order:4}
+}
+</style>
 </head>
 <body>
 <script id="nxTemaBodyOn">/* temas que viven en <body> (premium / glass claro): aplicados antes del primer pintado del <body> */
@@ -8798,7 +8848,7 @@ else if(t==='glass-oscuro'||document.documentElement.classList.contains('tema-cl
                      nxCVPintar(); medidas finales desde el primer cuadro para que nada salte al llegar los datos. -->
                 <section class="nxIG-card nxCV" id="nxCV" aria-labelledby="nxCVt">
                   <div class="nxCV-head">
-                    <div class="nxCV-tit"><b id="nxCVt">Hoy, en vivo</b><span class="nxCV-live" id="nxCVlive"><i aria-hidden="true"></i><span>en vivo</span></span></div>
+                    <div class="nxCV-tit"><b id="nxCVt">Cobrado hoy</b><span class="nxCV-live" id="nxCVlive"><i aria-hidden="true"></i><span>en vivo</span></span></div>
                     <button type="button" class="nxCV-ver" onclick="nav('clientes',null);setTimeout(()=>switchTab('pagos'),200)">Ver pagos</button>
                   </div>
                   <div class="nxCV-sum">
@@ -15211,7 +15261,7 @@ function nxIGCiclo(c){
   let meta=0;try{meta=Number(JSON.parse(localStorage.getItem('nx_metas')||'{}').cobros)||0;}catch(e){}
   const bar=document.getElementById('nxIGcyb');
   if(meta>0){const p=Math.min(100,Math.round(c.cobCiclo/meta*100));if(bar)bar.style.width=p+'%';nxIGSet('nxIGcybt',escHtml(`${p}% de la meta mensual de ${fmt(meta)}`));}
-  else{if(bar)bar.style.width=Math.round((dia+1)/N*100)+'%';const f=N-dia-1;nxIGSet('nxIGcybt',escHtml(f>0?`${f===1?'Falta':'Faltan'} ${nxIGPl(f,'día')} para el corte del ${nxIGFechaCorta(fin)}`:`Hoy es el último día antes del corte del ${nxIGFechaCorta(fin)}`));}
+  else{if(bar)bar.style.width=Math.round((dia+1)/N*100)+'%';const f=N-dia;nxIGSet('nxIGcybt',escHtml(`${f===1?'Falta':'Faltan'} ${nxIGPl(f,'día')} para el corte del ${nxIGFechaCorta(fin)}`));}
   _nxIG.ani=Object.assign(_nxIG.ani||{},{cob:c.cobCiclo,dia:dia+1,N,meta});nxIGAnillos();
   nxIGSub();
   nxIGCalPintar();
