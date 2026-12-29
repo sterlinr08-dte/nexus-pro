@@ -69,11 +69,11 @@ async function recorrido(b, w, tema) {
   const et = `[${w} ${tema}]`;
   const { ctx, page, errs } = await abrir(b, w, tema);
   let e = await estado(page);
-  // 1) La tarjeta está debajo de los 4 KPI y encima de «Cobros del ciclo»
+  // 1) La tarjeta está encima de las cifras: lo cobrado hoy es lo primero
   const orden = await page.evaluate(() => { const k = document.querySelector('#nxIG .nxIG-kpis'), c = document.getElementById('nxCV'), r = document.querySelector('#nxIG .nxIG-row2'); if (!k || !c || !r) return null;
     return { kc: !!(k.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING), cr: !!(c.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING), ky: k.getBoundingClientRect().bottom, cy: c.getBoundingClientRect().top, cb: c.getBoundingClientRect().bottom, ry: r.getBoundingClientRect().top }; });
   ok(e.hay && !e.oculto, `${et} la tarjeta «Hoy, en vivo» se ve en el Inicio`);
-  ok(orden && orden.kc && orden.cr && orden.cy >= orden.ky - 1 && orden.ry >= orden.cb - 1, `${et} va debajo de los 4 KPI y encima de «Cobros del ciclo»`, orden);
+  ok(orden && orden.kc && orden.cr && orden.cb <= orden.ky + 1, `${et} va encima de las cifras (orden «B», 29-dic-2026)`, orden);
   // 2) Mismos números que «Cobrado hoy» y que el servidor (cálculo aparte, con la misma regla de fecha RD)
   const srv = await cobradoHoyServidor();
   ok(e.tot === e.kpi, `${et} el total es el mismo de «Cobrado hoy» (${e.tot} = ${e.kpi})`, e);
