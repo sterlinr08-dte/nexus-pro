@@ -1950,7 +1950,7 @@
     }
     // Logos reales (archivos provistos). APAP no debe usar el logo de Popular.
     if (!/APAP|ASOC.*POPULAR/.test(n)) {
-      var LB = 'https://raw.githubusercontent.com/sterlinr08-dte/nexus-pro/main/logos/';
+      var LB = '/logos/';
       var logos = [[/BANRESERVAS|RESERVAS/, 'banco-banreservas.png'], [/BHD/, 'banco-bhd.png'], [/POPULAR/, 'banco-popular.png']];
       for (var L = 0; L < logos.length; L++) {
         if (logos[L][0].test(n)) {
@@ -7423,9 +7423,9 @@
 
   // ═══ BANCOS PRINCIPALES RD ═══
   const BANCOS = [
-    { id: 'popular', nom: 'Banco Popular Dominicano', color: '#0066b3', logoUrl: 'https://raw.githubusercontent.com/sterlinr08-dte/nexus-pro/main/logos/banco-popular.png' },
-    { id: 'bhd', nom: 'BHD', color: '#e85a00', logoUrl: 'https://raw.githubusercontent.com/sterlinr08-dte/nexus-pro/main/logos/banco-bhd.png' },
-    { id: 'reservas', nom: 'Banreservas', color: '#c8102e', logoUrl: 'https://raw.githubusercontent.com/sterlinr08-dte/nexus-pro/main/logos/banco-banreservas.png' },
+    { id: 'popular', nom: 'Banco Popular Dominicano', color: '#0066b3', logoUrl: '/logos/banco-popular.png' },
+    { id: 'bhd', nom: 'BHD', color: '#e85a00', logoUrl: '/logos/banco-bhd.png' },
+    { id: 'reservas', nom: 'Banreservas', color: '#c8102e', logoUrl: '/logos/banco-banreservas.png' },
     { id: 'scotiabank', nom: 'Scotiabank', color: '#e1141d', logoUrl: null },
     { id: 'bdi', nom: 'Banco BDI', color: '#003876', logoUrl: null },
     { id: 'banesco', nom: 'Banesco', color: '#00a652', logoUrl: null },
