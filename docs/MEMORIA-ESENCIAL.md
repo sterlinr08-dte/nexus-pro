@@ -50,6 +50,7 @@
 - No usar `confirm()` del navegador en acciones nuevas: usar `nxConfirm`.
 - Doble toque en botones de dinero: usar el candado (PR #537).
 - Pantallas que fallan al cargar dicen «No se pudo cargar · Reintentar», nunca «No hay…» ni RD$ 0.
+- **Notas, bitácoras, pruebas y commits: nunca datos de clientes ni empleados** (póliza, cédula, teléfono, referencias). Siempre inventados.
 - No dar por «sin publicar» algo sin mirar `git log` / el PR: la memoria vieja puede estar atrasada.
 
 ## 4. Dónde leer más (en `docs/MEMORIA.md`)
