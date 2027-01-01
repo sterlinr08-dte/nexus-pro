@@ -1,0 +1,59 @@
+/* Base común: 5 tamaños de letra (12·14·16·20·32) y espacios de 8 */
+html.op #nxIG .nxIG-grid{gap:24px!important}
+html.op #nxIG .nxIG-main,html.op #nxIG .nxIG-side{gap:24px!important}
+html.op #nxIG .nxIG-kpis,html.op #nxIG .nxIG-row2{gap:16px!important}
+html.op #nxIG .nxIG-pros,html.op #nxIG .nxIG-agts,html.op #nxIG .nxIG-agenda,html.op #nxIG .nxIG-acc{gap:8px!important}
+html.op #nxIG .nxIG-card,html.op #nxIG .nxIG-cyc,html.op #nxIG .nxIG-prox,html.op #nxIG .nxIG-cal{padding:16px!important;border-radius:16px!important}
+html.op #nxIG .nxIG-it{border-radius:16px!important}
+html.op #nxIG .nxIG-sec{margin:0 0 -8px!important;padding:0!important}
+html.op #nxIG :is(small,p,time,.nxIG-chip,.nxIG-ks,.nxIG-tag,.nxIG-ax,.nxIG-ax *,.nxCV-ax *,.nxCV-meta,.nxCV-cmp,.nxIG-leg *,.nxIG-days *,.nxIG-bt,.nxIG-lb,.nxIG-pill,.nxCV-live *,.nxIG-prima,.nxIG-prima *,.nxIG-split span,.nxIG-av){font-size:12px!important;line-height:16px!important}
+html.op #nxIG :is(.nxIG-kt,.nxIG-kt>span:first-child,.nxIG-ct b,.nxIG-ag b,.nxIG-it div>b,.nxIG-pc h4,.nxIG-pc h4 *,.nxIG-it.nxIG-it b,button,button span,.nxCV-tit b,.nxIG-prof b,.nxIG-ani span,.nxIG-ani b,.nxIG-calh span,.nxIG-fecha,.nxIG-fecha *,#nxIGSub,#nxIGSub *,.nxIG-acc *){font-size:14px!important;line-height:20px!important}
+html.op #nxIG .nxIG-kt>.nxIG-chip{font-size:12px!important;line-height:16px!important}
+html.op #nxIG :is(.nxIG-sec>span,.nxIG-amt,.nxIG-prox b,.nxIG-stats b){font-size:16px!important;line-height:24px!important}
+html.op #nxIG .nxIG-amt small,html.op #nxIG .nxIG-stats small{font-size:12px!important;line-height:16px!important}
+html.op #nxIG :is(.nxIG-kv,.nxIG-kv *,.nxIG-split b,.nxIG-h){font-size:20px!important;line-height:28px!important;letter-spacing:-.01em!important}
+html.op #nxIG .nxCV-total,html.op #nxIG .nxCV-total *{font-size:32px!important;line-height:40px!important;letter-spacing:-.02em!important}
+html.op #nxIG .nxIG-kv{margin:4px 0!important}
+html.op #nxIG .nxIG-head{padding:0!important;margin:0!important;gap:16px!important}html.op #nxIG .nxIG-h{margin:0!important}
+/* A · Ordenado: mismos bloques y mismo orden */
+/* B · Lo primero, primero */
+html.op-b #nxIGk1,html.op-b #nxIGch,html.op-c #nxIGk1,html.op-c #nxIGch,html.op-c .nxIG-ani{display:none!important}
+html.op-b #nxIG .nxIG-tag,html.op-c #nxIG .nxIG-tag{display:none!important}
+html.op-b #nxIG .nxIG-row2,html.op-c #nxIG .nxIG-row2{grid-template-columns:1fr!important}
+html.op-b #nxIG .nxIG-main,html.op-c #nxIG .nxIG-main{display:flex!important;flex-direction:column}
+html.op-b #nxIG .nxIG-kpis,html.op-c #nxIG .nxIG-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html.op-b #nxIG .nxIG-kpis .nxIG-card,html.op-c #nxIG .nxIG-kpis .nxIG-card{min-height:0!important;height:auto!important}
+html.op-b #nxIG .nxIG-kpis .nxIG-viz,html.op-c #nxIG .nxIG-kpis .nxIG-viz{display:none!important}
+html.op-b #nxIG .nxIG-main>*,html.op-c #nxIG .nxIG-main>*{order:9}
+html.op-b #nxIG .nxIG-head,html.op-c #nxIG .nxIG-head{order:1}html.op-b #nxIG .nxIG-main>#nxCV,html.op-c #nxIG .nxIG-main>#nxCV{order:2}html.op-b #nxIG .nxIG-kpis,html.op-c #nxIG .nxIG-kpis{order:3}
+html.op-b #nxIG .nxIG-row2{order:5}html.op-b #nxIG .nxIG-sec.nxIG-adm{order:6}html.op-b #nxIG .nxIG-main>#nxIGagts{order:6}
+html.op-b #nxIG .nxIG-side,html.op-c #nxIG .nxIG-side{display:flex!important;flex-direction:column}
+html.op-b #nxIG .nxIG-side>*,html.op-c #nxIG .nxIG-side>*{order:3}html.op-b #nxIG .nxIG-side>.nxIG-sec,html.op-b #nxIG .nxIG-side>#nxIGagenda,html.op-c #nxIG .nxIG-side>.nxIG-sec,html.op-c #nxIG .nxIG-side>#nxIGagenda{order:1}
+html.op-b #nxIG .nxIG-prof,html.op-c #nxIG .nxIG-prof{display:none!important}
+html.op-b #nxIG .nxIG-stats,html.op-c #nxIG .nxIG-stats{order:2!important}
+@media(max-width:899px){
+html.op-b #nxIG .nxIG-kpis,html.op-c #nxIG .nxIG-kpis{grid-template-columns:1fr 1fr!important}
+html.op-b #nxIGk3,html.op-c #nxIGk3{order:3;grid-column:1/-1}
+html.op-b #nxIG .nxIG-grid,html.op-c #nxIG .nxIG-grid{display:flex!important;flex-direction:column;padding:0 2px}
+html.op-b #nxIG .nxIG-main,html.op-b #nxIG .nxIG-side,html.op-c #nxIG .nxIG-main,html.op-c #nxIG .nxIG-side{display:contents!important}
+html.op-b #nxIG .nxIG-side>*,html.op-c #nxIG .nxIG-side>*{order:12!important}
+html.op-b #nxIG .nxIG-side>.nxIG-sec,html.op-b #nxIG .nxIG-side>#nxIGagenda,html.op-c #nxIG .nxIG-side>.nxIG-sec,html.op-c #nxIG .nxIG-side>#nxIGagenda{order:4!important}
+}
+/* C · Compacto: todo en renglones, sin gráfica grande */
+html.op-c #nxCVplot,html.op-c #nxCVax{display:none!important}
+html.op-c #nxIG .nxIG-row2{order:5}html.op-c #nxIG .nxIG-sec.nxIG-adm,html.op-c #nxIG .nxIG-main>#nxIGagts{order:6}
+html.op-c #nxIG .nxIG-pros,html.op-c #nxIG .nxIG-agts{gap:0!important;border:1px solid rgba(148,163,184,.22);border-radius:16px;overflow:hidden;grid-template-columns:1fr!important}
+html.op-c #nxIG :is(.nxIG-pros,.nxIG-agts)>.nxIG-card{border:0!important;border-radius:0!important;box-shadow:none!important;padding:8px 16px!important;min-height:56px!important;border-bottom:1px solid rgba(148,163,184,.16)!important}
+html.op-c #nxIG :is(.nxIG-pros,.nxIG-agts)>.nxIG-card:last-child{border-bottom:0!important}
+html.op-c #nxIG .nxIG-cal{display:none!important}
+/* El dinero nunca se corta: «Por cobrar» lleva más ancho en PC y el renglón completo en el celular */
+html.op-b #nxIG .nxIG-kpis,html.op-c #nxIG .nxIG-kpis{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr)!important}
+html.op-a #nxIG .nxIG-kv.largo,html.op-a #nxIG .nxIG-kv.largo *{font-size:16px!important}
+html.op #nxIG .nxIG-kv{overflow:visible!important;text-overflow:clip!important}
+html.op #nxIG .nxIG-ag b{white-space:normal!important;overflow:visible!important}
+html.op-c #nxIG .nxIG-cyc{min-height:0!important;height:auto!important;gap:16px!important;justify-content:flex-start!important}
+@media(max-width:899px){html.op-b #nxIG .nxIG-kpis,html.op-c #nxIG .nxIG-kpis{grid-template-columns:1fr 1fr!important}
+html.op-b #nxIG #nxIGk2,html.op-c #nxIG #nxIGk2{grid-column:1/-1;order:1}html.op-b #nxIG #nxIGk3,html.op-c #nxIG #nxIGk3{grid-column:auto!important;order:3}html.op-b #nxIG #nxIGk4,html.op-c #nxIG #nxIGk4{order:2}}
+html.op #nxIG .nxIG-kt,html.op #nxIG .nxIG-kt>span:first-child{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+html.op-b #nxIG .nxIG-kpis,html.op-c #nxIG .nxIG-kpis{align-items:stretch}
+@media(min-width:900px){html.op-b #nxIG .nxIG-kpis,html.op-c #nxIG .nxIG-kpis{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)!important}}

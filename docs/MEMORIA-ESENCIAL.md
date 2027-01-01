@@ -13,6 +13,7 @@
 - No poner IDs de modelo de IA en commits ni en PR. No conectar cuentas ni gastar sin su OK.
 - **WhatsApp:** nada a clientes sin su OK; las pruebas solo a su número.
 - **Skills:** leer `HERRAMIENTAS.md` al empezar cada pedido y usar la que toque sin esperar a que la nombre. Diseño: primero `DESIGN.md` y `docs/REFERENCIAS-DISENO.md`.
+- **Cinco directrices visuales (dueño, 31-dic-2026, `DESIGN.md`):** espacios en múltiplos de 8; radio de adentro = el de afuera menos el espacio; una sola familia de íconos sin emojis; un solo protagonista por pantalla (un número importante sale grande una sola vez); un solo color de acento para la acción principal, verde, ámbar y rojo solo para estados.
 - **Puntos de control:** en cambios no triviales, 2–3 opciones sencillas con ventajas y desventajas; él decide; al final, informe de qué cambió y qué pruebas pasaron.
 - **Microcopy (30-oct-2026, `DESIGN.md`):** verbo + qué + dato («Cobrar RD$ 1,500»); avisos de 2–5 palabras; etiquetas de 1–2 palabras; ayudas detrás de la ⓘ; sin MAYÚSCULAS ni relleno; mismo nombre para lo mismo. Al entregar, tabla antes → después.
 - Botones ≥44×44 px; campos 48 px con letra 16 px; botón principal 54 px; medir a 390 y 1280 px.
